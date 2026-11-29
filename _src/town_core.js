@@ -314,10 +314,24 @@
       setTimeout(()=>{walking=false;goPlace(k);},dur*1000+350);
     });
     el.querySelectorAll(".pslot").forEach(b=>b.onclick=()=>{SFX("pop");slot(Number(b.dataset.slot));});
-    /* 마을 현황 */
-    const sc=g("statCard");
-    if(sc)sc.innerHTML=`<h3>📋 마을 현황</h3>`+Object.keys(LOT).filter(k=>k!=="s"&&k!=="k"&&isOpen(k)).map(k=>{const b=info(k),pr=(window.PROG||{})[k]||{n:0,t:1,r:""};
-      return `<div class="strow"><span>${b.emoji} ${b.name.replace("아림 ","")}</span><span class="r">${pr.r||""}</span><span class="n">${k==="p"?"⭐ "+pr.n:pr.n+" / "+pr.t}</span></div>`;}).join("")+`<div class="strow"><span>📚 공부방</span><span class="r"></span><span class="n">💮 도장 ${M.sdn||0}개</span></div><div class="strow"><span>🛍️ 꾸미기 가게</span><span class="r"></span><span class="n">쓸 수 있는 별 ⭐ ${bal()}</span></div>`;
+    /* 마을 현황: 계급 대신 '아직 남은 것' */
+    const sc=g("statCard"),PRM=window.PREM||{};
+    if(sc){let tot=0;const rows=Object.keys(LOT).filter(k=>k!=="s"&&k!=="k"&&isOpen(k)).map(k=>{const b=info(k),pr=PRM[k]||{};let t;
+        if(k==="p")t="끝없이 새 문제";
+        else if(typeof pr.rem==="number"){tot+=pr.rem;t=pr.rem?`남은 문제 <b>${pr.rem}</b>`:"✅ 다 풀었어요";if(k==="h"&&pr.dx)t+=` · 못 만난 병 <b>${pr.dx}</b>`;}
+        else t="";
+        return `<div class="strow"><span>${b.emoji} ${b.name.replace("아림 ","")}</span><span class="r"></span><span class="n">${t}</span></div>`;}).join("");
+      const rb=Object.keys(M.br||{}).length;
+      sc.innerHTML=`<h3>📋 아직 남은 것 ${tot?`<small style="color:#d9577f">안 푼 문제 ${tot}개</small>`:""}</h3>`+rows+`<div class="strow"><span>📚 공부방</span><span class="r"></span><span class="n">한글 ${hSt()}단계 · 읽은 책 ${rb}권</span></div><div class="strow"><span>🛍️ 꾸미기 가게</span><span class="r"></span><span class="n">쓸 수 있는 별 ⭐ ${bal()}</span></div>`;}
+    lvDraw();
+  }
+  /* 하나로 합친 레벨: 모든 장소의 마을 별이 쌓여요. 최고 단계 없이 계속 올라가요 (Lv.L 기준 별 = 5·L·(L-1)) */
+  const lvAt=n=>{let L=1;while(5*(L+1)*L<=n)L++;return L;};
+  function lvDraw(){
+    const c=g("lvCard");if(!c)return;const n=pts(),L=lvAt(n),a=5*L*(L-1),b=5*(L+1)*L,f=Math.max(0,Math.min(1,(n-a)/(b-a)));
+    const up=(M.lvs||0)&&L>(M.lvs||0);if(L>(M.lvs||0)){M.lvs=L;save();}
+    c.innerHTML=`<div class="lvrow"><span class="lvb">🩺 Lv.${L}</span><span class="lvt">아림 의사${up?` <b class="lvup">🎉 레벨 업!</b>`:""}</span></div>
+      <div class="lvbar"><i style="width:${Math.round(f*100)}%"></i></div><div class="lvn">다음 레벨까지 마을 별 ⭐ ${b-n}개 · 어느 건물에서 풀어도 쌓여요</div>`;
   }
   function lockInfo(k,nx){
     const b=info(k),c=g("tkc"),need=Math.max(1,Math.max(...Object.values(M.open).concat([0]))+STEP-pts()),next=nx&&nx.key===k;

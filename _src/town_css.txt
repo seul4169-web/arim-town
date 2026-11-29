@@ -58,6 +58,15 @@
   #me.walk .bob{animation:bob .42s ease-in-out infinite}
   @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
   #snd{position:fixed;top:44px;right:8px;z-index:30;width:34px;height:34px;border:none;border-radius:50%;background:#ffffffe0;font-size:16px;box-shadow:0 1px 0 #c9d6df;padding:0}
+  .lvcard{background:linear-gradient(135deg,#fff6fa,#f3f0ff)}
+  .lvrow{display:flex;align-items:center;gap:10px}
+  .lvb{font-family:'Jua',sans-serif;font-size:26px;color:#fff;background:#f08aa6;border-radius:14px;padding:4px 12px;box-shadow:0 3px 0 #d46a88}
+  .lvt{font-family:'Jua',sans-serif;font-size:20px;color:#5b4a66}
+  .lvup{color:#e0973c;animation:lvpop 1s ease 2}
+  @keyframes lvpop{50%{transform:scale(1.25)}}
+  .lvbar{height:14px;border-radius:999px;background:#ece6f2;margin:10px 0 6px;overflow:hidden}
+  .lvbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#f08aa6,#b48ae0)}
+  .lvn{font-size:13px;color:#7a6f80}
   .strow{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #f0ebe5;font-size:15px}
   .strow:first-of-type{border-top:none}
   .strow .r{font-size:13px;color:#b0661a}

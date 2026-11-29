@@ -161,7 +161,8 @@ CFG.forEach(c=>{
   const totalF=()=>c.tabs.reduce((a,t)=>a+fin(t),0);
   function prog(){
     const total=totalF(),d=c.tabs.reduce((a,t)=>a+got(t),0),f=d/total,r=c.ranks[f>=1?3:f>=.6?2:f>=.25?1:0];
-    q("[data-r]").textContent=r;q("[data-s]").textContent="⭐ "+d+" / "+total+(st.n?" · 연습 "+st.n:"");
+    q("[data-r]").style.display="none";q("[data-s]").textContent=d<total?"📖 아직 안 푼 문제 "+(total-d)+"개":"✅ 지금 있는 문제는 다 풀었어요 · 새 문제는 월요일에 와요";
+    window.PREM=window.PREM||{};window.PREM[c.key]={rem:total-d};
     window.onProg&&window.onProg(c.key,d,total,r,d+st.n);
   }
   function show(){({quiz:quiz,order:order,mission:mission,cmp:cmp})[tab.type]();prog();}

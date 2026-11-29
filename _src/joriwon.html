@@ -272,8 +272,8 @@ function refresh(){
   D.forEach(d=>document.querySelector(`.room[data-id="${d.id}"]`).classList.toggle("done",!!st.s[d.id]));
   let r=RANKS[0][1],next=null;
   for(const [k,v] of RANKS){if(n>=k)r=v;else if(next===null)next=k;}
-  $("pRank").textContent=r;
-  $("pSt").textContent="💮 견학 도장 "+n+"/"+D.length+(next?" (다음 승진 "+next+"개)":"");
+  $("pRank").textContent=r;$("pRank").style.display="none";
+  $("pSt").textContent="💮 견학 도장 "+n+"/"+D.length;
   $("pGd").textContent="👶 돌본 아기 "+st.cared+"명";
   $("finish").classList.toggle("show",n===D.length);
 }

@@ -70,6 +70,7 @@ home='''<section id="home">
   <div class="sub">건물을 누르면 걸어가요. 공원 빈 칸과 아림이네 집도 눌러 봐!</div>
   <div id="map"></div>
   <div class="hcards">
+  <div class="hcard lvcard" id="lvCard"></div>
   <div class="hcard" id="newCard" style="display:none;background:#fff8d9"></div>
   <div class="hcard" id="tpCard" style="display:none;background:#fff1ef"></div>
   <div class="hcard" id="rvCard"></div>

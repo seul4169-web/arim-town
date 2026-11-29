@@ -459,6 +459,15 @@
   #me.walk .bob{animation:bob .42s ease-in-out infinite}
   @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
   #snd{position:fixed;top:44px;right:8px;z-index:30;width:34px;height:34px;border:none;border-radius:50%;background:#ffffffe0;font-size:16px;box-shadow:0 1px 0 #c9d6df;padding:0}
+  .lvcard{background:linear-gradient(135deg,#fff6fa,#f3f0ff)}
+  .lvrow{display:flex;align-items:center;gap:10px}
+  .lvb{font-family:'Jua',sans-serif;font-size:26px;color:#fff;background:#f08aa6;border-radius:14px;padding:4px 12px;box-shadow:0 3px 0 #d46a88}
+  .lvt{font-family:'Jua',sans-serif;font-size:20px;color:#5b4a66}
+  .lvup{color:#e0973c;animation:lvpop 1s ease 2}
+  @keyframes lvpop{50%{transform:scale(1.25)}}
+  .lvbar{height:14px;border-radius:999px;background:#ece6f2;margin:10px 0 6px;overflow:hidden}
+  .lvbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#f08aa6,#b48ae0)}
+  .lvn{font-size:13px;color:#7a6f80}
   .strow{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #f0ebe5;font-size:15px}
   .strow:first-of-type{border-top:none}
   .strow .r{font-size:13px;color:#b0661a}
@@ -645,6 +654,7 @@
   <div class="sub">건물을 누르면 걸어가요. 공원 빈 칸과 아림이네 집도 눌러 봐!</div>
   <div id="map"></div>
   <div class="hcards">
+  <div class="hcard lvcard" id="lvCard"></div>
   <div class="hcard" id="newCard" style="display:none;background:#fff8d9"></div>
   <div class="hcard" id="tpCard" style="display:none;background:#fff1ef"></div>
   <div class="hcard" id="rvCard"></div>
@@ -1220,10 +1230,24 @@ window.addEventListener("hashchange",fromHash);
       setTimeout(()=>{walking=false;goPlace(k);},dur*1000+350);
     });
     el.querySelectorAll(".pslot").forEach(b=>b.onclick=()=>{SFX("pop");slot(Number(b.dataset.slot));});
-    /* 마을 현황 */
-    const sc=g("statCard");
-    if(sc)sc.innerHTML=`<h3>📋 마을 현황</h3>`+Object.keys(LOT).filter(k=>k!=="s"&&k!=="k"&&isOpen(k)).map(k=>{const b=info(k),pr=(window.PROG||{})[k]||{n:0,t:1,r:""};
-      return `<div class="strow"><span>${b.emoji} ${b.name.replace("아림 ","")}</span><span class="r">${pr.r||""}</span><span class="n">${k==="p"?"⭐ "+pr.n:pr.n+" / "+pr.t}</span></div>`;}).join("")+`<div class="strow"><span>📚 공부방</span><span class="r"></span><span class="n">💮 도장 ${M.sdn||0}개</span></div><div class="strow"><span>🛍️ 꾸미기 가게</span><span class="r"></span><span class="n">쓸 수 있는 별 ⭐ ${bal()}</span></div>`;
+    /* 마을 현황: 계급 대신 '아직 남은 것' */
+    const sc=g("statCard"),PRM=window.PREM||{};
+    if(sc){let tot=0;const rows=Object.keys(LOT).filter(k=>k!=="s"&&k!=="k"&&isOpen(k)).map(k=>{const b=info(k),pr=PRM[k]||{};let t;
+        if(k==="p")t="끝없이 새 문제";
+        else if(typeof pr.rem==="number"){tot+=pr.rem;t=pr.rem?`남은 문제 <b>${pr.rem}</b>`:"✅ 다 풀었어요";if(k==="h"&&pr.dx)t+=` · 못 만난 병 <b>${pr.dx}</b>`;}
+        else t="";
+        return `<div class="strow"><span>${b.emoji} ${b.name.replace("아림 ","")}</span><span class="r"></span><span class="n">${t}</span></div>`;}).join("");
+      const rb=Object.keys(M.br||{}).length;
+      sc.innerHTML=`<h3>📋 아직 남은 것 ${tot?`<small style="color:#d9577f">안 푼 문제 ${tot}개</small>`:""}</h3>`+rows+`<div class="strow"><span>📚 공부방</span><span class="r"></span><span class="n">한글 ${hSt()}단계 · 읽은 책 ${rb}권</span></div><div class="strow"><span>🛍️ 꾸미기 가게</span><span class="r"></span><span class="n">쓸 수 있는 별 ⭐ ${bal()}</span></div>`;}
+    lvDraw();
+  }
+  /* 하나로 합친 레벨: 모든 장소의 마을 별이 쌓여요. 최고 단계 없이 계속 올라가요 (Lv.L 기준 별 = 5·L·(L-1)) */
+  const lvAt=n=>{let L=1;while(5*(L+1)*L<=n)L++;return L;};
+  function lvDraw(){
+    const c=g("lvCard");if(!c)return;const n=pts(),L=lvAt(n),a=5*L*(L-1),b=5*(L+1)*L,f=Math.max(0,Math.min(1,(n-a)/(b-a)));
+    const up=(M.lvs||0)&&L>(M.lvs||0);if(L>(M.lvs||0)){M.lvs=L;save();}
+    c.innerHTML=`<div class="lvrow"><span class="lvb">🩺 Lv.${L}</span><span class="lvt">아림 의사${up?` <b class="lvup">🎉 레벨 업!</b>`:""}</span></div>
+      <div class="lvbar"><i style="width:${Math.round(f*100)}%"></i></div><div class="lvn">다음 레벨까지 마을 별 ⭐ ${b-n}개 · 어느 건물에서 풀어도 쌓여요</div>`;
   }
   function lockInfo(k,nx){
     const b=info(k),c=g("tkc"),need=Math.max(1,Math.max(...Object.values(M.open).concat([0]))+STEP-pts()),next=nx&&nx.key===k;
@@ -4016,9 +4040,11 @@ function refresh(){
   const tb=$("tpBtn"),tn=tpn();tb.innerHTML=tn>=TPN?"🚑 오늘의 환자 💮":"🚑 오늘의 환자 <b>"+tn+" / "+TPN+"</b>";tb.classList.toggle("fin",tn>=TPN);
   let r=RANKS[0][1],next=null;
   for(const [k,v] of RANKS){if(t>=k)r=v;else if(next===null)next=k;}
-  $("pRank").textContent=r;window.onProg&&window.onProg("h",n,D.length,r,t+(st.dxn||0)+(st.mind||0)+(st.en||0)+(st.eng||0));
-  $("pSt").textContent="💮 도장 "+n+"/"+D.length+" · 퀴즈 "+t+"/"+(qtotal()+(LIBUSE.length+Object.keys(SCN).reduce((a,k)=>a+(SCN[k].gen?0:otot(k)),0)))+(next?" (승진까지 "+(next-t)+"문제)":"");
-  $("pGd").textContent="🛎️ 안내 "+st.guided+" · 🔍 추리 ⭐"+st.dx+" · 💗 마음 "+st.mind;
+  const qAll=qtotal()+(LIBUSE.length+Object.keys(SCN).reduce((a,k)=>a+(SCN[k].gen?0:otot(k)),0)),qRem=Math.max(0,qAll-t);let dxL=0;try{dxL=dxLeft();}catch(e){}
+  window.PREM=window.PREM||{};window.PREM.h={rem:qRem,dx:dxL};
+  $("pRank").textContent=r;window.onProg&&window.onProg("h",n,D.length,r,t+(st.dxn||0)+(st.mind||0)+(st.en||0)+(st.eng||0));$("pRank").style.display="none";
+  $("pSt").textContent=(qRem?"📖 아직 안 푼 문제 "+qRem+"개":"📖 문제를 모두 풀었어요")+" · 💮 도장 "+n+"/"+D.length;
+  $("pGd").textContent=dxL?"🔍 아직 만나지 못한 병 "+dxL+"가지":"";
   $("finish").classList.toggle("show",t>=qtotal()+(LIBUSE.length+Object.keys(SCN).reduce((a,k)=>a+(SCN[k].gen?0:otot(k)),0)));
 }
 $("reset").onclick=()=>{st={s:{},q:{},o:{},tp:0,guided:0,dx:0,dxn:0,mind:0};save();refresh();window.scrollTo({top:0,behavior:"smooth"});};
@@ -4169,21 +4195,55 @@ const CASES=[
 {s:"사타구니가 볼록 튀어나왔어요.",c:["탈장","타박상(멍)","충수염","변비"],a:0,d:"gs",r:{ask:"울거나 힘줄 때 더 튀어나오고, 누우면 들어가요. 아프지는 않아요.",skin:"사타구니에 말랑한 혹이 만져져요. 멍은 없어요.",img:"초음파에서 창자가 배 벽의 틈으로 나와 있어요."},ex:"힘줄 때 튀어나오고 누우면 들어가는 말랑한 혹은 탈장이에요.",tx:["수술로 창자를 넣고 틈을 막아요","연고를 발라요","변비 약을 먹어요"]},
 {s:"할아버지가 건강검진을 받으러 왔어요. 아픈 곳은 없대요.",c:["고혈압","빈혈","당뇨병","부정맥"],a:0,d:"car",r:{ask:"짜게 먹는 걸 좋아하고 운동은 잘 안 한대요.",bp:"혈압이 많이 높아요.",blood:"피 속 설탕과 적혈구는 정상이에요.",ecg:"심장 박자는 규칙적이에요."},ex:"고혈압은 아프지 않아서 혈압을 재 봐야만 알 수 있어요.",tx:["싱겁게 먹고 운동하고 혈압 약을 먹어요","인슐린 주사를 맞아요","철분 약을 먹어요"]}
 ];
-const DXLV=[["🔎 새내기 탐정",3,3],["🕵️ 꼬마 명탐정",4,2],["🏅 명탐정",4,2]];
-const dxLevel=()=>st.dxn<8?0:(st.dxn<20?1:2);
+/* 고급 진단 (전문의 단계): 보기 5개, 검사 3번, "왜 ○○는 아닐까?" 감별 단계. c[0]이 정답, w=[감별할 보기 번호, 맞는 이유, 틀린 이유, 틀린 이유] */
+const CASES2=[
+{s:"열이 닷새째 안 떨어져요.",c:["가와사키병","성홍열","수족구병","홍역","독감"],d:"ped",r:{ask:"해열제를 먹어도 열이 계속 나요. 손발이 붓고 빨개요.",look:"두 눈이 빨갛게 충혈됐는데 눈곱은 없어요. 입술이 갈라지고 혀가 딸기처럼 빨개요.",skin:"몸에 붉은 발진이 있고 목 옆 림프샘이 부었어요.",img:"심장 초음파에서 심장 혈관(관상동맥)이 조금 부풀어 보여요.",blood:"염증 수치가 아주 높고 혈소판이 많아요.",swab:"목에서 세균이 나오지 않았어요."},ex:"닷새 넘는 열, 눈 충혈, 딸기 혀, 손발 부기가 함께 있으면 가와사키병이에요. 심장 혈관을 지키려고 빨리 치료해요.",tx:["면역글로불린 주사와 아스피린으로 치료해요","항생제만 먹어요","해열제만 먹고 기다려요"],w:[1,"성홍열은 목에서 세균이 나오는데, 이 환자는 세균이 없어요","성홍열은 열이 하루만 나요","성홍열은 어른만 걸려요"]},
+{s:"아기가 갑자기 다리를 배 쪽으로 오므리며 자지러지게 울어요.",c:["장중첩증","변비","위장염","충수염","탈장"],d:"gs",r:{ask:"몇 분 울다가 멀쩡해지고, 또 울기를 되풀이해요. 기저귀에 딸기잼 같은 피 섞인 변이 있었어요.",skin:"배 오른쪽에서 소시지 모양 덩어리가 만져져요. 사타구니는 괜찮아요.",img:"초음파에서 창자가 창자 속으로 말려 들어간 '과녁 모양'이 보여요.",temp:"37.4도. 열은 거의 없어요."},ex:"창자가 망원경처럼 창자 안으로 말려 들어가면 아팠다 괜찮았다를 되풀이하며 울어요.",tx:["엉덩이로 공기를 넣어 말려 들어간 창자를 펴 줘요","변비약을 먹어요","항생제를 먹어요"],w:[3,"충수염은 아픔이 계속되는데, 이 아기는 아팠다 괜찮았다를 되풀이해요","충수염은 아기만 걸려요","충수염은 피 섞인 변이 꼭 나와요"]},
+{s:"물을 엄청 많이 마시고 화장실을 자주 가요.",c:["1형 당뇨병","요로감염","신증후군","갑상샘 기능 항진증","탈수"],d:"endo",r:{ask:"밤에 자다가 오줌을 싸요. 많이 먹는데 살이 빠졌어요.",urine:"오줌에 설탕(포도당)과 케톤이 나와요. 균은 없어요.",blood:"피 속 설탕이 아주 높아요. 인슐린은 거의 없어요.",temp:"36.8도. 열이 없어요."},ex:"몸이 인슐린을 못 만들면 설탕을 쓰지 못해서 피 속 설탕이 넘쳐 오줌으로 나와요.",tx:["인슐린 주사를 맞고 피 속 설탕을 재요","항생제를 먹어요","물을 덜 마셔요"],w:[1,"요로감염이면 오줌에 균이 나오는데, 이 환자는 균은 없고 설탕이 나와요","요로감염은 물을 많이 마셔서 생겨요","요로감염은 살이 빠지는 병이에요"]},
+{s:"요즘 늘 피곤하고 추위를 많이 타요.",c:["갑상샘 기능 저하증","갑상샘 기능 항진증","철결핍 빈혈","감기","우울증"],d:"endo",r:{ask:"키가 잘 안 크고, 변비가 생기고, 피부가 건조해요.",blood:"갑상샘 호르몬이 낮고, 갑상샘을 재촉하는 호르몬(TSH)이 높아요. 적혈구는 정상이에요.",skin:"목 앞쪽이 조금 부었어요. 피부가 거칠어요.",bp:"혈압은 정상이고 맥박이 조금 느려요."},ex:"몸의 보일러인 갑상샘 호르몬이 모자라면 춥고 피곤하고 몸이 느려져요.",tx:["모자란 갑상샘 호르몬 약을 매일 먹어요","철분 약을 먹어요","잠만 많이 자요"],w:[1,"항진증은 호르몬이 너무 많아서 덥고 맥박이 빨라요. 이 환자는 반대예요","항진증은 목이 붓지 않아요","항진증은 어른만 걸려요"]},
+{s:"열이 높고 머리가 깨질 듯 아프대요.",c:["뇌수막염","편두통","독감","뇌진탕","부비동염"],d:"inf",r:{ask:"토하고, 밝은 빛을 보면 눈이 아파요. 머리를 다친 적은 없어요.",temp:"39.8도! 열이 아주 높아요.",skin:"목이 뻣뻣해서 턱을 가슴에 붙이지 못해요.",blood:"균과 싸우는 백혈구가 아주 많아요.",img:"머리 사진에 피가 나거나 다친 곳은 없어요."},ex:"뇌를 감싼 얇은 막(수막)에 균이 들어간 병이에요. 높은 열, 두통, 뻣뻣한 목이 함께 오면 응급이에요.",tx:["바로 입원해서 혈관으로 항생제를 맞아요","두통 약만 먹고 자요","눈을 감고 쉬기만 해요"],w:[1,"편두통은 열이 없고 목이 뻣뻣하지 않아요","편두통은 아이만 걸려요","편두통은 검사로 균이 보여요"]},
+{s:"밤에 갑자기 '컹컹' 개 짖는 소리 같은 기침을 해요.",c:["크룹","천식","백일해","폐렴","이물질 흡입"],d:"ped",r:{ask:"감기 기운이 있었고 목소리가 쉬었어요. 숨 들이쉴 때 '히익' 소리가 나요.",temp:"38.0도. 열이 조금 있어요.",steth:"숨을 들이쉴 때 목에서 거친 소리가 나요. 폐 아래쪽은 깨끗해요.",img:"목 사진에서 숨길 윗부분이 연필 끝처럼 뾰족하게 좁아져 있어요."},ex:"바이러스 때문에 목소리 상자 아래 숨길이 부어 좁아지면 컹컹 기침과 들이쉴 때 소리가 나요.",tx:["숨길 부기를 빼는 스테로이드 약을 먹어요","항생제를 먹어요","가래약만 먹어요"],w:[1,"천식은 숨을 내쉴 때 쌕쌕거리는데, 이 환자는 들이쉴 때 목에서 소리가 나요","천식은 기침을 안 해요","천식은 열이 꼭 나요"]},
+{s:"기침이 3주째 안 멈춰요.",c:["백일해","천식","감기","폐렴","크룹"],d:"inf",r:{ask:"기침을 연달아 하다가 숨을 들이쉴 때 '흐읍' 소리가 나고, 기침 끝에 토하기도 해요.",temp:"37.2도. 열은 거의 없어요.",steth:"기침 사이에는 폐 소리가 깨끗해요.",swab:"코 면봉 검사에서 백일해균이 나왔어요.",img:"폐 사진은 깨끗해요."},ex:"백일해균은 아주 오래가는 발작 기침을 일으켜요. 아기에게 옮으면 위험해서 예방주사가 중요해요.",tx:["항생제를 먹고 아기와 떨어져 지내요","흡입기만 써요","기침약만 먹고 기다려요"],w:[3,"폐렴이면 폐에서 부글부글 소리가 나고 사진에 하얀 부분이 보이는데, 이 환자는 깨끗해요","폐렴은 기침을 안 해요","폐렴은 토하지 않아요"]},
+{s:"목이 아프고 몸에 빨갛고 오돌토돌한 발진이 났어요.",c:["성홍열","가와사키병","두드러기","수두","홍역"],d:"inf",r:{ask:"어제부터 열과 목 아픔이 시작됐어요.",temp:"39.0도. 열이 높아요.",look:"편도가 붓고, 혀가 딸기처럼 빨개요.",skin:"사포처럼 까끌까끌한 붉은 발진이 목과 겨드랑이에 많아요. 물집은 없어요.",swab:"목 면봉 검사에서 연쇄상구균(세균)이 나왔어요."},ex:"목에 들어간 연쇄상구균이 독소를 내서 까끌한 발진이 생기는 병이에요.",tx:["항생제를 정해진 날까지 먹어요","가려움 약만 발라요","면역글로불린 주사를 맞아요"],w:[1,"가와사키병은 닷새 넘게 열이 나고 균이 나오지 않는데, 이 환자는 목에서 세균이 나왔어요","가와사키병은 발진이 없어요","가와사키병은 목이 아프지 않아요"]},
+{s:"아기가 하루에 열 번 넘게 물 같은 설사를 해요.",c:["로타바이러스 장염","식중독","장중첩증","충수염","유당불내증"],d:"ped",r:{ask:"어린이집 친구들도 같은 증상이에요. 토하기도 했어요.",skin:"입술이 바싹 마르고, 울어도 눈물이 적어요.",urine:"오줌 양이 아주 적고 진해요.",swab:"변 검사에서 로타바이러스가 나왔어요.",temp:"38.2도. 열이 조금 있어요."},ex:"로타바이러스는 쉽게 옮는 장염 바이러스예요. 설사로 몸의 물이 빠지는 탈수가 가장 위험해요.",tx:["물과 소금을 맞춘 수분 보충액을 조금씩 자주 마셔요","항생제를 먹어요","설사가 멈추게 물을 안 마셔요"],w:[1,"변 검사에서 로타바이러스가 나왔고, 음식이 아니라 친구에게서 옮았어요","식중독은 설사를 안 해요","식중독은 아기만 걸려요"]},
+{s:"얼굴이 창백하고 쉽게 지쳐요.",c:["철결핍 빈혈","혈소판 감소증","갑상샘 기능 저하증","심장병","혈우병"],d:"hem",r:{ask:"우유를 하루에 1리터 넘게 마시고, 밥과 고기는 잘 안 먹어요. 얼음을 씹고 싶대요.",skin:"눈꺼풀 안쪽과 손바닥이 하얘요. 멍은 없어요.",blood:"적혈구가 작고 수가 적어요. 몸속 철분 창고가 텅 비었어요. 혈소판은 정상이에요.",ecg:"심장 박자는 규칙적이에요."},ex:"적혈구를 만드는 재료인 철분이 모자라서 생겨요. 우유를 너무 많이 마시면 밥을 덜 먹어 철분이 부족해지기 쉬워요.",tx:["철분 약을 먹고 고기·시금치를 골고루 먹어요","우유를 더 많이 마셔요","피를 굳게 하는 약을 맞아요"],w:[1,"혈소판 감소증이면 멍과 작은 빨간 점이 생기는데, 이 환자는 멍이 없고 혈소판도 정상이에요","혈소판 감소증은 얼굴이 빨개져요","혈소판 감소증은 우유 때문에 생겨요"]},
+{s:"부딪친 적도 없는데 멍이 자꾸 생기고 코피가 났어요.",c:["면역성 혈소판 감소증","혈우병","철결핍 빈혈","타박상(멍)","IgA 혈관염"],d:"hem",r:{ask:"2주 전에 감기를 앓았어요. 그 뒤로 멍이 잘 생겨요.",skin:"다리와 팔에 바늘로 찍은 듯한 작은 빨간 점이 많아요.",blood:"혈소판이 아주 적어요. 적혈구와 백혈구, 피를 굳히는 단백질은 정상이에요."},ex:"감기를 앓은 뒤 몸의 군대가 실수로 혈소판을 공격하면 피가 잘 멈추지 않아요.",tx:["다치지 않게 조심하며 지켜보고, 필요하면 면역을 가라앉히는 약을 써요","철분 약을 먹어요","격한 운동을 많이 해요"],w:[1,"혈우병은 피를 굳히는 단백질이 모자라는 병이라 혈소판은 정상이에요","혈우병은 멍이 안 생겨요","혈우병은 감기 뒤에 생겨요"]},
+{s:"다리에 볼록한 보라색 점이 생기고 배가 아파요.",c:["IgA 혈관염","면역성 혈소판 감소증","두드러기","장중첩증","타박상(멍)"],d:"rheum",r:{ask:"감기 뒤에 생겼어요. 발목과 무릎도 붓고 아파요.",skin:"엉덩이와 다리에 만지면 볼록한 보라색 점이 있어요. 가렵지 않아요.",blood:"혈소판은 정상이에요.",urine:"오줌에 피가 조금 섞여 나와요."},ex:"작은 혈관에 염증이 생겨 피가 새는 병이에요. 혈소판은 정상인데 다리에 볼록한 보라색 점이 생겨요.",tx:["쉬면서 아픈 곳을 돌보고, 콩팥(오줌)을 꾸준히 검사해요","혈소판 주사를 맞아요","가려움 연고만 발라요"],w:[1,"혈소판 감소증이면 혈소판이 적은데, 이 환자는 혈소판이 정상이에요","혈소판 감소증은 다리에만 생겨요","혈소판 감소증은 배가 아파요"]},
+{s:"열이 높고 옆구리가 아파요.",c:["신우신염","방광염","요로 결석","충수염","폐렴"],d:"uro",r:{ask:"오줌 눌 때 따끔하고 자주 마려워요. 몸이 오들오들 떨려요.",temp:"39.4도! 열이 높아요.",urine:"오줌에 균과 백혈구가 많이 나와요.",img:"초음파에서 한쪽 콩팥이 부어 있어요. 돌은 없어요.",steth:"폐 소리는 깨끗해요."},ex:"방광에 있던 균이 콩팥까지 올라가면 높은 열과 옆구리 통증이 생겨요.",tx:["항생제를 충분히 쓰고, 물을 많이 마셔요","진통제만 먹어요","수술로 돌을 꺼내요"],w:[1,"방광염은 보통 열이 높지 않고 옆구리가 아프지 않아요","방광염은 오줌에 균이 없어요","방광염은 어른만 걸려요"]},
+{s:"키 크고 마른 형이 갑자기 가슴이 콕콕 아프고 숨이 차요.",c:["기흉","천식","폐렴","심근경색","갈비뼈 골절"],d:"cs",r:{ask:"가만히 앉아 있다가 갑자기 그랬어요. 부딪친 적은 없어요.",steth:"왼쪽 폐에서 숨소리가 거의 안 들려요.",img:"가슴 사진에서 왼쪽 폐가 쪼그라들고 바깥에 공기가 차 있어요.",temp:"36.7도. 열이 없어요.",ecg:"심장 박자가 조금 빠르지만 모양은 괜찮아요."},ex:"폐에 작은 구멍이 나서 공기가 새면 폐가 풍선처럼 쪼그라들어요. 키 크고 마른 청소년에게 잘 생겨요.",tx:["가슴에 관을 넣어 새어 나온 공기를 빼요","흡입기를 써요","항생제를 먹어요"],w:[1,"천식은 양쪽 폐에서 쌕쌕 소리가 나는데, 이 환자는 한쪽 숨소리가 거의 없어요","천식은 가슴이 안 아파요","천식은 사진에 공기가 보여요"]},
+{s:"아기가 열이 오르다가 1분 동안 온몸을 떨었어요.",c:["열성 경련","뇌전증","뇌수막염","뇌진탕","저혈당"],d:"ped",r:{ask:"돌 지난 아기예요. 떨림이 멈춘 뒤 잠깐 자고 나서 잘 놀아요. 열 나는 감기에 걸렸어요.",temp:"39.0도. 열이 높아요.",skin:"목은 부드럽게 잘 숙여져요.",eeg:"열이 내린 뒤 뇌파는 정상이에요.",blood:"피 속 설탕은 정상이에요."},ex:"어린 아기는 열이 갑자기 오를 때 잠깐 경련할 수 있어요. 대부분 자라면서 사라져요.",tx:["열의 원인을 치료하고, 또 그러면 옆으로 눕히고 시간을 재요","매일 경련약을 평생 먹어요","입에 손가락을 넣어 혀를 잡아요"],w:[2,"뇌수막염은 목이 뻣뻣한데, 이 아기는 목이 부드럽고 금방 잘 놀아요","뇌수막염은 열이 없어요","뇌수막염은 아기는 안 걸려요"]},
+{s:"양쪽 귀 아래 볼이 퉁퉁 부었어요.",c:["볼거리","중이염","충치","편도염","림프샘염"],d:"inf",r:{ask:"음식을 씹거나 신 걸 먹으면 더 아파요. 예방주사를 다 맞지 못했어요.",temp:"38.3도. 열이 있어요.",look:"귀 앞아래 침샘이 부었어요. 고막과 편도는 깨끗해요.",swab:"볼 안쪽 면봉 검사에서 볼거리 바이러스가 나왔어요."},ex:"침을 만드는 귀밑샘에 바이러스가 들어가 붓는 병이에요. MMR 예방주사로 막을 수 있어요.",tx:["푹 쉬고, 부기가 빠질 때까지 친구들과 떨어져 지내요","항생제를 먹어요","이를 뽑아요"],w:[1,"중이염이면 고막이 빨갛게 부푸는데, 이 환자는 고막이 깨끗해요","중이염은 열이 없어요","중이염은 양쪽 볼이 부어요"]},
+{s:"밥 먹고 누우면 가슴이 타는 것처럼 쓰려요.",c:["역류성 식도염","위궤양","심근경색","충수염","변비"],d:"gi",r:{ask:"늦은 밤에 배부르게 먹고 바로 누워요. 입에 신물이 올라와요.",endo:"식도 아래쪽이 빨갛게 헐어 있어요. 위는 깨끗해요.",ecg:"심전도는 정상이에요.",blood:"피검사는 정상이에요."},ex:"위의 강한 산이 식도로 거꾸로 올라오면 가슴이 쓰려요.",tx:["자기 3시간 전에는 먹지 않고, 위산을 줄이는 약을 먹어요","배부르게 먹고 바로 누워요","진통제만 먹어요"],w:[1,"위궤양이면 위 안이 헐어 있는데, 이 환자는 위는 깨끗하고 식도가 헐었어요","위궤양은 배가 안 아파요","위궤양은 심전도로 알아요"]},
+{s:"아빠가 기름진 음식을 먹고 오른쪽 윗배가 아프대요.",c:["담석","충수염","위궤양","역류성 식도염","간염"],d:"gs",r:{ask:"치킨을 먹고 한두 시간 뒤 아프기 시작했어요. 오른쪽 어깨까지 아파요.",img:"초음파에서 쓸개 안에 작은 돌이 여러 개 보여요.",blood:"간 수치는 거의 정상이에요.",skin:"눈 흰자는 노랗지 않아요.",endo:"위와 식도는 깨끗해요."},ex:"쓸개는 기름 소화를 돕는 쓸개즙을 모아 두는데, 그 안에 돌이 생기면 기름진 음식을 먹은 뒤 아파요.",tx:["의사 선생님과 상의해 쓸개를 떼는 수술을 해요","기름진 음식을 더 먹어요","항생제만 먹어요"],w:[4,"간염이면 간 수치가 높고 눈이 노래질 텐데, 아빠는 정상이에요","간염은 배가 아파요","간염은 초음파로 돌이 보여요"]},
+{s:"할머니가 갑자기 말이 어눌해지고 한쪽 팔에 힘이 없어요.",c:["뇌졸중","저혈당","편두통","뇌진탕","치매"],d:"neu",r:{ask:"10분 전부터 그랬어요. 넘어진 적은 없어요. 웃을 때 입이 한쪽으로 처져요.",bp:"혈압이 아주 높아요.",blood:"피 속 설탕은 정상이에요.",img:"뇌 MRI에서 혈관이 막힌 곳이 보여요. 피가 난 곳은 없어요."},ex:"뇌 혈관이 막히거나 터지면 뇌의 한쪽이 일을 못 해요. 얼굴·팔·말이 갑자기 이상하면 바로 119예요.",tx:["바로 119를 불러 막힌 혈관을 뚫는 치료를 해요","자고 나면 낫는지 기다려요","사탕을 먹여요"],w:[1,"저혈당이면 피 속 설탕이 낮은데, 할머니는 설탕이 정상이에요","저혈당은 팔에 힘이 빠지지 않아요","저혈당은 혈압이 높아요"]},
+{s:"할아버지가 가슴을 꽉 누르는 듯 아프고 식은땀을 흘려요.",c:["심근경색","역류성 식도염","기흉","폐렴","갈비뼈 골절"],d:"car",r:{ask:"20분 넘게 아파요. 왼팔과 턱까지 아파요. 예전에 담배를 오래 피우셨어요.",ecg:"심전도 모양이 크게 달라져 있어요.",blood:"심장 근육이 다쳤을 때 나오는 물질(트로포닌)이 높아요.",img:"가슴 사진에서 폐는 깨끗해요.",steth:"양쪽 폐 숨소리가 잘 들려요."},ex:"심장에 피를 주는 혈관이 막혀 심장 근육이 산소를 못 받으면 심근경색이에요. 빨리 치료할수록 심장을 지킬 수 있어요.",tx:["바로 119를 불러 막힌 심장 혈관을 넓혀요","위산약을 먹고 기다려요","가슴에 관을 넣어 공기를 빼요"],w:[2,"기흉이면 한쪽 폐 숨소리가 줄고 사진에서 폐가 쪼그라드는데, 할아버지 폐는 깨끗해요","기흉은 가슴이 안 아파요","기흉은 심전도로만 알아요"]},
+{s:"콜라 같은 진한 갈색 오줌이 나와요.",c:["사구체신염","요로감염","요로 결석","신증후군","탈수"],d:"neph",r:{ask:"2주 전에 목감기(편도염)를 앓았어요. 아침에 눈두덩이 부어요.",bp:"혈압이 높아요.",urine:"오줌에 피와 단백질이 섞여 있어요. 균은 없어요.",blood:"연쇄상구균과 싸운 흔적(항체)이 있어요.",img:"초음파에서 돌은 보이지 않아요."},ex:"목에 걸렸던 균과 싸운 뒤, 그 싸움의 찌꺼기가 콩팥의 거름망을 다치게 해서 피 섞인 오줌이 나와요.",tx:["짜게 먹지 않고 쉬면서 혈압과 콩팥을 지켜봐요","물을 아주 많이 마셔요","돌을 깨는 시술을 해요"],w:[1,"요로감염이면 오줌에 균이 나오는데, 이 환자는 균이 없어요","요로감염은 오줌 색이 그대로예요","요로감염은 편도염 뒤에만 생겨요"]},
+{s:"한쪽 눈으로만 보면 잘 안 보인대요.",c:["약시","근시","결막염","백내장","사시"],d:"eye",r:{ask:"안경을 써도 그 눈은 흐리대요. 아픈 곳은 없어요.",eye:"한쪽 눈 시력이 많이 낮아요. 안경을 써도 다 올라오지 않아요.",look:"눈은 빨갛지 않고 깨끗해요. 눈동자도 맑고 두 눈이 같은 곳을 봐요."},ex:"어릴 때 한쪽 눈을 덜 쓰면 뇌가 그 눈으로 보는 법을 덜 배워서 약시가 돼요. 어릴수록 치료가 잘 돼요.",tx:["잘 보이는 눈을 안대로 가려서 약한 눈을 쓰게 해요","눈약만 넣고 기다려요","약한 눈을 안대로 가려요"],w:[1,"근시는 안경을 쓰면 잘 보이는데, 이 눈은 안경을 써도 흐려요","근시는 한쪽 눈에만 생겨요","근시는 눈이 빨개져요"]},
+{s:"당뇨병이 있는 친구가 갑자기 식은땀을 흘리며 덜덜 떨어요.",c:["저혈당","고혈당","열탈진","뇌전증","뇌졸중"],d:"endo",r:{ask:"인슐린 주사를 맞고 점심을 거의 못 먹었어요.",blood:"피 속 설탕이 아주 낮아요.",temp:"36.5도. 열이 없어요.",skin:"얼굴이 창백하고 땀으로 축축해요."},ex:"인슐린이 피 속 설탕을 너무 많이 치우면 설탕이 모자라서 떨리고 식은땀이 나요.",tx:["주스나 사탕처럼 빨리 흡수되는 설탕을 먹고 15분 뒤 다시 재요","인슐린을 한 번 더 맞아요","물만 마셔요"],w:[1,"고혈당이면 피 속 설탕이 높은데, 이 친구는 아주 낮아요","고혈당은 땀이 안 나요","고혈당은 밥을 안 먹어서 생겨요"]},
+{s:"할아버지가 두 달째 기침을 하고 살이 빠졌어요.",c:["결핵","폐렴","천식","감기","기관지염"],d:"inf",r:{ask:"밤에 땀을 흠뻑 흘리고, 가래에 피가 조금 섞여요.",img:"가슴 사진에서 폐 윗부분에 구멍 난 듯한 그림자가 있어요.",swab:"가래 검사에서 결핵균이 나왔어요.",temp:"37.8도. 미열이 있어요."},ex:"결핵균은 아주 천천히 자라서 몇 달 동안 기침과 체중 감소를 일으켜요. 기침으로 옮을 수 있어요.",tx:["결핵약 여러 가지를 6개월 넘게 꾸준히 먹어요","항생제를 사흘만 먹어요","흡입기를 써요"],w:[1,"폐렴은 며칠 사이 갑자기 오는데, 이건 두 달 동안 천천히 왔고 결핵균이 나왔어요","폐렴은 기침을 안 해요","폐렴은 할아버지는 안 걸려요"]}
+];
+/* 진단 단계: [보기 수, 검사 횟수]. 진단 20명부터는 고급 사례(보기 5개·감별 질문)가 주로 나와요 */
+const DXLV=[[3,3],[4,2],[4,2],[5,3]];
+const jsa=(w,a,b)=>{const h=[...w].reverse().find(ch=>ch>="가"&&ch<="힣");return w+(h&&(h.charCodeAt(0)-0xAC00)%28?a:b);};
+const dxLevel=()=>st.dxn<8?0:(st.dxn<20?1:3);
+const dxSeen=()=>{st.dxs=st.dxs||{};return st.dxs;};
+const dxLeft=()=>{const S=dxSeen();return CASES.filter((c,i)=>!S["a"+i]).length+CASES2.filter((c,i)=>!S["b"+i]).length;};
 let dx=null;
 function newCase(){
-  if(!Array.isArray(st.dxDeck)||!st.dxDeck.length)st.dxDeck=shuffle(CASES.map((c,i)=>i));
-  const i=st.dxDeck.pop();save();
-  const cs=CASES[i]||CASES[0],lv=dxLevel(),nc=DXLV[lv][1];
-  let cand=[0,1,2,3];if(nc===3)cand=shuffle(cand.filter(x=>x!==cs.a)).slice(0,2).concat([cs.a]);
+  const lv=dxLevel(),adv=lv===3&&Math.random()<.8;let cs,key;
+  if(adv){if(!Array.isArray(st.dxDeck2)||!st.dxDeck2.length)st.dxDeck2=shuffle(CASES2.map((c,i)=>i));const i=st.dxDeck2.pop();cs=Object.assign({a:0},CASES2[i]);key="b"+i;}
+  else{if(!Array.isArray(st.dxDeck)||!st.dxDeck.length)st.dxDeck=shuffle(CASES.map((c,i)=>i));const i=st.dxDeck.pop();cs=CASES[i]||CASES[0];key="a"+i;}
+  save();
+  const L=adv?3:Math.min(lv,2),nc=DXLV[L][0],nT=adv?6:5;
+  let cand=cs.c.map((x,i)=>i);if(nc<cand.length)cand=shuffle(cand.filter(x=>x!==cs.a)).slice(0,nc-1).concat([cs.a]);
   const info=Object.keys(cs.r).filter(t=>t!=="ask"),fill=shuffle(Object.keys(TOOLS).filter(t=>t!=="ask"&&!info.includes(t)));
-  const tools=["ask"].concat(shuffle(info.concat(fill.slice(0,Math.max(0,5-info.length))).slice(0,5)));
-  dx={cs:cs,p:pick(PATIENTS),lv:lv,max:DXLV[lv][2],used:[],wrong:[],step:1,opts:shuffle(cand),tools:tools,tx:shuffle([0,1,2]),txw:[]};renderDx();
+  const tools=["ask"].concat(shuffle(info.concat(fill.slice(0,Math.max(0,nT-info.length))).slice(0,nT)));
+  dx={cs:cs,key:key,adv:adv,p:pick(PATIENTS),lv:L,max:DXLV[L][1],used:[],wrong:[],step:1,opts:shuffle(cand),tools:tools,tx:shuffle([0,1,2]),txw:[],wo:adv?shuffle([1,2,3]):null,ww:[]};renderDx();
 }
 function renderDx(){
   const c=dx.cs,left=dx.max-dx.used.length;
   let h=`<div class="pt"><div class="face">${dx.p[0]}</div><div class="bubble"><b>${dx.p[1]} 진료실에 왔어요!</b><br>"${c.s}"</div></div>`;
+  if(dx.adv&&dx.step===1)h+=`<div class="msg" style="color:#b0661a">🧑‍⚕️ 어려운 환자예요! 비슷한 병이 많으니 단서를 꼼꼼히 모아 봐요.</div>`;
   if(dx.step===1){
     h+=`<div class="qtitle">🔎 검사 고르기<span class="left">${"●".repeat(left)+"○".repeat(dx.max-left)}</span></div>
       <div class="tgrid">${dx.tools.map(t=>`<button class="tbtn${dx.used.includes(t)?" used":""}" data-t="${t}" ${left<=0||dx.used.includes(t)?"disabled":""}>${TOOLS[t][0]} ${TOOLS[t][1]}</button>`).join("")}</div>
@@ -4192,18 +4252,20 @@ function renderDx(){
   if(dx.used.length)h+=`<div class="clues">${dx.used.map(t=>`<div class="clue"><b>${TOOLS[t][0]} ${TOOLS[t][1]}</b><br>${c.r[t]||NORM[t]}</div>`).join("")}</div>`;
   if(dx.step===1){
     h+=`<div class="qtitle">🩺 어떤 병일까?</div><div class="opts">${dx.opts.map(i=>`<button class="opt${dx.wrong.includes(i)?" wrong":""}" data-c="${i}">${c.c[i]}</button>`).join("")}</div><div class="msg" id="dxmsg"></div>`;
+  }else if(dx.step===15){
+    h+=`<div class="result"><b>진단: ${c.c[c.a]}</b> — 맞았어요!</div><div class="qtitle">🤔 그런데 왜 ${jsa("'"+c.c[c.w[0]],"'은","'는")} 아닐까?</div><div class="opts">${dx.wo.map(i=>`<button class="opt${dx.ww.includes(i)?" wrong":""}" data-w="${i}">${c.w[i]}</button>`).join("")}</div><div class="msg" id="dxmsg"></div>`;
   }else if(dx.step===2){
     h+=`<div class="result"><b>진단: ${c.c[c.a]}</b><br>${c.ex}</div><div class="qtitle">💊 어떻게 치료할까?</div><div class="opts">${dx.tx.map(i=>`<button class="opt${dx.txw.includes(i)?" wrong":""}" data-x="${i}">${c.tx[i]}</button>`).join("")}</div><div class="msg" id="dxmsg"></div>`;
   }else{
-    const s=Math.max(1,3-dx.wrong.length-dx.txw.length),d=DM[c.d];
-    h+=`<div class="result"><b>${"⭐".repeat(s)} 진단: ${c.c[c.a]}</b><br>${c.ex}<br>💊 ${c.tx[0]}.<br>👩‍⚕️ ${d.f?d.f+"층":"별관"} ${d.e} ${d.name}에서 치료해요.</div>
+    const s=Math.max(1,3-dx.wrong.length-dx.txw.length-dx.ww.length),d=DM[c.d];
+    h+=`<div class="result"><b>${"⭐".repeat(s)} 진단: ${c.c[c.a]}</b><br>${c.ex}${dx.adv?`<br>🤔 ${jsa("'"+c.c[c.w[0]],"'이","'가")} 아닌 까닭: ${c.w[1]}`:""}<br>💊 ${c.tx[0]}.<br>👩‍⚕️ ${d.f?d.f+"층":"별관"} ${d.e} ${d.name}에서 치료해요.</div>
         <button class="btn soft" id="nextCase">다음 환자 🚪</button><button class="btn line" id="dxDept">${d.name} 구경하기</button>`;
   }
   $("dxbox").innerHTML=h;
-  const lv=dxLevel(),nx=lv===0?8-st.dxn:(lv===1?20-st.dxn:0);
-  $("dxinfo").textContent=DXLV[lv][0]+" · 진단한 환자 "+st.dxn+"명 · ⭐"+st.dx+(nx>0?" · "+nx+"명 더 진단하면 다음 단계":" · 가장 어려운 단계예요");
+  const n=dxLeft();
+  $("dxinfo").textContent="진단한 환자 "+st.dxn+"명 · ⭐"+st.dx+(n>0?" · 아직 만나지 못한 병 "+n+"가지":" · 모든 병을 한 번씩 만났어요!");
 }
-function dxFinish(){dx.step=3;st.dx+=Math.max(1,3-dx.wrong.length-dx.txw.length);st.dxn++;save();refresh();renderDx();}
+function dxFinish(){dx.step=3;st.dx+=Math.max(1,3-dx.wrong.length-dx.txw.length-dx.ww.length);st.dxn++;dxSeen()[dx.key]=1;save();refresh();renderDx();}
 $("dxbox").addEventListener("click",e=>{
   if(e.target.closest("#nextCase")){newCase();return;}
   if(e.target.closest("#dxDept")){openDept(dx.cs.d);return;}
@@ -4212,8 +4274,11 @@ $("dxbox").addEventListener("click",e=>{
   const b=e.target.closest(".opt");if(!b||b.classList.contains("wrong"))return;
   if(dx.step===1&&b.dataset.c!==undefined){
     const i=Number(b.dataset.c);
-    if(i===dx.cs.a){if(dx.lv===2){dx.step=2;renderDx();}else dxFinish();}
+    if(i===dx.cs.a){if(dx.adv){dx.step=15;renderDx();}else if(dx.lv===2){dx.step=2;renderDx();}else dxFinish();}
     else{dx.wrong.push(i);renderDx();$("dxmsg").textContent=dx.used.length<dx.max?"음, 단서가 더 필요할까? 검사를 더 해 봐 💭":"단서를 다시 차근차근 읽어 봐 💭";}
+  }else if(dx.step===15&&b.dataset.w!==undefined){
+    const i=Number(b.dataset.w);
+    if(i===1){dx.step=2;renderDx();}else{dx.ww.push(i);renderDx();$("dxmsg").textContent="모은 단서와 비교해 봐. 어떤 단서가 다를까? 💭";}
   }else if(dx.step===2&&b.dataset.x!==undefined){
     const i=Number(b.dataset.x);
     if(i===0)dxFinish();else{dx.txw.push(i);renderDx();$("dxmsg").textContent="그 치료는 다른 병에 쓰는 거예요. 다시 생각해 봐 💭";}
@@ -4388,8 +4453,8 @@ function refresh(){
   D.forEach(d=>root.querySelector(`.room[data-id="${d.id}"]`).classList.toggle("done",!!st.s[d.id]));
   let r=RANKS[0][1],next=null;
   for(const [k,v] of RANKS){if(n>=k)r=v;else if(next===null)next=k;}
-  $("pRank").textContent=r;window.onProg&&window.onProg("j",n,D.length,r,n+(st.cared||0));
-  $("pSt").textContent="💮 견학 도장 "+n+"/"+D.length+(next?" (다음 승진 "+next+"개)":"");
+  $("pRank").textContent=r;window.onProg&&window.onProg("j",n,D.length,r,n+(st.cared||0));$("pRank").style.display="none";
+  $("pSt").textContent="💮 견학 도장 "+n+"/"+D.length;
   $("pGd").textContent="👶 돌본 아기 "+st.cared+"명";
   $("finish").classList.toggle("show",n===D.length);
 }
@@ -4518,7 +4583,7 @@ refresh();
     if(cur.done)h+=`<div class="result"><b>${PR[game][Math.floor(Math.random()*2)]}</b><br>${cur.ex}</div><button class="btn soft" id="ppNext">다음 손님 🚪</button>`;
     $("ppbox").innerHTML=h;
     const tot=st.count+st.clock+st.cup;let r=RANKS[0][1];for(const [k,v] of RANKS)if(tot>=k)r=v;
-    $("ppRank").textContent=r;$("ppSt").textContent="⭐ 약 세기 "+st.count+" · 약 시간 "+st.clock+" · 물약 "+st.cup;
+    $("ppRank").style.display="none";$("ppSt").textContent="💊 약 세기 "+st.count+" · ⏰ 약 시간 "+st.clock+" · 🧪 물약 "+st.cup+" · 문제는 끝없이 새로 나와요";
     $("ppinfo").textContent=["쉬움","보통","어려움"][lv()]+" 단계 · 5개를 맞힐 때마다 조금씩 어려워져요";
     window.onProg&&window.onProg("p",tot,null,r,tot);
   }
@@ -4694,7 +4759,8 @@ CFG.forEach(c=>{
   const totalF=()=>c.tabs.reduce((a,t)=>a+fin(t),0);
   function prog(){
     const total=totalF(),d=c.tabs.reduce((a,t)=>a+got(t),0),f=d/total,r=c.ranks[f>=1?3:f>=.6?2:f>=.25?1:0];
-    q("[data-r]").textContent=r;q("[data-s]").textContent="⭐ "+d+" / "+total+(st.n?" · 연습 "+st.n:"");
+    q("[data-r]").style.display="none";q("[data-s]").textContent=d<total?"📖 아직 안 푼 문제 "+(total-d)+"개":"✅ 지금 있는 문제는 다 풀었어요 · 새 문제는 월요일에 와요";
+    window.PREM=window.PREM||{};window.PREM[c.key]={rem:total-d};
     window.onProg&&window.onProg(c.key,d,total,r,d+st.n);
   }
   function show(){({quiz:quiz,order:order,mission:mission,cmp:cmp})[tab.type]();prog();}

@@ -54,7 +54,7 @@
     if(cur.done)h+=`<div class="result"><b>${PR[game][Math.floor(Math.random()*2)]}</b><br>${cur.ex}</div><button class="btn soft" id="ppNext">다음 손님 🚪</button>`;
     $("ppbox").innerHTML=h;
     const tot=st.count+st.clock+st.cup;let r=RANKS[0][1];for(const [k,v] of RANKS)if(tot>=k)r=v;
-    $("ppRank").textContent=r;$("ppSt").textContent="⭐ 약 세기 "+st.count+" · 약 시간 "+st.clock+" · 물약 "+st.cup;
+    $("ppRank").style.display="none";$("ppSt").textContent="💊 약 세기 "+st.count+" · ⏰ 약 시간 "+st.clock+" · 🧪 물약 "+st.cup+" · 문제는 끝없이 새로 나와요";
     $("ppinfo").textContent=["쉬움","보통","어려움"][lv()]+" 단계 · 5개를 맞힐 때마다 조금씩 어려워져요";
     window.onProg&&window.onProg("p",tot,null,r,tot);
   }
