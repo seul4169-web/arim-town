@@ -4223,6 +4223,13 @@ const CASES2=[
 {s:"할아버지가 두 달째 기침을 하고 살이 빠졌어요.",c:["결핵","폐렴","천식","감기","기관지염"],d:"inf",r:{ask:"밤에 땀을 흠뻑 흘리고, 가래에 피가 조금 섞여요.",img:"가슴 사진에서 폐 윗부분에 구멍 난 듯한 그림자가 있어요.",swab:"가래 검사에서 결핵균이 나왔어요.",temp:"37.8도. 미열이 있어요."},ex:"결핵균은 아주 천천히 자라서 몇 달 동안 기침과 체중 감소를 일으켜요. 기침으로 옮을 수 있어요.",tx:["결핵약 여러 가지를 6개월 넘게 꾸준히 먹어요","항생제를 사흘만 먹어요","흡입기를 써요"],w:[1,"폐렴은 며칠 사이 갑자기 오는데, 이건 두 달 동안 천천히 왔고 결핵균이 나왔어요","폐렴은 기침을 안 해요","폐렴은 할아버지는 안 걸려요"]}
 ];
 /* 진단 단계: [보기 수, 검사 횟수]. 진단 20명부터는 고급 사례(보기 5개·감별 질문)가 주로 나와요 */
+/* 매주 새 고급 사례: cases.json ({"cases":[{id,from,s,c[5],d,r,ex,tx[3],w[4]}]}) — from 날짜가 되면 CASES2 뒤에 붙어요 */
+const DXT=["ask","temp","steth","look","skin","img","blood","urine","ecg","bp","eye","eeg","endo","swab"];
+const dxOk=c=>c&&typeof c.s==="string"&&Array.isArray(c.c)&&c.c.length===5&&new Set(c.c).size===5&&DM[c.d]&&c.r&&c.r.ask&&Object.keys(c.r).every(k=>DXT.includes(k))&&typeof c.ex==="string"&&Array.isArray(c.tx)&&c.tx.length===3&&Array.isArray(c.w)&&c.w.length===4&&c.w[0]>=1&&c.w[0]<=4;
+(function(){try{const n=new Date(),t=n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0");
+  fetch("cases.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!Array.isArray(j.cases))return;const ids=new Set();
+    j.cases.filter(c=>dxOk(c)&&(c.from||"")<=t&&c.id&&!ids.has(c.id)&&(ids.add(c.id),true)).sort((a,b)=>(a.from||"")<(b.from||"")?-1:1).forEach(c=>{const i=CASES2.push(c)-1;if(Array.isArray(st.dxDeck2)&&!st.dxDeck2.includes(i)&&!(st.dxs||{})["b"+i])st.dxDeck2.unshift(i);});
+    refresh();}).catch(()=>{});}catch(e){}})();
 const DXLV=[[3,3],[4,2],[4,2],[5,3]];
 const jsa=(w,a,b)=>{const h=[...w].reverse().find(ch=>ch>="가"&&ch<="힣");return w+(h&&(h.charCodeAt(0)-0xAC00)%28?a:b);};
 const dxLevel=()=>st.dxn<8?0:(st.dxn<20?1:3);
