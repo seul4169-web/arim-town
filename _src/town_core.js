@@ -6,7 +6,7 @@
   const STEP=40,BLD=[];
   const pts=()=>Object.values(window.PTS||{}).reduce((a,b)=>a+(b||0),0);
   try{window.ARIM_PV=sessionStorage.getItem("arim-pv")==="1"||/[?&#]preview/.test(location.href);}catch(e){}
-  const isOpen=k=>!!window.ARIM_PV||k==="home"||k==="h"||k==="j"||k==="p"||k==="s"||k==="k"||M.open[k]!==undefined;
+  const isOpen=k=>!!window.ARIM_PV||k==="home"||k==="a"||k==="h"||k==="j"||k==="p"||k==="s"||k==="k"||M.open[k]!==undefined;
   function unlock(){
     const nx=BLD.find(b=>M.open[b.key]===undefined);if(!nx)return;
     const opened=Object.values(M.open);
@@ -301,7 +301,7 @@
     s+=`<g id="me" style="transform:translate(${at[0]-34}px,${at[1]-91}px)"><g class="bob"><g transform="scale(1.15)">${meSvg()}</g></g></g>`;
     el.innerHTML=`<svg viewBox="0 0 ${MW} ${MH}" id="mapsvg" class="pic">${s}</svg>`;el.scrollLeft=(studied()?at[0]:MF.k[0])/MW*el.scrollWidth-el.clientWidth/2;
     el.querySelectorAll(".bd").forEach(b=>b.onclick=()=>{
-      if(b.dataset.home){SFX("pop");editAvatar();return;}
+      if(b.dataset.home){SFX("pop");if(!gate("a")){studyInfo("a");return;}goPlace("a");return;}
       const k=b.dataset.b;
       el.querySelectorAll(`.bd[data-b="${k}"]`).forEach(x=>{x.classList.remove("hop");void x.getBoundingClientRect();x.classList.add("hop");});
       if(!isOpen(k)){SFX("no");lockInfo(k,nx);return;}
@@ -390,7 +390,124 @@
     const go=g("rvGo");if(go)go.onclick=openReview;
     g("hstat").textContent="🌟 마을 별 "+pts()+" · ⭐ 복습 별 "+M.rv;
   }
-  window.TOWN={preview:on=>{window.ARIM_PV=!!on;try{sessionStorage.setItem("arim-pv",on?"1":"0");}catch(e){}homeDraw();},studied:studied,gate:gate,_gen:SGEN,drawStudy:()=>drawStudy(),skipStudy:()=>{M.skip=day();save();homeDraw();},meSvg:meSvg,hasPet:()=>!!(M.pet&&M.pets[M.pet]),
+  /* --- 🏠 아림이 집: 소꿉놀이 (부엌·식탁·욕실·침실) --- */
+  FIXED.a={name:"아림이 집",emoji:"🏠",color:"#e8688a"};
+  (window.PLN=window.PLN||{}).a="house";(window.PBG=window.PBG||{}).a="#fff3f6";
+  const hp=document.createElement("div");hp.className="place";hp.id="pa";
+  hp.innerHTML=`<button class="backhome" onclick="goPlace('home')">← 🏘️ 아림 마을</button><header class="bh"><h1 style="color:#e8688a">🏠 아림이 집</h1></header><div id="hsMain"></div>`;
+  document.body.insertBefore(hp,g("rv"));
+  /* 하루에 처음 끝낸 놀이마다 마을 별 1개 (하루 4개까지) */
+  const hsToday=()=>{const v=M.hd||0;return Math.floor(v/10)===day()?v%10:0;};
+  const hsGive=()=>{const n=hsToday();if(n<4){M.hd=day()*10+n+1;M.hsum=(M.hsum||0)+1;save();window.onProg&&window.onProg("a",M.hsum,0,"",M.hsum);return true;}return false;};
+  window.onProg&&window.onProg("a",M.hsum||0,0,"",M.hsum||0);
+  const HROOM={kit:["🍳","부엌","요리하기","#f2a65a"],tab:["🍽️","식탁","밥상 차리고 냠냠","#e8688a"],bath:["🛁","욕실","손 씻기·양치","#5aa9e6"],bed:["🛏️","침실","잘 준비하기","#9b7fd6"]};
+  const RECIPE=[
+    ["🍳","달걀말이",[["🧼","손 씻기"],["🥚","달걀 깨기"],["🥢","휘휘 젓기"],["🔥","프라이팬에 부치기 (어른과 함께)"],["🌀","돌돌 말기"]],"달걀에는 몸을 만드는 단백질이 많아요."],
+    ["🍙","주먹밥",[["🧼","손 씻기"],["🍚","밥 담기"],["🥕","채소 잘게 썰기 (어른과 함께)"],["🥄","밥이랑 섞기"],["✊","동글동글 뭉치기"]],"밥은 몸을 움직이는 힘(탄수화물)을 줘요."],
+    ["🥗","과일 샐러드",[["🧼","손 씻기"],["💦","과일 씻기"],["🔪","먹기 좋게 자르기 (어른과 함께)"],["🥣","그릇에 담기"],["🥛","요거트 뿌리기"]],"과일에는 감기를 이기게 돕는 비타민이 많아요."],
+    ["🍲","미역국",[["🧼","손 씻기"],["🌿","미역 불리기"],["🥩","고기 볶기 (어른과 함께)"],["💧","물 붓기"],["♨️","보글보글 끓이기"]],"미역에는 뼈를 튼튼하게 하는 칼슘이 들어 있어요."],
+    ["🍝","토마토 스파게티",[["🧼","손 씻기"],["♨️","면 삶기 (어른과 함께)"],["🍅","토마토 소스 만들기"],["🥄","면이랑 소스 섞기"],["🧀","치즈 솔솔 뿌리기"]],"토마토는 익혀 먹으면 몸에 좋은 성분이 더 잘 흡수돼요."],
+    ["🥞","팬케이크",[["🧼","손 씻기"],["🥚","달걀이랑 우유 섞기"],["🌾","밀가루 넣고 섞기"],["🔥","노릇노릇 굽기 (어른과 함께)"],["🍓","딸기 올리기"]],"요리 전에 손을 씻으면 배탈 나게 하는 세균을 막을 수 있어요."]];
+  const FOOD={rice:["🍚","밥","탄"],soup:["🥣","국","국"],egg:["🍳","달걀","단"],fish:["🐟","생선","단"],tofu:["🧈","두부","단"],brc:["🥦","브로콜리","채"],kim:["🥬","김치","채"],car:["🥕","당근","채"],app:["🍎","사과","과"],ban:["🍌","바나나","과"],milk:["🥛","우유","우"],candy:["🍭","사탕","간"],choc:["🍫","초콜릿","간"],grape:["🍇","포도","과"],feed:["🦴","강아지 사료","개"]};
+  const FAM=[["dad","🧔","아빠"],["mom","👩","엄마"],["me","👧","아림"],["dog","🐶","강아지"]];
+  const GRP={탄:"밥",국:"국",단:"단백질 반찬",채:"채소",과:"과일"};
+  let HS={room:null};
+  const hsSave=()=>{M.hs=M.hs||{};};
+  function hsDraw(){
+    const el=g("hsMain");if(!el)return;
+    if(!HS.room){
+      const n=hsToday();
+      el.innerHTML=`<div class="hsscene"><img src="map/in_room.webp" alt=""><div class="hsfur"><span style="left:8%;top:58%">🛋️</span><span style="left:40%;top:52%">🧸</span><span style="left:72%;top:55%">🪴</span></div></div>
+        <div class="hsgrid">${Object.keys(HROOM).map(k=>{const r=HROOM[k];return `<button class="hsroom" data-r="${k}" style="--c:${r[3]}"><span>${r[0]}</span><b>${r[1]}</b><small>${r[2]}</small></button>`;}).join("")}
+        <button class="hsroom" data-r="ava" style="--c:#58b88f"><span>👗</span><b>옷장</b><small>옷 갈아입기</small></button></div>
+        <div class="hsinfo">${n<4?`오늘 처음 끝낸 놀이마다 마을 별 ⭐ 1개 (오늘 ${n}/4)`:"오늘 받을 수 있는 별은 다 받았어요. 계속 놀아도 돼요!"}</div>`;
+      el.onclick=e=>{const b=e.target.closest("[data-r]");if(!b)return;SFX("pop");if(b.dataset.r==="ava"){editAvatar();return;}HS={room:b.dataset.r};hsDraw();};
+      return;}
+    ({kit:hsKit,tab:hsTab,bath:hsBath,bed:hsBed})[HS.room](el);
+    window.scrollTo({top:0});
+  }
+  const hsTop=(k,extra)=>{const r=HROOM[k];return `<div class="hsbar"><button class="chipb" data-hb="1">← 집 안</button><b style="color:${r[3]}">${r[0]} ${r[1]}</b>${extra||""}</div>`;};
+  const hsWin=(t,ex,next)=>{const star=hsGive();SFX("ok");return `<div class="skwhy ok"><b>${t}</b><p>${ex}</p>${star?`<p>⭐ 마을 별 1개를 받았어요!</p>`:""}</div>${next||""}`;};
+  /* 순서 놀이 (요리·손 씻기·양치·잘 준비 공통) */
+  function hsOrder(el,k,title,steps,pic,done){
+    let pos=0;const ord=shuffle(steps.map((s,i)=>i));
+    const draw=()=>{el.innerHTML=hsTop(k)+`<div class="skcard"><div class="hsbig">${pos?steps[pos-1][0]:pic}</div><div class="skq">${title}</div>
+      <div class="hsdone">${steps.slice(0,pos).map((s,i)=>`<span>${i+1}. ${s[0]} ${s[1]}</span>`).join("")}</div>
+      ${pos<steps.length?`<div class="hssteps">${ord.filter(i=>i>=pos).map(i=>`<button class="hsstep" data-s="${i}"><span>${steps[i][0]}</span>${steps[i][1]}</button>`).join("")}</div><div class="wmsg" id="hsMsg">${pos?"다음은 무엇을 할까?":"무엇부터 할까?"}</div>`:`<div id="hsEnd"></div>`}</div>`;
+      if(pos>=steps.length)g("hsEnd").innerHTML=done();};
+    draw();
+    el.onclick=e=>{if(e.target.closest("[data-hb]")){HS={room:null};hsDraw();return;}
+      if(e.target.closest("[data-again]")){hsDraw();return;}
+      const b=e.target.closest(".hsstep");if(!b)return;
+      if(Number(b.dataset.s)===pos){pos++;SFX("pop");draw();}
+      else{SFX("no");b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");g("hsMsg").textContent=pos===0?"음, 요리하기 전에 꼭 먼저 할 일은? 🤔":"그보다 먼저 할 일이 있어요 💭";}};
+  }
+  function hsKit(el){
+    if(HS.r==null){
+      el.innerHTML=hsTop("kit")+`<div class="skcard"><div class="skq">👩‍🍳 무엇을 만들어 볼까?</div><div class="hsgrid">${RECIPE.map((r,i)=>`<button class="hsroom" data-rc="${i}" style="--c:#f2a65a"><span>${r[0]}</span><b>${r[1]}</b></button>`).join("")}</div></div>`;
+      el.onclick=e=>{if(e.target.closest("[data-hb]")){HS={room:null};hsDraw();return;}const b=e.target.closest("[data-rc]");if(b){SFX("pop");HS.r=Number(b.dataset.rc);hsDraw();}};return;}
+    const R=RECIPE[HS.r];
+    hsOrder(el,"kit",`${R[0]} ${R[1]} 만들기`,R[2],"🧑‍🍳",()=>{M.dish=day()*100+HS.r;save();HS.r=null;
+      return hsWin(`🎉 ${R[1]} 완성!`,`${R[3]} 식탁에 올려 두었어요.`,`<button class="hbtn" data-go="tab" style="background:#e8688a">🍽️ 식탁으로 가져가기</button> <button class="hbtn" data-again style="background:#f2a65a">🍳 또 만들기</button>`);});
+    const prev=el.onclick;el.onclick=e=>{const b=e.target.closest("[data-go]");if(b){HS={room:b.dataset.go};hsDraw();return;}prev(e);};
+  }
+  function hsTab(el){
+    HS.who=HS.who||"me";HS.tray=HS.tray||{dad:[],mom:[],me:[],dog:[]};
+    const dish=Math.floor((M.dish||0)/100)===day()?RECIPE[(M.dish||0)%100]:null;
+    if(dish)FOOD.dish=[dish[0],dish[1],"요"];
+    const meG=new Set(HS.tray.me.map(f=>FOOD[f][2])),need=Object.keys(GRP).filter(x=>!meG.has(x));
+    el.innerHTML=hsTop("tab")+`<div class="skcard"><div class="skq">🍽️ 누구 밥상을 차릴까?</div>
+      <div class="hsfam">${FAM.map(f=>`<button class="hsper${HS.who===f[0]?" on":""}" data-w="${f[0]}"><span>${f[1]}</span><b>${f[2]}</b><i>${HS.tray[f[0]].map(x=>FOOD[x][0]).join("")||"·"}</i></button>`).join("")}</div>
+      ${dish?`<div class="hsinfo">${dish[0]} 아까 만든 ${dish[1]}도 있어요! 아래에서 골라 담아요.</div>`:""}
+      <div class="skq" style="margin-top:8px">${HS.who==="dog"?"🐶 강아지에게 무엇을 줄까?":"👆 "+FAM.find(f=>f[0]===HS.who)[2]+" 밥상에 담을 음식을 골라요"}</div>
+      <div class="hsfood">${Object.keys(FOOD).filter(k=>k!=="dish"&&(HS.who==="dog"||k!=="feed")).map(k=>`<button class="hsf" data-f="${k}"><span>${FOOD[k][0]}</span>${FOOD[k][1]}</button>`).join("")}${dish&&HS.who!=="dog"?`<button class="hsf" data-f="dish"><span>${dish[0]}</span>${dish[1]}</button>`:""}</div>
+      <div class="wmsg" id="hsMsg">${HS.who==="me"?(need.length?"골고루 먹으려면: "+need.map(x=>GRP[x]).join(" · ")+" 이(가) 더 필요해요":"✨ 골고루 밥상 완성!"):""}</div>
+      <button class="hbtn" data-eat="1" style="background:#e8688a">😋 다 같이 냠냠 먹기</button><div id="hsEnd"></div></div>`;
+    el.onclick=e=>{
+      if(e.target.closest("[data-hb]")){HS={room:null};hsDraw();return;}
+      if(e.target.closest("[data-go]")){HS={room:"bath"};hsDraw();return;}
+      const w=e.target.closest("[data-w]");if(w){SFX("pop");HS.who=w.dataset.w;hsDraw();return;}
+      const f=e.target.closest("[data-f]");
+      if(f){const k=f.dataset.f,T=HS.tray[HS.who];
+        if(HS.who==="dog"&&(k==="grape"||k==="choc")){SFX("no");g("hsMsg").innerHTML="⚠️ 강아지는 <b>"+jo(FOOD[k][1],"</b>을","</b>를")+" 먹으면 많이 아파요! 강아지 사료를 줘요.";return;}
+        if(HS.who==="dog"&&k!=="feed"){SFX("no");g("hsMsg").textContent="사람 음식은 강아지 배를 아프게 할 수 있어요. 강아지 사료가 좋아요 🦴";return;}
+        if(T.length>=6){g("hsMsg").textContent="밥상이 꽉 찼어요!";return;}
+        if(k==="candy"||k==="choc"){SFX("pop");T.push(k);hsDraw();g("hsMsg").textContent="단것은 밥 먹은 뒤에 조금만! 이를 꼭 닦아요 🪥";return;}
+        if(k==="dish"){T.push("dish");}else T.push(k);SFX("pop");hsDraw();return;}
+      if(e.target.closest("[data-eat]")){
+        const empty=FAM.filter(x=>!HS.tray[x[0]].length);
+        if(empty.length){SFX("no");g("hsMsg").textContent=empty.map(x=>x[2]).join(", ")+" 밥상이 아직 비었어요!";return;}
+        const good=need.length===0;HS.tray={dad:[],mom:[],me:[],dog:[]};
+        g("hsEnd").innerHTML=hsWin("😋 냠냠, 잘 먹었습니다! 🙏",good?"아림이는 밥·국·단백질·채소·과일을 골고루 먹어서 몸이 튼튼해져요 💪":"다음엔 아림이 밥상에 여러 가지 음식을 골고루 담아 볼까요?",`<button class="hbtn" data-go="bath" style="background:#5aa9e6">🪥 이 닦으러 가기</button>`);}
+    };
+  }
+  const HANDW=[["🙌","손바닥끼리 비비기"],["🤲","손등 문지르기"],["✋","손깍지 끼고 비비기"],["🤝","손가락 맞잡고 비비기"],["👍","엄지손가락 돌려 닦기"],["💅","손톱 밑 문지르기"]];
+  const BRUSH=[["🧴","칫솔에 치약 조금 짜기"],["😁","이 바깥쪽 닦기"],["😮","이 안쪽 닦기"],["🦷","씹는 면 닦기"],["👅","혀 살살 닦기"],["💧","물로 헹구기"]];
+  function hsBath(el){
+    if(!HS.b){el.innerHTML=hsTop("bath")+`<div class="skcard"><div class="skq">🛁 무엇을 할까?</div><div class="hsgrid">
+      <button class="hsroom" data-b="hand" style="--c:#5aa9e6"><span>🧼</span><b>손 씻기</b><small>6단계</small></button>
+      <button class="hsroom" data-b="brush" style="--c:#5aa9e6"><span>🪥</span><b>양치하기</b></button>
+      <button class="hsroom" data-b="bub" style="--c:#5aa9e6"><span>🫧</span><b>거품 목욕</b><small>인형 씻기기</small></button></div></div>`;
+      el.onclick=e=>{if(e.target.closest("[data-hb]")){HS={room:null};hsDraw();return;}const b=e.target.closest("[data-b]");if(b){SFX("pop");HS.b=b.dataset.b;hsDraw();}};return;}
+    const back=()=>`<button class="hbtn" data-bb="1" style="background:#5aa9e6">🛁 욕실로</button>`;
+    if(HS.b==="hand")hsOrder(el,"bath","🧼 비누 거품 내고, 차례대로 30초 동안 씻어요",HANDW,"🧼",()=>{HS.b=null;return hsWin("✨ 반짝반짝 깨끗한 손!","비누로 6단계를 꼼꼼히 씻으면 손에 붙은 세균을 대부분 없앨 수 있어요.",back());});
+    else if(HS.b==="brush")hsOrder(el,"bath","🪥 차례대로 구석구석 닦아요",BRUSH,"🪥",()=>{HS.b=null;return hsWin("😁 하얀 이 완성!","이는 하루 3번, 밥 먹은 뒤에 3분쯤 닦아요. 자기 전 양치가 가장 중요해요.",back());});
+    else{
+      let left=10;const spots=Array.from({length:10},()=>[8+Math.random()*80,15+Math.random()*60]);
+      const draw=()=>{el.innerHTML=hsTop("bath")+`<div class="skcard"><div class="skq">🫧 인형 몸에 묻은 얼룩을 눌러서 씻겨 줘요! (${10-left}/10)</div>
+        <div class="hsbub"><span class="hsdoll">🧸</span>${spots.map((s,i)=>s?`<button class="hsspot" data-p="${i}" style="left:${s[0]}%;top:${s[1]}%">🟤</button>`:"").join("")}</div><div id="hsEnd"></div></div>`;
+        if(!left)g("hsEnd").innerHTML=hsWin("🛁 뽀송뽀송 깨끗해졌어요!","목욕을 하면 땀과 먼지가 씻겨 나가서 피부가 건강해져요.",back());};
+      draw();
+      el.onclick=e=>{if(e.target.closest("[data-hb]")){HS={room:null};hsDraw();return;}if(e.target.closest("[data-bb]")){HS={room:"bath"};hsDraw();return;}
+        const b=e.target.closest(".hsspot");if(b){spots[Number(b.dataset.p)]=null;left--;SFX("pop");draw();}};
+      return;}
+    const prev=el.onclick;el.onclick=e=>{if(e.target.closest("[data-bb]")){HS={room:"bath"};hsDraw();return;}prev(e);};
+  }
+  const NIGHT=[["🛁","씻기"],["🪥","양치하기"],["👕","잠옷 입기"],["📖","동화책 읽기"],["🧸","인형 꼭 안기"],["💡","불 끄기"]];
+  function hsBed(el){
+    hsOrder(el,"bed","🌙 잘 준비를 차례대로 해요",NIGHT,"🛏️",()=>hsWin("💤 쿨쿨, 잘 자요 아림이!","6살 어린이는 밤에 10시간쯤 푹 자는 게 좋아요. 깊이 잘 때 키가 크는 데 도움을 주는 호르몬(성장 호르몬)이 많이 나와요.",`<button class="hbtn" data-again style="background:#9b7fd6">🌞 아침이 됐어요!</button>`));
+  }
+  window.TOWN={drawHome:()=>{HS={room:null};hsDraw();},preview:on=>{window.ARIM_PV=!!on;try{sessionStorage.setItem("arim-pv",on?"1":"0");}catch(e){}homeDraw();},studied:studied,gate:gate,_gen:SGEN,drawStudy:()=>drawStudy(),skipStudy:()=>{M.skip=day();save();homeDraw();},meSvg:meSvg,hasPet:()=>!!(M.pet&&M.pets[M.pet]),
     reg:(k,f)=>{BANK[k]=f;},
     solved:(id,w)=>{if(!M.log[id]){M.log[id]={d:day(),w:w||0};save();}},
     talkDone:k=>!!M.talk[k],

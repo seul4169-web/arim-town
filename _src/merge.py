@@ -93,6 +93,7 @@ window.goPlace=function(k,nohash){
   if(k==="home"&&window.TOWN)TOWN.homeDraw();
   if(k==="s"&&window.TOWN)TOWN.drawShop();
   if(k==="k"&&window.TOWN)TOWN.drawStudy();
+  if(k==="a"&&window.TOWN)TOWN.drawHome();
   window.scrollTo({top:0});
   const HN=PL[k]||(window.PLN||{})[k]||"";
   if(!nohash){try{history.replaceState(null,"",HN?"#"+HN:location.pathname+location.search);}catch(e){try{location.hash=HN;}catch(e2){}}}

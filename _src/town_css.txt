@@ -164,3 +164,28 @@
   #ph .cin{background:none;isolation:isolate}
   #ph .cin::before{content:"";position:absolute;inset:0;z-index:-1;background:url(map/in_corr.webp) 0 100%/auto 100% repeat-x;filter:hue-rotate(var(--hr,0deg))}
   #ph .corr[data-f="2"]{--hr:28deg}#ph .corr[data-f="3"]{--hr:55deg}#ph .corr[data-f="4"]{--hr:150deg}#ph .corr[data-f="5"]{--hr:205deg}#ph .corr[data-f="6"]{--hr:265deg}#ph .corr[data-f="0"]{--hr:320deg}
+  /* 아림이 집 */
+  .hsscene{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 4px 0 #f1c9d4;margin-bottom:12px}
+  .hsscene img{display:block;width:100%;height:auto}
+  .hsfur span{position:absolute;font-size:clamp(40px,8vw,84px);line-height:1}
+  .hsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:6px}
+  .hsroom{border:none;border-radius:18px;background:#fff;box-shadow:0 4px 0 var(--c,#f1c9d4);padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:'Jua',sans-serif;color:#4a3f55}
+  .hsroom span{font-size:46px;line-height:1.1}.hsroom b{font-weight:normal;font-size:21px;color:var(--c)}.hsroom small{font-size:14px;color:#8a7f80}
+  .hsinfo{text-align:center;font-size:15px;color:#8a6f78;margin:10px 0}
+  .hsbar{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-family:'Jua',sans-serif;font-size:22px}.hsbar b{font-weight:normal}
+  .hsbig{font-size:84px;text-align:center;line-height:1.1;margin:4px 0}
+  .hsdone{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+  .hsdone span{background:#eaf7ef;color:#2e8b57;border-radius:10px;padding:4px 9px;font-size:15px;font-family:'Jua',sans-serif}
+  .hssteps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+  .hsstep{border:none;border-radius:16px;background:#fff7ec;box-shadow:0 4px 0 #f1d6b3;padding:10px 6px;font-family:'Jua',sans-serif;font-size:17px;color:#5b4a3a;display:flex;flex-direction:column;align-items:center;gap:2px;word-break:keep-all}
+  .hsstep span{font-size:38px;line-height:1.1}.hsstep.shake{animation:dshake .35s}
+  .hsfam{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
+  .hsper{border:none;border-radius:16px;background:#fff;box-shadow:0 3px 0 #f1c9d4;padding:8px 4px;display:flex;flex-direction:column;align-items:center;font-family:'Jua',sans-serif;color:#4a3f55}
+  .hsper span{font-size:40px;line-height:1.1}.hsper b{font-weight:normal;font-size:16px}.hsper i{font-style:normal;font-size:18px;min-height:24px;word-break:break-all}
+  .hsper.on{background:#ffe3ec;box-shadow:0 0 0 3px #e8688a}
+  .hsfood{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:7px;margin-top:6px}
+  .hsf{border:none;border-radius:14px;background:#fffaf2;box-shadow:0 3px 0 #f0dcc0;padding:6px 2px;display:flex;flex-direction:column;align-items:center;font-family:'Jua',sans-serif;font-size:14px;color:#5b4a3a}
+  .hsf span{font-size:34px;line-height:1.15}
+  .hsbub{position:relative;height:300px;border-radius:20px;background:radial-gradient(circle at 50% 60%,#e6f4ff,#bfe2ff);overflow:hidden;margin-top:8px}
+  .hsdoll{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:180px;line-height:1}
+  .hsspot{position:absolute;border:none;background:none;font-size:34px;padding:0;transform:translate(-50%,-50%)}
