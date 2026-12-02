@@ -229,7 +229,7 @@ rad:[
  why:"쇠는 엑스레이를 막아서 하얗게 잘 보여요. 위까지 내려간 동전은 대개 저절로 나와요. 단추 건전지였다면 바로 꺼내야 해요."}]};
 const PNAME=[["서준이","m"],["하윤이","f"],["지우","f"],["시우","m"],["서아","f"],["도윤이","m"],["예준이","m"],["하은이","f"],["민재","m"],["채원이","f"]];
 const PAGE=["다섯","여섯","일곱","여덟","아홉"],SHIRT=["#f08a5d","#5aa9e6","#58c29b","#b48ae0","#f2b84b","#f08aa6"];
-const EASK=3,EEX=2,ESTEPS=["문진","진찰","진단","치료","마무리"];const engSeen={};
+const EASK=2,EEX=2,ESTEPS=["🗣️ 묻기","🩺 살펴보기","🧠 무슨 병?","💊 치료"];const engSeen={};
 function patG(x,y,p,happy){
   const s=p.big?1:.84;
   return `<g transform="translate(${x},${y}) scale(${s})"><g class="pat${happy?" happy":""}">${blk(0,0,{shirt:p.shirt,hair:p.blond?"#e6c36a":p.gray?"#b9b9c2":(p.g==="f"?"#4a3528":"#33302e"),long:p.g==="f",belly:p.mom,happy:happy,sad:!happy,pants:p.big?"#56657a":"#7286a0"})}</g></g>`;
@@ -255,7 +255,7 @@ function encStart(id,noEng){
   sceneMarks(id);encDraw();
 }
 function encDraw(){
-  const e=enc,c=e.c,box=$("obox"),S=SCN[e.id],bar=Math.max(0,e.step<2?0:e.step-1);
+  const e=enc,c=e.c,box=$("obox"),S=SCN[e.id],bar=e.step<2?0:e.step-1;
   const face=e.p.mom?"🤰":(e.p.gray?(e.p.g==="f"?"👵":"👴"):(e.p.big?(e.p.g==="f"?"👩":"👨"):(e.p.g==="f"?"👧":"👦")));
   let h=`<div class="qhead"><h3>🩺 ${e.who}</h3><button class="equit" data-act="en-quit" data-id="${e.id}">그만하기</button></div>
    <div class="esteps">${ESTEPS.map((s,i)=>`<span class="${e.step>=6||i<bar?"dn":(i===bar?"on":"")}">${s}</span>`).join("")}</div>
@@ -263,12 +263,14 @@ function encDraw(){
   if(e.note)h+=`<div class="enote">${e.note}</div>`;
   if(e.step<=1){
     const left=Math.min(EASK,c.ask.length)-e.asked.length;
-    if(left>0)h+=`<p class="oq">🗣️ 무엇을 물어볼까? <small>${left}번 더 물어볼 수 있어요</small></p><div class="opts" style="margin-top:8px">${e.asks.filter(i=>!e.asked.includes(i)).map(i=>`<button class="opt ask" data-act="en-ask" data-k="${i}"><small>${ETAG[c.ask[i][0]]}</small>${c.ask[i][1]}</button>`).join("")}</div>`;
-    else h+=`<button class="btn" data-act="en-go" data-k="2">이제 진찰해요 →</button>`;
+    if(left>0)h+=`<p class="oq">🗣️ 무엇을 물어볼까? <small>${left}개 더 골라요</small></p><div class="opts big" style="margin-top:8px">${e.asks.filter(i=>!e.asked.includes(i)).slice(0,3).map(i=>`<button class="opt ask" data-act="en-ask" data-k="${i}"><small>${ETAG[c.ask[i][0]]}</small>${c.ask[i][1]}</button>`).join("")}</div>`;
+    else h+=`<button class="btn bigb" data-act="en-go" data-k="2">🩺 살펴보러 가요 ▶</button>`;
   }else if(e.step===2){
-    const useful=e.used.some(k=>c.ex[k]),more=e.used.length<EEX||(!useful&&e.used.length<EEX+2);
-    if(more)h+=`<p class="oq">${EXQ[e.id]||(/선생님|간호사/.test(c.who||"")?"🔬 무엇으로 검사할까?":"🩺 무엇으로 진찰할까?")} <small>그림에서 골라 눌러요 👆</small></p>${e.used.length>=EEX?`<div class="msg">아직 단서가 모자라요. 다른 것으로 한 번 더 살펴봐요.</div>`:""}`;
-    if(e.used.length&&(useful||!more))h+=`<button class="btn${more?" soft2":""}" data-act="en-go" data-k="3">${more?"이만하면 알겠어요 →":"진단하러 가요 →"}</button>`;
+    const useful=e.used.some(k=>c.ex[k]);
+    if(!e.cards){const ok=S.obs.filter(o=>c.ex[o.k]).map(o=>o.k),no=shuffle(S.obs.filter(o=>!c.ex[o.k]&&o.k!=="doc").map(o=>o.k));e.cards=shuffle(ok.slice(0,2).concat(no).slice(0,4));}
+    if(!useful)h+=`<p class="oq">${EXQ[e.id]||(/선생님|간호사/.test(c.who||"")?"🔬 무엇으로 검사할까?":"🩺 무엇으로 살펴볼까?")}</p>${e.used.length?`<div class="msg">음, 그걸로는 잘 모르겠어요. 다른 걸로 살펴봐요 🔎</div>`:""}
+      <div class="ecards">${e.cards.map(k=>{const o=S.obs.find(x=>x.k===k);return `<button class="ecard${e.used.includes(k)?" used":""}" data-act="en-ex" data-k="${k}"${e.used.includes(k)?" disabled":""}><span>${o.e}</span>${o.name}</button>`;}).join("")}</div>`;
+    else h+=`<button class="btn bigb" data-act="en-go" data-k="3">🧠 무슨 병인지 알 것 같아요 ▶</button>`;
   }else if(e.step===3){
     h+=`<p class="oq">${c.dq||"🧠 어떤 병일까?"}</p><div class="opts" style="margin-top:8px">${e.dxo.map(i=>`<button class="opt" data-act="en-dx" data-k="${i}">${c.dx[i]}</button>`).join("")}</div><div class="msg" id="emsg"></div>`;
   }else if(e.step===4){
@@ -278,20 +280,24 @@ function encDraw(){
     h+=`${m.tip?`<div class="enote">${m.tip}</div>`:""}<p class="oq">${m.ic||"🔢"} ${m.q}</p>${m.svg?`<div class="clkw">${m.svg}</div>`:""}<div class="opts mopts${m.o.some(x=>x.length>7)?" long":""}" style="margin-top:8px">${e.mo.map(i=>`<button class="opt" data-act="en-m" data-k="${i}">${m.o[i]}</button>`).join("")}</div><div class="msg" id="emsg"></div>`;
   }else{
     const star=e.w===0?3:(e.w<=2?2:1);
-    h+=`<div class="result"><b>${"⭐".repeat(star)} 진료 끝!</b><br>${c.why}<br><span class="mex">${e.m.ic||"🔢"} ${e.m.ex}</span><br><small>핵심 질문 ${e.key}개 · 알맞은 검사 ${e.good}개를 찾았어요.</small></div>
+    h+=`<div class="result"><b>${"⭐".repeat(star)} 진료 끝!</b><br>${c.why}</div>
      <button class="btn" data-act="en-new" data-id="${e.id}">${encLeft(e.id).length?"다음 환자, 들어오세요! 🚪":"오늘 진료 마치기 🌙"}</button>`;
   }
-  if(e.chart.length)h+=`<div class="chart"><b>📋 차트</b>${e.chart.map(x=>`<div>${x}</div>`).join("")}</div>`;
+  if(e.chart.length&&e.step>=3&&e.step<6)h+=`<details class="chart"><summary><b>📋 알아낸 것 다시 보기</b></summary>${e.chart.map(x=>`<div>${x}</div>`).join("")}</details>`;
   box.innerHTML=h;
 }
 function encExam(k){
   const e=enc,c=e.c;if(e.step!==2||e.used.includes(k))return;
-  const useful=e.used.some(x=>c.ex[x]);if(!(e.used.length<EEX||(!useful&&e.used.length<EEX+2)))return;
+  if(e.used.some(x=>c.ex[x]))return;
   const o=SCN[e.id].obs.find(x=>x.k===k),f=c.ex[k]||(ENF[e.id]?ENF[e.id][k]:LIB[k].nf);
   e.used.push(k);if(c.ex[k])e.good++;
   e.say=null;e.note=`<b>${o.e} ${o.name}</b><br>${f}`;e.chart.push(`${o.e} ${f}`);
-  osel=k;sceneMarks(e.id);encDraw();$("obox").scrollIntoView({block:"nearest",behavior:"smooth"});
+  osel=k;sceneMarks(e.id);encDraw();
 }
+function encDone(e){e.step=6;e.say='"고맙습니다, 선생님!"';
+  st.en=(st.en||0)+1;(st.ec=st.ec||{})[e.id]=(st.ec[e.id]||0)+1;(st.ev=st.ev||{})[e.id]=dnum()*1024+(evGet(e.id)|1<<e.ci);save();refresh();
+  $("scn").querySelector("#spt").innerHTML=patG((EPOS[e.id]||[186,142])[0],(EPOS[e.id]||[186,142])[1],e.p,true);
+  sceneMarks(e.id);encDraw();}
 function encAct(b){
   const a=b.dataset.act,e=enc;
   if(a==="en-new"){encStart(b.dataset.id);return;}
@@ -299,13 +305,14 @@ function encAct(b){
   if(!e||e.lock)return;const c=e.c;
   if(a==="en-ask"){const q=c.ask[+b.dataset.k];e.asked.push(+b.dataset.k);e.step=1;if(q[3])e.key++;
     e.say=`<small>🗣️ ${q[1]}</small><br>"${q[2]}"`;e.note=`<b>💡 왜 물어볼까?</b> ${q[4]||EWHY[q[0]]}`;e.chart.push(`🗣️ ${q[2]}`);encDraw();}
+  else if(a==="en-ex"){encExam(b.dataset.k);}
   else if(a==="en-go"){e.step=+b.dataset.k;e.note=null;e.say=e.step===2?`"${e.cc}"`:null;osel=null;sceneMarks(e.id);encDraw();}
   else if(a==="en-dx"||a==="en-tx"){
     if(b.classList.contains("wrong")||b.classList.contains("right"))return;
     if(b.dataset.k==="0"){b.classList.add("right");e.lock=1;
       setTimeout(()=>{if(enc!==e)return;e.lock=0;e.note=null;
         if(a==="en-dx"){e.step=4;e.chart.push("🧠 "+c.dx[0]);e.say=null;}
-        else{e.step=5;e.chart.push("💊 "+c.tx[0]);e.say='"선생님, 하나만 더 도와주세요."';e.m=Math.random()<.3?mindFor():mathFor(e.id);e.mo=shuffle([0,1,2]);}
+        else{e.chart.push("💊 "+c.tx[0]);encDone(e);return;}
         sceneMarks(e.id);encDraw();},700);
     }else{e.w++;b.classList.add("wrong");$("emsg").textContent="차트를 다시 읽어 볼까? 💭";}
   }

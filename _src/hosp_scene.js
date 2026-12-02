@@ -144,7 +144,7 @@ function sceneMarks(id){
   if(enc){
     if(enc.step===2)S.obs.forEach(o=>{h+=enc.used.includes(o.k)?`<text class="mkd" x="${o.mk[0]}" y="${o.mk[1]+5}" text-anchor="middle" font-size="13">✅</text>`:`<circle class="mkn mke" cx="${o.mk[0]}" cy="${o.mk[1]}" r="5.5"/>`;});
     sc.querySelector("#smk").innerHTML=h;
-    $("scap").innerHTML=enc.step===2?"👆 그림 속 도구를 눌러서 살펴봐요":"🩺 진료 중이에요";
+    $("scap").innerHTML=enc.step===2?"👇 아래에서 무엇으로 살펴볼지 골라요":"🩺 진료 중이에요";
     $("encb").style.display="none";return;
   }
   S.obs.forEach(o=>{const c=ocur(id,o.k);h+=c>=o.q.length?`<text class="mkd" x="${o.mk[0]}" y="${o.mk[1]+5}" text-anchor="middle" font-size="14">⭐</text>`:`<circle class="mkn" cx="${o.mk[0]}" cy="${o.mk[1]}" r="5.5"/>`;});
