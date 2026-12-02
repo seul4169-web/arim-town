@@ -148,7 +148,8 @@ CFG.forEach(c=>{
   try{const v=JSON.parse(localStorage.getItem("arim-b-"+c.key)||"null");if(v)st=Object.assign(st,v);}catch(e){}
   const save=()=>{try{localStorage.setItem("arim-b-"+c.key,JSON.stringify(st));}catch(e){}};
   const root=document.createElement("div");root.className="place";root.id="p"+c.key;
-  root.innerHTML=`<button class="backhome" onclick="goPlace('home')">← 🏘️ 아림 마을</button>
+  const BK="clu".includes(c.key)?["h","← 🏥 대학병원"]:c.key==="f"?["a","← 🏠 아림이 집"]:["home","← 🏘️ 아림 마을"];
+  root.innerHTML=`<button class="backhome" onclick="goPlace('${BK[0]}')">${BK[1]}</button>
    <header class="bh"><h1 style="color:${c.color}">${c.emoji} ${c.name}</h1><div class="prog"><span class="rank" data-r></span><span data-s></span></div></header>
    <nav>${c.tabs.map((t,i)=>`<button data-t="${t.id}"${i?"":' class="on"'}>${t.label}</button>`).join("")}</nav>
    <main><div class="qz" data-box></div><div class="stamps" data-info></div></main>`;

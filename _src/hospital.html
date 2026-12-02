@@ -444,7 +444,7 @@
 <div class="sheet" id="sheet"><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
 
 <script>
-const FL={0:["엄마와 아기 센터","#f08aa6","#ffe9ef"],6:["특수 치료 층","#2f8f9d","#def3f6"],5:["수술 층","#ef7d73","#ffe6e2"],4:["머리·마음·감각 층","#9a7fe0","#efe9ff"],3:["내과 층","#4f9fe6","#e4f1ff"],2:["가족 건강 층","#3fb58f","#e1f6ee"],1:["응급·검사 층","#f0a13c","#fff0d6"]};
+const FL={0:["아기 센터·의대·연구소","#f08aa6","#ffe9ef"],6:["특수 치료 층","#2f8f9d","#def3f6"],5:["수술 층","#ef7d73","#ffe6e2"],4:["머리·마음·감각 층","#9a7fe0","#efe9ff"],3:["내과 층","#4f9fe6","#e4f1ff"],2:["가족 건강 층","#3fb58f","#e1f6ee"],1:["응급·검사 층","#f0a13c","#fff0d6"]};
 const D=[
 /* 5층 */
 {id:"gs",f:5,name:"외과",en:"General Surgery",e:"🧵",g:"belly",
@@ -2589,11 +2589,12 @@ function corridor(f){
   if(f===1)[["desk","안내 데스크","🛎️","#e9a23b"],["dx","진단 회의실","🔍","#5aa9e6"],["eng","국제진료센터","🌏","#f08aa6"],["mind","마음 상담실","💗","#b48ae0"]].forEach(s=>ds.push(`<button class="room door sp lock" data-sp="${s[0]}" style="--dc:${s[3]};--db:#fff"><span class="plate">${s[1]}</span><span class="win">${s[2]}</span><span class="lk">🔒</span><i class="knob"></i></button>`));
   if(f===2)ds.push(`<button class="room door sp" data-sp="ward" style="--dc:#f08aa6;--db:#fff0f5"><span class="plate">어린이 병동</span><span class="win">🧸</span><i class="knob"></i></button>`);
   if(f===0)ds.push(`<button class="room door" data-jori="1" style="--dc:#f0b45c;--db:#fff0d6"><span class="plate">산후조리원</span><span class="win">🍼</span><div class="pg" id="joriPg"></div><i class="knob"></i></button>`);
+  if(f===0)[["u","의대 강의실","🎓","#9b7fd6"],["l","연구소","🧪","#4cc3c9"],["c","보건소","🏛️","#6c84c9"]].forEach(t=>ds.push(`<button class="room door" data-town="${t[0]}" style="--dc:${t[3]};--db:#fff"><span class="plate">${t[1]}</span><span class="win">${t[2]}</span><i class="knob"></i></button>`));
   const L=Math.ceil(ds.length/2);
   return `<div class="corr" data-f="${f}" style="--fc:${FL[f][1]};--fb:${FL[f][2]}"><div class="cin"><span class="deco">${f===1?"🚪":"🪴"}</span>${ds.slice(0,L).join("")}${liftBtn(f)}${ds.slice(L).join("")}<span class="deco">🪴</span></div></div>`;
 }
 $("bld").innerHTML=`<div class="flb" id="flb"></div><button class="sc l" data-sc="-1" aria-label="왼쪽">◀</button><button class="sc r" data-sc="1" aria-label="오른쪽">▶</button><div class="me" id="me"></div>`+FORD.map(corridor).join("")
-  +`<div class="liftp" id="liftp"><div class="lpin"><h3 id="lph">몇 층으로 갈까?</h3><div class="lbtns">${FORD.map(f=>`<button data-go="${f}" style="--fc:${FL[f][1]};--fb:${FL[f][2]}"><b>${f||"별"}</b><span class="fi"><small>${FL[f][0]}</small><span class="ics">${D.filter(d=>d.f===f).map(d=>`<em>${d.e} ${d.s||d.name}</em>`).join("")}${f===1?"<em>🛎️ 안내 데스크</em><em>🔍 진단 회의실</em><em>🌏 국제진료센터</em><em>💗 마음 상담실</em>":""}${f===2?"<em>🧸 어린이 병동</em>":""}${f===0?"<em>🍼 산후조리원</em>":""}</span></span><i class="nw">✨</i><i class="ok">⭐</i></button>`).join("")}</div><button class="lx" data-go="x">닫기</button></div></div><button class="mapb" data-guide="1" aria-label="병원 안내판">🗺️</button>`;
+  +`<div class="liftp" id="liftp"><div class="lpin"><h3 id="lph">몇 층으로 갈까?</h3><div class="lbtns">${FORD.map(f=>`<button data-go="${f}" style="--fc:${FL[f][1]};--fb:${FL[f][2]}"><b>${f||"별"}</b><span class="fi"><small>${FL[f][0]}</small><span class="ics">${D.filter(d=>d.f===f).map(d=>`<em>${d.e} ${d.s||d.name}</em>`).join("")}${f===1?"<em>🛎️ 안내 데스크</em><em>🔍 진단 회의실</em><em>🌏 국제진료센터</em><em>💗 마음 상담실</em>":""}${f===2?"<em>🧸 어린이 병동</em>":""}${f===0?"<em>🍼 산후조리원</em><em>🎓 의대 강의실</em><em>🧪 연구소</em><em>🏛️ 보건소</em>":""}</span></span><i class="nw">✨</i><i class="ok">⭐</i></button>`).join("")}</div><button class="lx" data-go="x">닫기</button></div></div><button class="mapb" data-guide="1" aria-label="병원 안내판">🗺️</button>`;
 function openGuide(t){$("lph").textContent=t;$("liftp").querySelectorAll("[data-go]").forEach(x=>x.classList.toggle("cur",x.dataset.go===String(curF)));$("liftp").classList.add("on");}
 const meEl=$("me");
 function meDraw(){const T=window.TOWN,pet=T&&T.hasPet&&T.hasPet();meEl.classList.toggle("pet",!!pet);
@@ -2637,6 +2638,7 @@ const roomClick=e=>{
   if(b.classList.contains("lock")){$("flb").innerHTML="🔒 오늘의 일정을 마치면 열려요";b.classList.add("shake");setTimeout(()=>{b.classList.remove("shake");$("flb").innerHTML=`<b>${fname(curF)}</b> ${FEM[curF]} ${FL[curF][0]}`;},1500);return;}
   walkTo(b,()=>{
     if(b.dataset.sp)go(b.dataset.sp);
+    else if(b.dataset.town&&window.goPlace)window.goPlace(b.dataset.town);
     else if(b.dataset.jori){if(window.goPlace)window.goPlace("j");else location.href="https://claude.ai/artifact/X6Gak1KGYWTKBrRDytmHNr";}
     else openDept(b.dataset.id);});
 };
@@ -2692,7 +2694,7 @@ function wardNext(){
 }
 function wardScene(KS,call,happy){
   const n=KS.length,W=400,bw=Math.min(92,(W-20)/n),gap=(W-n*bw)/(n+1);
-  let h=`<svg class="wscene" viewBox="0 0 ${W} 200"><image href="map/in_room.webp" x="0" y="0" width="${W}" height="200" preserveAspectRatio="xMidYMid slice"/>`;
+  let h=`<svg class="wscene" viewBox="0 0 ${W} 200"><image href="map/in_ward.webp" x="0" y="0" width="${W}" height="200" preserveAspectRatio="xMidYMid slice"/>`;
   KS.forEach((K,i)=>{const x=gap+i*(bw+gap),cx=x+bw/2,me=i===call;
     h+=`<rect x="${x+4}" y="100" width="${bw-8}" height="14" rx="5" fill="#e6eef6" stroke="#b8c7d6"/><rect x="${x}" y="96" width="6" height="70" rx="2" fill="#9fb3c8"/><rect x="${x+bw-6}" y="110" width="6" height="56" rx="2" fill="#9fb3c8"/>`;
     if(i%2===0)h+=`<line x1="${x+bw-2}" y1="40" x2="${x+bw-2}" y2="166" stroke="#a8b4c0" stroke-width="2"/><rect x="${x+bw-9}" y="40" width="14" height="20" rx="4" fill="#dff1ff" stroke="#8ab6d6"/>`;

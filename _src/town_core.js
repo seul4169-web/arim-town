@@ -97,9 +97,9 @@ window.FIG=window.FIG||(function(){
   const STEP=40,BLD=[];
   const pts=()=>Object.values(window.PTS||{}).reduce((a,b)=>a+(b||0),0);
   try{window.ARIM_PV=sessionStorage.getItem("arim-pv")==="1"||/[?&#]preview/.test(location.href);}catch(e){}
-  const isOpen=k=>!!window.ARIM_PV||k==="home"||k==="a"||k==="h"||k==="j"||k==="p"||k==="s"||k==="k"||M.open[k]!==undefined;
+  const isOpen=k=>!!window.ARIM_PV||k==="home"||k==="a"||"culf".includes(k)&&k.length===1||k==="h"||k==="j"||k==="p"||k==="s"||k==="k"||M.open[k]!==undefined;
   function unlock(){
-    const nx=BLD.find(b=>M.open[b.key]===undefined);if(!nx)return;
+    const nx=BLD.find(b=>M.open[b.key]===undefined&&!"culf".includes(b.key));if(!nx)return;
     const opened=Object.values(M.open);
     if(!opened.length){M.open[nx.key]=pts();M.newly=nx.key;save();return;}
     if(pts()>=Math.max(...opened)+STEP){M.open[nx.key]=pts();M.newly=nx.key;save();}
@@ -175,7 +175,7 @@ window.FIG=window.FIG||(function(){
   const three=(ans,c)=>{const r=[ans];for(const v of shuffle(c)){if(v>=0&&!r.includes(v))r.push(v);if(r.length===3)break;}let k=1;while(r.length<3){if(!r.includes(ans+k))r.push(ans+k);k++;}return shuffle(r);};
   (window.PLN=window.PLN||{}).s="shop";(window.PBG=window.PBG||{}).s="#fff0cf";
   const sp=document.createElement("div");sp.className="place";sp.id="ps";
-  sp.innerHTML=`<button class="backhome" onclick="goPlace('home')">← 🏘️ 아림 마을</button><header class="bh"><h1 style="color:#c98209">🛍️ 꾸미기 가게</h1><img class="banner" src="map/in_shop.webp" alt=""><div class="prog"><span class="rank" id="shBal"></span><span id="shHave"></span></div></header><main><div class="stamps" style="margin:0 0 10px">문제를 풀어 모은 별로 물건을 사서, 마을 공원에 놓아 봐!</div><div class="shopgrid" id="shGrid"></div><div class="stamps" style="margin:18px 0 10px">🐾 아림이를 따라다니는 친구를 데려와 봐!</div><div class="shopgrid" id="shPets"></div></main>`;
+  sp.innerHTML=`<button class="backhome" onclick="goPlace('a')">← 🏠 아림이 집</button><header class="bh"><h1 style="color:#c98209">🛍️ 꾸미기 가게</h1><img class="banner" src="map/in_shop.webp" alt=""><div class="prog"><span class="rank" id="shBal"></span><span id="shHave"></span></div></header><main><div class="stamps" style="margin:0 0 10px">문제를 풀어 모은 별로 물건을 사서, 마을 공원에 놓아 봐!</div><div class="shopgrid" id="shGrid"></div><div class="stamps" style="margin:18px 0 10px">🐾 아림이를 따라다니는 친구를 데려와 봐!</div><div class="shopgrid" id="shPets"></div></main>`;
   document.body.insertBefore(sp,g("rv"));
   function drawShop(){
     g("shBal").textContent="⭐ 쓸 수 있는 별 "+bal();
@@ -361,31 +361,34 @@ window.FIG=window.FIG||(function(){
   let walking=false;
   /* 그림 지도: 배경(base) + 건물 그림(b_*) + 앞 장식(top) */
   const MW=1672,MH=941;
-  const MB={s:[42,740,215,188],f:[1412,729,227,201],u:[372,-4,211,170],l:[1066,-6,198,170],h:[517,0,638,314],p:[139,19,299,295],e:[1174,39,459,295],v:[298,254,339,276],k:[19,392,300,295],c:[995,254,379,276]},MHOME=[1313,392,359,314];
-  const MF={h:[833,268],p:[334,272],e:[1338,282],v:[502,490],k:[251,636],c:[1154,482],s:[278,912],f:[1392,912],u:[478,190],l:[1165,188]},MHF=[1451,628];
+  const MB={h:[495,3,643,481],p:[48,96,440,295],e:[1281,132,391,258],v:[1251,573,421,295],k:[59,568,460,300]},MHOME=[655,593,460,318];
+  const MF={h:[836,452],p:[220,385],e:[1452,385],v:[1432,862],k:[240,862]},MHF=[836,905];
+  /* 지도에 그리는 건물은 6개뿐. 의대·연구소·보건소는 병원 별관, 식당·가게는 집 안에서 들어감 */
+  const MAPK=["h","p","e","v","k"],INH=["c","u","l"],INA=["f","s"];
+  const LBL={h:[700,200],p:[268,150],e:[1476,175],v:[1461,620],k:[289,615]};
   const mfront=k=>MF[k]||MHF;
   const lab2=(x,y,t,col,lock)=>`<g transform="translate(${x},${y}) scale(1.9)">${pill(0,0,t,col,lock)}</g>`;
   const sign=(x,y,e,col)=>`<g transform="translate(${x},${y})"><ellipse cx="0" cy="3" rx="36" ry="10" fill="#000" opacity=".16"/><rect x="-6" y="-46" width="12" height="50" rx="3" fill="#8a5a33"/><rect x="-46" y="-108" width="92" height="66" rx="12" fill="#fff7e6" stroke="${col}" stroke-width="6"/><text x="0" y="-60" font-size="42" text-anchor="middle">${e}</text></g>`;
   function drawMap(){
     walking=false;
     const el=g("map");if(!el)return;
-    const nx=BLD.find(b=>M.open[b.key]===undefined);
+    const nx=BLD.find(b=>M.open[b.key]===undefined&&!"culf".includes(b.key));
     let s=`<image href="map/base.webp" x="0" y="0" width="${MW}" height="${MH}" preserveAspectRatio="none"/>`;
     const items=[],lab=[],signs=[];
-    Object.keys(LOT).forEach(k=>{const b=info(k);if(!b)return;const open=isOpen(k),sl=open&&!gate(k),B=MB[k],F=MF[k];let gfx,top,d;
-      if(B&&open){gfx=`<image href="map/b_${k}.webp" x="${B[0]}" y="${B[1]}" width="${B[2]}" height="${B[3]}"/>`;top=[B[0]+B[2]/2,Math.max(46,B[1]+34)];d=B[1]+B[3];}
+    MAPK.forEach(k=>{const b=info(k);if(!b)return;const open=isOpen(k),sl=open&&!gate(k),B=MB[k],F=MF[k];let gfx,top,d;
+      if(B&&open){gfx=`<image href="map/b_${k}.webp" x="${B[0]}" y="${B[1]}" width="${B[2]}" height="${B[3]}"/>`;top=LBL[k];d=B[1]+B[3];}
       else{gfx=sign(F[0],F[1]-28,open?b.emoji:"🚧",open?b.color:"#b9b2a9");top=[F[0],F[1]-150];d=F[1];}
       (B&&open&&k!=="s"&&k!=="f"?items:signs).push({d:d,s:`<g class="bd${sl?" slk":""}" data-b="${k}">${gfx}</g>`});
       lab.push(`<g class="bd" data-b="${k}">${lab2(top[0],top[1],MAPN[k],open&&!sl?b.color:"#b9b2a9",!open||sl)}${k==="k"&&!studied()?`<g class="bob">${lab2(top[0]+30,top[1]-50,"여기부터!","#e8504f",false)}</g>`:""}</g>`);
     });
     items.push({d:MHOME[1]+MHOME[3],s:`<g class="bd" data-home="1"><image href="map/b_home.webp" x="${MHOME[0]}" y="${MHOME[1]}" width="${MHOME[2]}" height="${MHOME[3]}"/></g>`});
-    lab.push(`<g class="bd" data-home="1">${lab2(MHOME[0]+MHOME[2]/2-10,MHOME[1]+30,"우리 집","#e8688a",false)}</g>`);
+    lab.push(`<g class="bd" data-home="1">${lab2(836,650,"우리 집","#e8688a",false)}</g>`);
     items.sort((a,b)=>a.d-b.d);
     s+=items.map(i=>i.s).join("");
     s+=`<image href="map/top.webp" x="0" y="0" width="${MW}" height="${MH}" preserveAspectRatio="none" style="pointer-events:none"/>`+signs.map(i=>i.s).join("");
     /* 공원 칸 */
     while(M.park.length<SLOTS)M.park.push("");
-    const PR=[[5,640,90],[5,690,94],[5,740,90]];let pi=0;
+    const PR=[[5,498,86],[5,541,92],[5,584,86]];let pi=0;
     PR.forEach(r=>{for(let j=0;j<r[0]&&pi<SLOTS;j++,pi++){const cx=836+(j-(r[0]-1)/2)*r[2],cy=r[1],it=M.park[pi]&&SI[M.park[pi]];
       s+=`<g class="pslot" data-slot="${pi}"><ellipse cx="${cx}" cy="${cy}" rx="36" ry="22" fill="${it?"#ffffff00":"#ffffff55"}" stroke="#ffffffcc" stroke-width="2.5" stroke-dasharray="${it?"0 99":"7 6"}"/>${it?`<text x="${cx}" y="${cy+12}" font-size="50" text-anchor="middle">${it[1]}</text>`:`<text x="${cx}" y="${cy+9}" font-size="26" text-anchor="middle" fill="#ffffff">＋</text>`}</g>`;}});
     s+=lab.join("");
@@ -509,11 +512,13 @@ window.FIG=window.FIG||(function(){
     const el=g("hsMain");if(!el)return;
     if(!HS.room){
       const n=hsToday();
-      el.innerHTML=`<div class="hsscene"><img src="map/in_room.webp" alt=""><div class="hsfur"><span style="left:8%;top:58%">🛋️</span><span style="left:40%;top:52%">🧸</span><span style="left:72%;top:55%">🪴</span></div></div>
+      el.innerHTML=`<div class="hsscene"><img src="map/in_home.webp" alt=""><div class="hsfur"><span style="left:8%;top:58%">🛋️</span><span style="left:40%;top:52%">🧸</span><span style="left:72%;top:55%">🪴</span></div></div>
         <div class="hsgrid">${Object.keys(HROOM).map(k=>{const r=HROOM[k];return `<button class="hsroom" data-r="${k}" style="--c:${r[3]}"><span>${r[0]}</span><b>${r[1]}</b><small>${r[2]}</small></button>`;}).join("")}
-        <button class="hsroom" data-r="ava" style="--c:#58b88f"><span>👗</span><b>옷장</b><small>옷 갈아입기</small></button></div>
+        <button class="hsroom" data-r="ava" style="--c:#58b88f"><span>👗</span><b>옷장</b><small>옷 갈아입기</small></button>
+        <button class="hsroom" data-gp="f" style="--c:#e7774f"><span>🍱</span><b>식당</b><small>음식 문제 풀기</small></button>
+        <button class="hsroom" data-gp="s" style="--c:#e9a01f"><span>🛍️</span><b>가게</b><small>마을 꾸미기</small></button></div>
         <div class="hsinfo">${n<4?`오늘 처음 끝낸 놀이마다 마을 별 ⭐ 1개 (오늘 ${n}/4)`:"오늘 받을 수 있는 별은 다 받았어요. 계속 놀아도 돼요!"}</div>`;
-      el.onclick=e=>{const b=e.target.closest("[data-r]");if(!b)return;SFX("pop");if(b.dataset.r==="ava"){editAvatar();return;}HS={room:b.dataset.r};hsDraw();};
+      el.onclick=e=>{const gp=e.target.closest("[data-gp]");if(gp){SFX("pop");goPlace(gp.dataset.gp);return;}const b=e.target.closest("[data-r]");if(!b)return;SFX("pop");if(b.dataset.r==="ava"){editAvatar();return;}HS={room:b.dataset.r};hsDraw();};
       return;}
     ({kit:hsKit,tab:hsTab,bath:hsBath,bed:hsBed})[HS.room](el);
     window.scrollTo({top:0});
@@ -603,7 +608,7 @@ window.FIG=window.FIG||(function(){
     reg:(k,f)=>{BANK[k]=f;},
     solved:(id,w)=>{if(!M.log[id]){M.log[id]={d:day(),w:w||0};save();}},
     talkDone:k=>!!M.talk[k],
-    hold:hold,isOpen:isOpen,nextBld:()=>{const b=BLD.find(x=>M.open[x.key]===undefined);return b?b.emoji+" "+b.name:"";},openNext:()=>{const b=BLD.find(x=>M.open[x.key]===undefined);if(b){M.open[b.key]=pts();M.newly=b.key;save();homeDraw();}},addr:(k,add,done)=>{ADDR[k]={add:add,done:done};},drawShop:()=>drawShop(),
+    hold:hold,isOpen:isOpen,nextBld:()=>{const b=BLD.find(x=>M.open[x.key]===undefined&&!"culf".includes(x.key));return b?b.emoji+" "+b.name:"";},openNext:()=>{const b=BLD.find(x=>M.open[x.key]===undefined&&!"culf".includes(x.key));if(b){M.open[b.key]=pts();M.newly=b.key;save();homeDraw();}},addr:(k,add,done)=>{ADDR[k]={add:add,done:done};},drawShop:()=>drawShop(),
     addBld:b=>{BLD.push(b);(window.PLN=window.PLN||{})[b.key]=b.hash;(window.PBG=window.PBG||{})[b.key]=b.bg;},
     openTalk:openTalk,
     homeDraw:homeDraw,
