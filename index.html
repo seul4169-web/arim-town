@@ -353,12 +353,13 @@
   .lbtns b{flex:none;width:50px;height:50px;border-radius:15px;background:var(--fc);color:#fff;display:grid;place-items:center;font-size:27px}
   .lbtns .fi{display:block;min-width:0;flex:1}
   .lbtns small{font-size:13px;opacity:1;color:#6b625b;font-family:'Jua',sans-serif}
-  .lbtns .ics{display:block;font-size:25px;line-height:1.2;letter-spacing:2px;white-space:nowrap;overflow:hidden}
+  .lbtns .ics{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+  .lbtns .ics em{font-style:normal;font-family:'Jua',sans-serif;font-size:15px;line-height:1.3;background:#ffffffd9;color:#4a4039;border-radius:9px;padding:2px 7px;white-space:nowrap}
   .lbtns .nw{left:auto;right:30px;top:-6px}.lbtns .ok{right:2px;top:-6px}
   .lbtns .cur{outline:none;box-shadow:0 0 0 3px #33302e}
   .lbtns .cur b::after{content:"📍";position:absolute;left:-6px;top:-8px;font-size:20px}
   .mapb{position:absolute;right:12px;top:10px;z-index:5;width:50px;height:50px;border:none;border-radius:50%;background:#fff;font-size:26px;box-shadow:0 3px 0 #0000001f}
-  @media (max-height:560px){.lbtns{grid-template-columns:1fr 1fr}.lbtns b{width:40px;height:40px;font-size:22px}.lbtns .ics{font-size:20px}}
+  @media (max-height:560px){.lbtns{grid-template-columns:1fr 1fr}.lbtns b{width:40px;height:40px;font-size:22px}.lbtns .ics em{font-size:13px}}
   /* 오늘의 일정 */
   .hnav{display:none!important}
   .backt{display:none;border:none;background:#fff;border-radius:999px;padding:9px 18px;font-family:'Jua',sans-serif;font-size:17px;color:#d6457e;box-shadow:0 3px 0 #f3c6d8;margin-bottom:12px}
@@ -1277,7 +1278,7 @@ window.addEventListener("hashchange",fromHash);
     PACKS.filter(p=>p.id<=t).forEach(p=>p.q.forEach(x=>{
       if(!x||!x.r||!x.q||!Array.isArray(x.o)||x.o.length<3)return;
       const a=x.r.split(":"),A=ADDR[a[0]];if(!A)return;
-      const i=A.add(a[1],[x.q,x.o[0],x.o[1],x.o[2],x.a||""]);if(i>=0)NEWQ.push({id:a[0]+":"+a[1]+":"+i,b:a[0],pack:p.id,title:p.title});}));
+      const i=A.add(a[1],[x.q,x.o[0],x.o[1],x.o[2],x.a||"",x.o.slice(3,5)]);if(i>=0)NEWQ.push({id:a[0]+":"+a[1]+":"+i,b:a[0],pack:p.id,title:p.title});}));
     Object.values(ADDR).forEach(A=>{try{A.done();}catch(e){}});
   }
   function drawWk(){
@@ -3988,7 +3989,7 @@ function corridor(f){
   return `<div class="corr" data-f="${f}" style="--fc:${FL[f][1]};--fb:${FL[f][2]}"><div class="cin"><span class="deco">${f===1?"🚪":"🪴"}</span>${ds.slice(0,L).join("")}${liftBtn(f)}${ds.slice(L).join("")}<span class="deco">🪴</span></div></div>`;
 }
 $("bld").innerHTML=`<div class="flb" id="flb"></div><button class="sc l" data-sc="-1" aria-label="왼쪽">◀</button><button class="sc r" data-sc="1" aria-label="오른쪽">▶</button><div class="me" id="me"></div>`+FORD.map(corridor).join("")
-  +`<div class="liftp" id="liftp"><div class="lpin"><h3 id="lph">몇 층으로 갈까?</h3><div class="lbtns">${FORD.map(f=>`<button data-go="${f}" style="--fc:${FL[f][1]};--fb:${FL[f][2]}"><b>${f||"별"}</b><span class="fi"><small>${FL[f][0]}</small><span class="ics">${D.filter(d=>d.f===f).map(d=>d.e).join(" ")}${f===1?" 🛎️":""}${f===0?" 🍼":""}</span></span><i class="nw">✨</i><i class="ok">⭐</i></button>`).join("")}</div><button class="lx" data-go="x">닫기</button></div></div><button class="mapb" data-guide="1" aria-label="병원 안내판">🗺️</button>`;
+  +`<div class="liftp" id="liftp"><div class="lpin"><h3 id="lph">몇 층으로 갈까?</h3><div class="lbtns">${FORD.map(f=>`<button data-go="${f}" style="--fc:${FL[f][1]};--fb:${FL[f][2]}"><b>${f||"별"}</b><span class="fi"><small>${FL[f][0]}</small><span class="ics">${D.filter(d=>d.f===f).map(d=>`<em>${d.e} ${d.s||d.name}</em>`).join("")}${f===1?"<em>🛎️ 안내 데스크</em><em>🔍 진단 회의실</em><em>🌏 국제진료센터</em><em>💗 마음 상담실</em>":""}${f===0?"<em>🍼 산후조리원</em>":""}</span></span><i class="nw">✨</i><i class="ok">⭐</i></button>`).join("")}</div><button class="lx" data-go="x">닫기</button></div></div><button class="mapb" data-guide="1" aria-label="병원 안내판">🗺️</button>`;
 function openGuide(t){$("lph").textContent=t;$("liftp").querySelectorAll("[data-go]").forEach(x=>x.classList.toggle("cur",x.dataset.go===String(curF)));$("liftp").classList.add("on");}
 const meEl=$("me");
 function meDraw(){const T=window.TOWN,pet=T&&T.hasPet&&T.hasPet();meEl.classList.toggle("pet",!!pet);
@@ -4095,6 +4096,9 @@ function openDept(id){
 }
 function dots(k,cur,n){n=n||QN;if(n>8)return "";let s="";for(let i=0;i<n;i++)s+=i<k?"<b>●</b>":(i===cur?"◉":"○");return s;}
 let qw=0;
+const OPT5=(q,pool)=>{const have=[q[1],q[2],q[3]].concat(Array.isArray(q[5])?q[5]:[]).filter(Boolean),o=[];have.forEach(x=>{if(!o.includes(x))o.push(x);});
+  const L=String(q[1]).length,c=pool.filter(x=>x&&!o.includes(x)).map(x=>[x,Math.abs(String(x).length-L)+Math.random()*6]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+  for(const x of c){if(o.length>=5)break;if(!o.includes(x))o.push(x);}return o.slice(0,5);};
 function renderQ(id){
   const k=solved(id),box=$("qbox");
   const QL=qlen(id);
@@ -4105,7 +4109,7 @@ function renderQ(id){
   qw=0;
   const q=QS[id][k];
   box.innerHTML=`<div class="qhead"><h3>${k>=QN?"🆕 새 퀴즈":"🤔 퀴즈"} ${k+1} / ${QL}</h3><span class="dots">${dots(k,k,QL)}</span></div><p>${q[0]}</p>
-   <div class="opts" style="margin-top:10px">${shuffle([1,2,3]).map(i=>`<button class="opt" data-act="pick" data-id="${id}" data-k="${i}">${q[i]}</button>`).join("")}</div>
+   <div class="opts" style="margin-top:10px">${shuffle(OPT5(q,QS[id].map(x=>x[1]).filter(x=>x!==q[1]).concat(Object.keys(QS).filter(d=>d!==id).flatMap(d=>QS[d].map(x=>x[1]))))).map(x=>`<button class="opt" data-act="pick" data-id="${id}" data-k="${x===q[1]?1:0}">${x}</button>`).join("")}</div>
    <div class="msg" id="qmsg"></div>
    <div class="ans" id="ans"><div class="pr"></div><p>${q[4]}</p><button class="btn" data-act="next" data-id="${id}">${k+1===QN?"도장 받기 💮":(k+1<QL?"다음 문제 →":"다 풀었어요 🎉")}</button></div>`;
 }
@@ -4785,12 +4789,26 @@ CFG.forEach(c=>{
     window.onProg&&window.onProg(c.key,d,total,r,d+st.n);
   }
   function show(){({quiz:quiz,order:order,mission:mission,cmp:cmp})[tab.type]();prog();}
+    const OPT5=(q,pool)=>{const have=[q[1],q[2],q[3]].concat(Array.isArray(q[5])?q[5]:[]).filter(Boolean),o=[];have.forEach(x=>{if(!o.includes(x))o.push(x);});
+  const L=String(q[1]).length,c=pool.filter(x=>x&&!o.includes(x)).map(x=>[x,Math.abs(String(x).length-L)+Math.random()*6]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+  for(const x of c){if(o.length>=5)break;if(!o.includes(x))o.push(x);}return o.slice(0,5);};
+  /* 다 푼 뒤에는 같은 문제를 다시 내지 않고, 아직 남은 곳으로 안내해요 */
+  function allDone(what){
+    const P=window.PREM||{},NM={h:"🏥 대학병원",e:"🚒 119 구급대",v:"🐾 동물병원",f:"🍱 튼튼 식당",c:"🏛️ 보건소",u:"🎓 의과대학",l:"🧪 연구소"};
+    const go=Object.keys(NM).filter(k=>k!==c.key&&P[k]&&P[k].rem>0).slice(0,4);
+    box.onclick=e=>{const b=e.target.closest("[data-gp]");if(b&&window.goPlace)window.goPlace(b.dataset.gp);};
+    box.innerHTML=`<div class="result" style="margin-top:0"><b>🎉 이 방의 ${what}를 모두 풀었어요!</b><br>같은 문제는 다시 내지 않아요. 새 문제는 월요일에 와요.</div>
+      ${go.length||P.h?`<div class="qtitle">🔎 아직 남은 곳</div><div class="opts">${go.map(k=>`<button class="opt" data-gp="${k}">${NM[k]} · 남은 문제 ${P[k].rem}개</button>`).join("")}${P.h&&P.h.dx?`<button class="opt" data-gp="h">🔍 대학병원 진단 회의실 · 못 만난 병 ${P.h.dx}가지</button>`:""}</div>`:""}`;
+    info.textContent="";
+  }
   function quiz(){
-    const N=tab.items.length,k=st.i[tab.id]||0,pr=k>=N,idx=pr?rnd(0,N-1):k,it=tab.items[idx];let w=0,done=false;
-    box.innerHTML=`<div class="qtitle" style="margin-top:0">${pr?"🔁 연습 문제":(k>=tab.base?"🆕 새 문제 ":"문제 ")+(k+1)+" / "+N}</div><div class="scene">${it[0]}</div>
-      <div class="opts" style="margin-top:10px">${shuffle([1,2,3]).map(i=>`<button class="opt" data-k="${i}">${it[i]}</button>`).join("")}</div>
+    const N=tab.items.length,k=st.i[tab.id]||0;if(k>=N){allDone("문제");return;}
+    const idx=k,it=tab.items[idx],pr=false;let w=0,done=false;
+    const pool=c.tabs.filter(t=>t.type==="quiz").flatMap(t=>t.items.map(x=>x[1])).filter(x=>x!==it[1]),opts=shuffle(OPT5(it,pool));
+    box.innerHTML=`<div class="qtitle" style="margin-top:0">${(k>=tab.base?"🆕 새 문제 ":"문제 ")+(k+1)+" / "+N}</div><div class="scene">${it[0]}</div>
+      <div class="opts" style="margin-top:10px">${opts.map(x=>`<button class="opt" data-k="${x===it[1]?1:0}">${x}</button>`).join("")}</div>
       <div class="msg" data-msg></div><div class="ans" data-ans><div class="pr"></div><p>${it[4]}</p><button class="btn" data-next>다음 →</button></div>`;
-    info.textContent=pr?"모든 문제를 풀었어요! 지금은 섞어서 다시 풀어 보는 연습이에요.":"";
+    info.textContent="";
     box.onclick=e=>{
       if(e.target.closest("[data-next]")){show();return;}
       const b=e.target.closest(".opt");if(!b||done||b.classList.contains("wrong"))return;
@@ -4802,7 +4820,8 @@ CFG.forEach(c=>{
     };
   }
   function order(){
-    const N=tab.items.length,k=st.i[tab.id]||0,pr=k>=N,idx=pr?rnd(0,N-1):k,it=tab.items[idx];let pos=0;
+    const N=tab.items.length,k=st.i[tab.id]||0;if(k>=N){allDone("순서 문제");return;}
+    const pr=false,idx=k,it=tab.items[idx];let pos=0;
     const chips=shuffle(it.s.map((x,i)=>i));
     box.innerHTML=`<div class="qtitle" style="margin-top:0">${pr?"🔁 연습":"순서 "+(k+1)+" / "+N}</div><div class="scene"><b style="font-family:Jua;font-weight:normal">${it.t}</b><br>알맞은 순서대로 눌러 봐!</div>
       <div class="clues" data-list></div><div class="tgrid" style="margin-top:10px">${chips.map(i=>`<button class="tbtn" data-i="${i}">${it.s[i]}</button>`).join("")}</div>

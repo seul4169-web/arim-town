@@ -166,12 +166,26 @@ CFG.forEach(c=>{
     window.onProg&&window.onProg(c.key,d,total,r,d+st.n);
   }
   function show(){({quiz:quiz,order:order,mission:mission,cmp:cmp})[tab.type]();prog();}
+    const OPT5=(q,pool)=>{const have=[q[1],q[2],q[3]].concat(Array.isArray(q[5])?q[5]:[]).filter(Boolean),o=[];have.forEach(x=>{if(!o.includes(x))o.push(x);});
+  const L=String(q[1]).length,c=pool.filter(x=>x&&!o.includes(x)).map(x=>[x,Math.abs(String(x).length-L)+Math.random()*6]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+  for(const x of c){if(o.length>=5)break;if(!o.includes(x))o.push(x);}return o.slice(0,5);};
+  /* 다 푼 뒤에는 같은 문제를 다시 내지 않고, 아직 남은 곳으로 안내해요 */
+  function allDone(what){
+    const P=window.PREM||{},NM={h:"🏥 대학병원",e:"🚒 119 구급대",v:"🐾 동물병원",f:"🍱 튼튼 식당",c:"🏛️ 보건소",u:"🎓 의과대학",l:"🧪 연구소"};
+    const go=Object.keys(NM).filter(k=>k!==c.key&&P[k]&&P[k].rem>0).slice(0,4);
+    box.onclick=e=>{const b=e.target.closest("[data-gp]");if(b&&window.goPlace)window.goPlace(b.dataset.gp);};
+    box.innerHTML=`<div class="result" style="margin-top:0"><b>🎉 이 방의 ${what}를 모두 풀었어요!</b><br>같은 문제는 다시 내지 않아요. 새 문제는 월요일에 와요.</div>
+      ${go.length||P.h?`<div class="qtitle">🔎 아직 남은 곳</div><div class="opts">${go.map(k=>`<button class="opt" data-gp="${k}">${NM[k]} · 남은 문제 ${P[k].rem}개</button>`).join("")}${P.h&&P.h.dx?`<button class="opt" data-gp="h">🔍 대학병원 진단 회의실 · 못 만난 병 ${P.h.dx}가지</button>`:""}</div>`:""}`;
+    info.textContent="";
+  }
   function quiz(){
-    const N=tab.items.length,k=st.i[tab.id]||0,pr=k>=N,idx=pr?rnd(0,N-1):k,it=tab.items[idx];let w=0,done=false;
-    box.innerHTML=`<div class="qtitle" style="margin-top:0">${pr?"🔁 연습 문제":(k>=tab.base?"🆕 새 문제 ":"문제 ")+(k+1)+" / "+N}</div><div class="scene">${it[0]}</div>
-      <div class="opts" style="margin-top:10px">${shuffle([1,2,3]).map(i=>`<button class="opt" data-k="${i}">${it[i]}</button>`).join("")}</div>
+    const N=tab.items.length,k=st.i[tab.id]||0;if(k>=N){allDone("문제");return;}
+    const idx=k,it=tab.items[idx],pr=false;let w=0,done=false;
+    const pool=c.tabs.filter(t=>t.type==="quiz").flatMap(t=>t.items.map(x=>x[1])).filter(x=>x!==it[1]),opts=shuffle(OPT5(it,pool));
+    box.innerHTML=`<div class="qtitle" style="margin-top:0">${(k>=tab.base?"🆕 새 문제 ":"문제 ")+(k+1)+" / "+N}</div><div class="scene">${it[0]}</div>
+      <div class="opts" style="margin-top:10px">${opts.map(x=>`<button class="opt" data-k="${x===it[1]?1:0}">${x}</button>`).join("")}</div>
       <div class="msg" data-msg></div><div class="ans" data-ans><div class="pr"></div><p>${it[4]}</p><button class="btn" data-next>다음 →</button></div>`;
-    info.textContent=pr?"모든 문제를 풀었어요! 지금은 섞어서 다시 풀어 보는 연습이에요.":"";
+    info.textContent="";
     box.onclick=e=>{
       if(e.target.closest("[data-next]")){show();return;}
       const b=e.target.closest(".opt");if(!b||done||b.classList.contains("wrong"))return;
@@ -183,7 +197,8 @@ CFG.forEach(c=>{
     };
   }
   function order(){
-    const N=tab.items.length,k=st.i[tab.id]||0,pr=k>=N,idx=pr?rnd(0,N-1):k,it=tab.items[idx];let pos=0;
+    const N=tab.items.length,k=st.i[tab.id]||0;if(k>=N){allDone("순서 문제");return;}
+    const pr=false,idx=k,it=tab.items[idx];let pos=0;
     const chips=shuffle(it.s.map((x,i)=>i));
     box.innerHTML=`<div class="qtitle" style="margin-top:0">${pr?"🔁 연습":"순서 "+(k+1)+" / "+N}</div><div class="scene"><b style="font-family:Jua;font-weight:normal">${it.t}</b><br>알맞은 순서대로 눌러 봐!</div>
       <div class="clues" data-list></div><div class="tgrid" style="margin-top:10px">${chips.map(i=>`<button class="tbtn" data-i="${i}">${it.s[i]}</button>`).join("")}</div>

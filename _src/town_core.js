@@ -354,7 +354,7 @@
     PACKS.filter(p=>p.id<=t).forEach(p=>p.q.forEach(x=>{
       if(!x||!x.r||!x.q||!Array.isArray(x.o)||x.o.length<3)return;
       const a=x.r.split(":"),A=ADDR[a[0]];if(!A)return;
-      const i=A.add(a[1],[x.q,x.o[0],x.o[1],x.o[2],x.a||""]);if(i>=0)NEWQ.push({id:a[0]+":"+a[1]+":"+i,b:a[0],pack:p.id,title:p.title});}));
+      const i=A.add(a[1],[x.q,x.o[0],x.o[1],x.o[2],x.a||"",x.o.slice(3,5)]);if(i>=0)NEWQ.push({id:a[0]+":"+a[1]+":"+i,b:a[0],pack:p.id,title:p.title});}));
     Object.values(ADDR).forEach(A=>{try{A.done();}catch(e){}});
   }
   function drawWk(){
