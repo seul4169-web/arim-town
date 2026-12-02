@@ -153,6 +153,7 @@
   .enote b,.chart b,.result b{font-family:'Jua',sans-serif;font-weight:normal}
   .box .oq small{font-family:'Gowun Dodum',sans-serif;font-size:14px;color:#7d8a96;margin-left:4px}
   .opt.ask small{display:block;font-family:'Gowun Dodum',sans-serif;font-size:12.5px;color:#2d6aa8;margin-bottom:2px}
+  .wscene{display:block;width:100%;border-radius:18px;margin-bottom:10px;box-shadow:0 3px 0 #f3d0dc}
   .wbeds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
   .wbed{position:relative;background:#fff;border-radius:16px;padding:8px 4px 10px;text-align:center;box-shadow:0 3px 0 #f3d0dc;border-bottom:10px solid #cfe3f7}
   .wbed .wf{display:block;font-size:40px;line-height:1.1}.wbed b{font-family:'Jua',sans-serif;font-weight:normal;font-size:17px}.wbed small{display:block;font-size:12px;color:#7a6f80;line-height:1.3;word-break:keep-all}
@@ -2668,41 +2669,58 @@ function refresh(){
 $("reset").onclick=()=>{st={s:{},q:{},o:{},tp:0,guided:0,dx:0,dxn:0,mind:0};save();refresh();window.scrollTo({top:0,behavior:"smooth"});};
 
 /* 화면 전환 */
-/* 🧸 어린이 병동: 입원한 친구들이 부르면 알맞은 물건으로 돌봐 줘요 (소꿉놀이 간호) */
+/* 🧸 어린이 병동(입원실): 침대에 모인 친구들이 부르면 알맞은 물건으로 돌봐 줘요. 진료실에서 입원한 환자도 여기로 와요 */
 const WITEM={thermo:["🌡️","체온계"],pill:["💊","약"],iv:["💧","새 수액"],tray:["🍱","식판"],bear:["🧸","곰 인형"],book:["📖","동화책"],blanket:["🛏️","이불"],ice:["🧊","얼음주머니"],inh:["💨","흡입기"],wheel:["🦽","휠체어"],gauze:["🩹","새 거즈"],cup:["🥤","물"],hand:["🤝","손 잡아 주기"],mask:["😷","마스크"]};
+const GOWN="#bfe0f7";
 const WKID=[
- {e:"🧒",n:"민준이",why:"폐렴으로 입원했어요",need:[["몸이 뜨거운 것 같아요.",["thermo"],"먼저 체온을 재서 열이 얼마나 나는지 알아봐요."],["가래가 끈적끈적해요.",["cup"],"물을 자주 마시면 가래가 묽어져서 뱉기 쉬워요."],["약 먹을 시간이에요.",["pill"],"폐렴균을 없애는 항생제는 정해진 시간에 끝까지 먹어요."],["기침이 나와요. 옆 친구한테 옮을까 봐 걱정돼요.",["mask"],"마스크를 쓰면 기침할 때 나오는 균이 덜 퍼져요."]]},
- {e:"👧",n:"소윤이",why:"천식 때문에 입원했어요",need:[["숨이 쌕쌕 차요.",["inh"],"흡입기 약을 마시면 좁아진 숨길이 넓어져요."],["링거 주머니가 거의 비었어요.",["iv"],"수액이 끊기지 않게 새 주머니로 바꿔요."],["밤이라 무서워요.",["bear","book","hand"],"좋아하는 인형이나 동화책, 따뜻한 손이 마음을 편하게 해 줘요."]]},
- {e:"👦",n:"하람이",why:"다리뼈가 부러져서 깁스했어요",need:[["다리가 퉁퉁 부었어요.",["ice"],"얼음주머니로 차갑게 해 주면 부기가 가라앉아요. 다리를 높이 올려 두는 것도 좋아요."],["화장실에 가고 싶어요.",["wheel"],"깁스한 다리로 걸으면 위험해서 휠체어를 타고 가요."],["배가 고파요.",["tray"],"뼈가 붙으려면 밥을 골고루 잘 먹어야 해요."]]},
- {e:"👧",n:"예린이",why:"맹장(충수염) 수술을 받았어요",need:[["배에 붙인 거즈가 젖었어요.",["gauze"],"상처를 깨끗하게 지키려고 새 거즈로 바꿔요."],["침대에만 누워 있으니 심심해요.",["book","bear"],"동화책을 읽거나 인형과 놀면 기다리는 시간이 즐거워져요."],["추워요.",["blanket"],"이불을 덮어 주면 몸이 따뜻해져요."],["걷기 연습을 할 시간이에요.",["hand"],"수술 뒤에 조금씩 걸으면 창자가 빨리 움직이고 회복이 빨라져요."]]}];
+ {e:"🧒",n:"민준이",why:"폐렴으로 입원했어요",f:{hc:"#3a2722",skin:"#ffd9c2",hs:4},need:[["몸이 뜨거운 것 같아요.",["thermo"],"먼저 체온을 재서 열이 얼마나 나는지 알아봐요."],["가래가 끈적끈적해요.",["cup"],"물을 자주 마시면 가래가 묽어져서 뱉기 쉬워요."],["약 먹을 시간이에요.",["pill"],"폐렴균을 없애는 항생제는 정해진 시간에 끝까지 먹어요."],["기침이 나와요. 옆 친구한테 옮을까 봐 걱정돼요.",["mask"],"마스크를 쓰면 기침할 때 나오는 균이 덜 퍼져요."]]},
+ {e:"👧",n:"소윤이",why:"천식 때문에 입원했어요",f:{hc:"#5a3a22",skin:"#ffe0c7",hs:2},need:[["숨이 쌕쌕 차요.",["inh"],"흡입기 약을 마시면 좁아진 숨길이 넓어져요."],["링거 주머니가 거의 비었어요.",["iv"],"수액이 끊기지 않게 새 주머니로 바꿔요."],["밤이라 무서워요.",["bear","book","hand"],"좋아하는 인형이나 동화책, 따뜻한 손이 마음을 편하게 해 줘요."]]},
+ {e:"👦",n:"하람이",why:"다리뼈가 부러져서 깁스했어요",f:{hc:"#2b2220",skin:"#f6cfa8",hs:4},need:[["다리가 퉁퉁 부었어요.",["ice"],"얼음주머니로 차갑게 해 주면 부기가 가라앉아요. 다리를 높이 올려 두는 것도 좋아요."],["화장실에 가고 싶어요.",["wheel"],"깁스한 다리로 걸으면 위험해서 휠체어를 타고 가요."],["배가 고파요.",["tray"],"뼈가 붙으려면 밥을 골고루 잘 먹어야 해요."]]},
+ {e:"👧",n:"예린이",why:"맹장(충수염) 수술을 받았어요",f:{hc:"#3a2722",skin:"#ffd9c2",hs:1},need:[["배에 붙인 거즈가 젖었어요.",["gauze"],"상처를 깨끗하게 지키려고 새 거즈로 바꿔요."],["침대에만 누워 있으니 심심해요.",["book","bear"],"동화책을 읽거나 인형과 놀면 기다리는 시간이 즐거워져요."],["추워요.",["blanket"],"이불을 덮어 주면 몸이 따뜻해져요."],["걷기 연습을 할 시간이에요.",["hand"],"수술 뒤에 조금씩 걸으면 창자가 빨리 움직이고 회복이 빨라져요."]]}];
+const ADMNEED=[["몸이 뜨거운지 봐 주세요.",["thermo"],"입원한 환자는 정해진 시간마다 체온을 재요."],["약 먹을 시간이에요.",["pill"],"입원하면 간호사 선생님이 시간에 맞춰 약을 챙겨 줘요."],["링거 주머니가 비어 가요.",["iv"],"수액은 몸에 물과 약을 꾸준히 넣어 줘요. 끊기지 않게 바꿔요."],["처음 입원해서 무서워요.",["hand","bear","book"],"처음 온 병원은 낯설어요. 손을 잡아 주면 마음이 놓여요."],["배가 고파요.",["tray"],"병원 밥은 환자 몸에 맞게 영양사 선생님이 정해 줘요."]];
+const admToday=()=>(st.adm||[]).filter(x=>x.d===dnum());
+function wardKids(){return WKID.concat(admToday().map(x=>({e:x.gray?(x.g==="f"?"👵":"👴"):(x.g==="f"?"👧":"👦"),n:x.n,why:x.why,f:{hc:x.gray?"#b9b9c2":"#3a2722",skin:"#ffd9c2",hs:x.g==="f"?1:4},need:ADMNEED,adm:1,seen:x.seen})));}
 let wd=null;
-function wardStart(){wd={n:0,max:6,hearts:0,cur:null,miss:0,last:-1};wardNext();}
+function wardStart(){wd={n:0,max:6,cur:null,miss:0,last:-1};wardNext();}
 function wardNext(){
   if(wd.n>=wd.max){wardEnd();return;}
-  let k;do{k=Math.floor(Math.random()*WKID.length);}while(k===wd.last&&WKID.length>1);wd.last=k;
-  const K=WKID[k],nd=K.need[Math.floor(Math.random()*K.need.length)];
+  const KS=wardKids(),newA=KS.findIndex(x=>x.adm&&!x.seen);let k;
+  if(newA>=0)k=newA;else{do{k=Math.floor(Math.random()*KS.length);}while(k===wd.last&&KS.length>1);}
+  wd.last=k;const K=KS[k],nd=K.need[Math.floor(Math.random()*K.need.length)];
   const pool=Object.keys(WITEM).filter(x=>!nd[1].includes(x)),items=shuffle(nd[1].slice(0,1).concat(shuffle(pool).slice(0,5)));
   wd.cur={k:k,nd:nd,items:items,done:false};wd.miss=0;wardDraw();
 }
+function wardScene(KS,call,happy){
+  const n=KS.length,W=400,bw=Math.min(92,(W-20)/n),gap=(W-n*bw)/(n+1);
+  let h=`<svg class="wscene" viewBox="0 0 ${W} 200"><image href="map/in_room.webp" x="0" y="0" width="${W}" height="200" preserveAspectRatio="xMidYMid slice"/>`;
+  KS.forEach((K,i)=>{const x=gap+i*(bw+gap),cx=x+bw/2,me=i===call;
+    h+=`<rect x="${x+4}" y="100" width="${bw-8}" height="14" rx="5" fill="#e6eef6" stroke="#b8c7d6"/><rect x="${x}" y="96" width="6" height="70" rx="2" fill="#9fb3c8"/><rect x="${x+bw-6}" y="110" width="6" height="56" rx="2" fill="#9fb3c8"/>`;
+    if(i%2===0)h+=`<line x1="${x+bw-2}" y1="40" x2="${x+bw-2}" y2="166" stroke="#a8b4c0" stroke-width="2"/><rect x="${x+bw-9}" y="40" width="14" height="20" rx="4" fill="#dff1ff" stroke="#8ab6d6"/>`;
+    h+=window.FIG?FIG.wrap(Object.assign({shirt:GOWN,pants:GOWN,sad:me&&!happy},K.f),[cx-28.5,70,57,86],`<text x="${cx}" y="125" text-anchor="middle" font-size="40">${K.e}</text>`):`<text x="${cx}" y="125" text-anchor="middle" font-size="40">${K.e}</text>`;
+    h+=`<rect x="${x+2}" y="128" width="${bw-4}" height="34" rx="8" fill="${me?"#ffd3e1":"#ffe9f0"}" stroke="#f0a9c0"/><rect x="${x+2}" y="128" width="${bw-4}" height="8" rx="4" fill="#fff"/>`;
+    h+=`<text x="${cx}" y="183" text-anchor="middle" font-size="13" font-family="Jua,sans-serif" fill="#5b4a66">${K.n}</text>`;
+    if(me)h+=`<g class="wbellg"><circle cx="${cx+bw/2-12}" cy="66" r="12" fill="#fff" stroke="#f08aa6"/><text x="${cx+bw/2-12}" y="71" text-anchor="middle" font-size="14">${happy?"💗":"🔔"}</text></g>`;});
+  return h+`</svg>`;
+}
 function wardDraw(){
-  const c=wd.cur,K=WKID[c.k];
-  let h=`<div class="wbeds">${WKID.map((x,i)=>`<div class="wbed${i===c.k?" call":""}"><span class="wf">${x.e}</span><b>${x.n}</b><small>${x.why}</small>${i===c.k?`<i class="wbell">🔔</i>`:""}</div>`).join("")}</div>`;
-  h+=`<div class="pt"><div class="face">${K.e}</div><div class="bubble"><b>🔔 ${K.n}가 불러요!</b><br>"${c.nd[0]}"</div></div>`;
+  const c=wd.cur,KS=wardKids(),K=KS[c.k];
+  let h=wardScene(KS,c.k,c.done);
+  h+=`<div class="pt"><div class="face">${K.e}</div><div class="bubble"><b>${c.done?"💗":"🔔"} ${K.n}${c.done?"":"가 불러요!"}</b><br>${c.done?c.nd[2]:'"'+c.nd[0]+'"'}<br><small>${K.why}</small></div></div>`;
   if(!c.done)h+=`<p class="oq">🛒 카트에서 무엇을 가져갈까?</p><div class="wcart">${c.items.map(x=>`<button class="wit" data-wi="${x}"><span>${WITEM[x][0]}</span>${WITEM[x][1]}</button>`).join("")}</div><div class="msg" id="wmsg"></div>`;
-  else h+=`<div class="result"><b>💗 ${K.n}가 웃었어요!</b><br>${c.nd[2]}</div><button class="btn" id="wNext">${wd.n<wd.max?"다음 친구에게 🚶":"회진 마치기 🌙"}</button>`;
+  else h+=`<button class="btn" id="wNext">${wd.n<wd.max?"다음 친구에게 🚶":"회진 마치기 🌙"}</button>`;
   $("wardbox").innerHTML=h;
-  $("wardinfo").textContent="돌본 친구 "+wd.n+" / "+wd.max+" · 오늘까지 모은 하트 💗 "+((st.ward||0));
+  $("wardinfo").textContent="돌본 친구 "+wd.n+" / "+wd.max+" · 입원실 친구 "+KS.length+"명";
 }
 function wardEnd(){
-  st.ward=(st.ward||0);save();
-  $("wardbox").innerHTML=`<div class="result"><b>🌙 회진 끝! 모두 푹 잘 수 있어요</b><br>입원한 친구들은 간호사 선생님과 의사 선생님이 밤에도 돌봐 줘요. 오늘 아림이가 친구 ${wd.max}명을 도와줬어요.</div><button class="btn" id="wAgain">한 번 더 돌보기 🧸</button>`;
+  $("wardbox").innerHTML=wardScene(wardKids(),-1,true)+`<div class="result"><b>🌙 회진 끝! 모두 푹 잘 수 있어요</b><br>입원한 친구들은 간호사 선생님과 의사 선생님이 밤에도 돌봐 줘요. 오늘 아림이가 친구 ${wd.max}명을 도와줬어요.</div><button class="btn" id="wAgain">한 번 더 돌보기 🧸</button>`;
 }
 $("wardbox").addEventListener("click",e=>{
   if(e.target.closest("#wNext")){wardNext();return;}
   if(e.target.closest("#wAgain")){wardStart();return;}
   const b=e.target.closest(".wit");if(!b||!wd||!wd.cur||wd.cur.done||b.classList.contains("wrong"))return;
-  if(wd.cur.nd[1].includes(b.dataset.wi)){wd.cur.done=true;wd.n++;if(!wd.miss){st.ward=(st.ward||0)+1;save();}wardDraw();}
-  else{wd.miss++;b.classList.add("wrong");$("wmsg").textContent="음, "+WKID[wd.cur.k].n+"에게는 다른 게 필요해 보여요. 말을 다시 들어 볼까? 💭";}
+  const KS=wardKids(),K=KS[wd.cur.k];
+  if(wd.cur.nd[1].includes(b.dataset.wi)){wd.cur.done=true;wd.n++;if(K.adm){(st.adm||[]).forEach(x=>{if(x.n===K.n&&x.d===dnum())x.seen=1;});}if(!wd.miss)st.ward=(st.ward||0)+1;save();wardDraw();}
+  else{wd.miss++;b.classList.add("wrong");$("wmsg").textContent="음, "+K.n+"에게는 다른 게 필요해 보여요. 말을 다시 들어 볼까? 💭";}
 });
 function go(v){
   document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.v===v));

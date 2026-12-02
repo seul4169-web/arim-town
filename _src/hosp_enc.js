@@ -281,7 +281,8 @@ function encDraw(){
   }else{
     const star=e.w===0?3:(e.w<=2?2:1);
     h+=`<div class="result"><b>${"⭐".repeat(star)} 진료 끝!</b><br>${c.why}</div>
-     <button class="btn" data-act="en-new" data-id="${e.id}">${encLeft(e.id).length?"다음 환자, 들어오세요! 🚪":"오늘 진료 마치기 🌙"}</button>`;
+     ${e.adm?`<div class="enote">🛏️ 이 환자는 병원에 며칠 머물며 치료해야 해요. 2층 어린이 병동 입원실로 옮겨요.</div><button class="btn" data-act="en-adm">🛏️ 입원실로 데려다주기</button>`:""}
+     <button class="btn${e.adm?" soft":""}" data-act="en-new" data-id="${e.id}">${encLeft(e.id).length?"다음 환자, 들어오세요! 🚪":"오늘 진료 마치기 🌙"}</button>`;
   }
   if(e.chart.length&&e.step>=3&&e.step<6)h+=`<details class="chart"><summary><b>📋 알아낸 것 다시 보기</b></summary>${e.chart.map(x=>`<div>${x}</div>`).join("")}</details>`;
   box.innerHTML=h;
@@ -295,12 +296,15 @@ function encExam(k){
   osel=k;sceneMarks(e.id);encDraw();
 }
 function encDone(e){e.step=6;e.say='"고맙습니다, 선생님!"';
+  const tx0=e.c.tx[0]||"";if(/입원|수술/.test(tx0)&&!/전화/.test(tx0)){const nm=e.c.who||e.p.n,L=(st.adm||[]).filter(x=>x.d===dnum()&&x.n!==nm);
+    L.push({n:nm,g:e.p.g,gray:!!e.p.gray,why:String(e.c.dx[0]).split("(")[0]+" 때문에 입원했어요",d:dnum()});st.adm=L.slice(-2);e.adm=1;}
   st.en=(st.en||0)+1;(st.ec=st.ec||{})[e.id]=(st.ec[e.id]||0)+1;(st.ev=st.ev||{})[e.id]=dnum()*1024+(evGet(e.id)|1<<e.ci);save();refresh();
   $("scn").querySelector("#spt").innerHTML=patG((EPOS[e.id]||[186,142])[0],(EPOS[e.id]||[186,142])[1],e.p,true);
   sceneMarks(e.id);encDraw();}
 function encAct(b){
   const a=b.dataset.act,e=enc;
   if(a==="en-new"){encStart(b.dataset.id);return;}
+  if(a==="en-adm"){enc=null;closeSheet();wd=null;go("ward");return;}
   if(a==="en-quit"){const id=b.dataset.id;enc=null;openScene(id);return;}
   if(!e||e.lock)return;const c=e.c;
   if(a==="en-ask"){const q=c.ask[+b.dataset.k];e.asked.push(+b.dataset.k);e.step=1;if(q[3])e.key++;

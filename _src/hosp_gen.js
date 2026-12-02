@@ -1,5 +1,6 @@
 /* 블록 캐릭터 */
-function blk(x,y,o){
+function blk(x,y,o){return window.FIG?FIG.wrap({hc:o.hair||"#4a3528",skin:o.skin||"#ffd9c2",shirt:o.shirt||"#5aa9e6",pants:o.pants||"#56657a",coat:!!o.coat,belly:!!o.belly,hs:o.long?1:4,sad:!!o.sad,mask:!!o.mask,acc:o.coat?1:(o.long?3:0)},[x-28.5,y-8,57,86],blkOld(x,y,o)):blkOld(x,y,o);}
+function blkOld(x,y,o){
   const sk=o.skin||"#ffd3ac",sk2="#e8b68c",hr=o.hair||"#4a3528",sh=o.shirt||"#5aa9e6",pt=o.pants||"#56657a",ln=' stroke="#0000002e" stroke-width=".8"';
   let h=`<ellipse cx="${x+1}" cy="${y+75}" rx="17" ry="3.6" fill="#000" opacity=".16"/>`;
   h+=`<rect x="${x-9}" y="${y+46}" width="8.5" height="24" fill="${pt}"${ln}/><rect x="${x+.5}" y="${y+46}" width="8.5" height="24" fill="${pt}"${ln}/><rect x="${x-9}" y="${y+66}" width="8.5" height="5" fill="#3b3f4a"/><rect x="${x+.5}" y="${y+66}" width="8.5" height="5" fill="#3b3f4a"/>`;

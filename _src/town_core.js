@@ -1,3 +1,59 @@
+/* --- 반짝 피규어 캐릭터: three.js로 한 번 그려 두고(캐시) 그림으로 씀. 준비 전에는 예전 그림이 보여요 --- */
+window.FIG=window.FIG||(function(){
+  const W=128,H=192,cache={},opts={},queue=[];let T=null,R=null,state=0;
+  const hash=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return "f"+(h>>>0).toString(36);};
+  const img=(u,b)=>`<image href="${u}" x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}"/>`;
+  function load(){if(state)return;state=1;try{const t=document.createElement("canvas").getContext("webgl");if(!t){state=3;return;}}catch(e){state=3;return;}
+    const s=document.createElement("script");s.src="three.min.js";s.onload=()=>{try{T=window.THREE;R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(2);R.setSize(W,H);R.setClearColor(0x000000,0);R.outputColorSpace=T.SRGBColorSpace;state=2;pump();}catch(e){state=3;}};s.onerror=()=>{state=3;};document.head.appendChild(s);}
+  let busy=false;
+  function pump(){if(busy||state!==2)return;busy=true;const step=()=>{const k=queue.shift();if(!k){busy=false;return;}
+      try{cache[k]=bake(opts[k]);document.querySelectorAll('[data-fk="'+k+'"]').forEach(g=>{const b=g.getAttribute("data-bx").split(",").map(Number);g.innerHTML=img(cache[k],b);});}catch(e){}
+      setTimeout(step,0);};step();}
+  function bake(o){
+    const sc=new T.Scene(),cam=new T.PerspectiveCamera(22,W/H,.1,50);cam.position.set(1.6,.55,11.2);cam.lookAt(0,-.1,0);
+    sc.add(new T.HemisphereLight(0xffffff,0xffe6ee,.95));const d=new T.DirectionalLight(0xffffff,2);d.position.set(3,5,4);sc.add(d);const d2=new T.DirectionalLight(0xffffff,.7);d2.position.set(-4,2,3);sc.add(d2);
+    const M=c=>new T.MeshPhysicalMaterial({color:c,roughness:.3,clearcoat:1,clearcoatRoughness:.15});
+    const g=new T.Group();sc.add(g);
+    const add=(geo,c,p,s,r)=>{const m=new T.Mesh(geo,typeof c==="object"?c:M(c));m.position.set(p[0],p[1],p[2]);if(s)m.scale.set(s[0],s[1],s[2]);if(r)m.rotation.set(r[0],r[1],r[2]);g.add(m);return m;};
+    const sph=(r,a,b)=>new T.SphereGeometry(r,40,28,0,Math.PI*2,a||0,b||Math.PI);
+    const skin=o.skin||"#ffd9c2",hc=o.hc||"#3a2722",top=o.coat?"#ffffff":(o.shirt||"#5aa9e6"),inner=o.inner||(o.coat?(o.shirt&&o.shirt!=="#ffffff"?o.shirt:"#ff9ec0"):top),pants=o.pants||(o.coat?skin:"#56657a");
+    const by=-1.05,hy=.62;
+    add(new T.CylinderGeometry(.5,.74,1.15,32),top,[0,by,0]);
+    if(o.coat)add(new T.CylinderGeometry(.16,.28,1.1,24),inner,[0,by,.42],[1,1,.42]);
+    if(o.belly)add(sph(.48),top,[0,by-.1,.32],[1,.9,.8]);
+    const arm=new T.CapsuleGeometry(.15,.5,8,16);add(arm,top,[-.64,by+.05,0],null,[0,0,.33]);add(arm,top,[.64,by+.05,0],null,[0,0,-.33]);
+    add(sph(.14),skin,[-.79,by-.28,0]);add(sph(.14),skin,[.79,by-.28,0]);
+    const leg=new T.CylinderGeometry(.14,.14,.38,16);add(leg,pants,[-.22,by-.74,0]);add(leg,pants,[.22,by-.74,0]);
+    add(sph(.19),o.coat?"#e8688a":"#3b3f4a",[-.22,by-.95,.06],[1,.6,1.3]);add(sph(.19),o.coat?"#e8688a":"#3b3f4a",[.22,by-.95,.06],[1,.6,1.3]);
+    if(o.acc===1){add(new T.TorusGeometry(.3,.035,8,32,Math.PI),"#7d8ea3",[0,by+.42,.36],null,[0,0,Math.PI]);add(sph(.08),"#9aa9ba",[0,by+.05,.5]);}
+    add(sph(1.05),skin,[0,hy,0]);
+    const hs=o.hs==null?4:o.hs;
+    add(sph(1.1,0,Math.PI*.5),hc,[0,hy+.02,-.02],null,[-.55,0,0]);add(sph(1.07),hc,[0,hy-.05,-.22],[1,1,.9]);
+    if(hs===0){add(sph(.42),hc,[-.86,hy-.35,-.05],[.75,1.15,.8]);add(sph(.42),hc,[.86,hy-.35,-.05],[.75,1.15,.8]);}
+    if(hs===1){add(new T.CapsuleGeometry(.62,1.1,8,20),hc,[0,hy-.75,-.55],[1.25,1,.6]);add(sph(.4),hc,[-.86,hy-.4,-.05],[.7,1.3,.8]);add(sph(.4),hc,[.86,hy-.4,-.05],[.7,1.3,.8]);}
+    if(hs===2){[-1,1].forEach(k=>{add(sph(.3),hc,[k*1.08,hy-.45,-.12],[.85,1.3,.85]);add(sph(.1),"#ff6fa5",[k*1.0,hy-.05,-.05]);});}
+    if(hs===3){add(new T.CapsuleGeometry(.24,.7,8,16),hc,[0,hy+.2,-1.05],null,[-.5,0,0]);add(sph(.1),"#ff6fa5",[0,hy+.62,-.85]);}
+    if(o.acc===3||(o.long&&o.acc==null)){add(new T.ConeGeometry(.2,.34,24),"#e8688a",[.44,hy+.95,.2],null,[0,0,Math.PI/2]);add(new T.ConeGeometry(.2,.34,24),"#e8688a",[.74,hy+.88,.2],null,[0,0,-Math.PI/2]);add(sph(.09),"#ff9ec0",[.59,hy+.92,.22]);}
+    const ex=.32,ey=hy-.13,ez=.98,wb=new T.MeshBasicMaterial({color:0xffffff});
+    [-1,1].forEach(k=>{add(sph(.15),"#2a1e1c",[k*ex,ey,ez-.03],[1,1.15,.5]);add(sph(.05),wb,[k*ex-.04,ey+.06,ez+.05]);});
+    if(o.sad)[-1,1].forEach(k=>add(new T.BoxGeometry(.24,.05,.05),"#3b2f2f",[k*ex,ey+.27,ez-.06],null,[0,0,k*.35]));
+    if(o.acc===2)[-1,1].forEach(k=>add(new T.TorusGeometry(.2,.03,8,24),"#444a55",[k*ex,ey,ez+.06]));
+    [-1,1].forEach(k=>add(sph(.14),"#ffa3bb",[k*.55,hy-.36,.8],[1,.55,.35]));
+    if(o.mask)add(new T.BoxGeometry(.75,.36,.2),"#bfe3ff",[0,hy-.42,.93]);
+    else add(new T.TorusGeometry(.08,.024,6,20,Math.PI),"#c4566e",[0,o.sad?hy-.47:hy-.4,.98],null,[0,0,o.sad?0:Math.PI]);
+    const sh=new T.Mesh(new T.CircleGeometry(.95,32),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.14}));sh.rotation.x=-Math.PI/2;sh.position.y=-2.12;sc.add(sh);
+    g.rotation.y=-.18;
+    R.render(sc,cam);const u=R.domElement.toDataURL("image/png");
+    sc.traverse(x=>{if(x.geometry)x.geometry.dispose();if(x.material)x.material.dispose();});
+    return u;
+  }
+  /* fb: 준비 전 보일 예전 그림, b: [x,y,w,h] 그림 자리 */
+  function wrap(o,b,fb){const s=JSON.stringify(o),k=hash(s);opts[k]=o;
+    if(cache[k])return `<g data-fk="${k}" data-bx="${b.join(",")}">${img(cache[k],b)}</g>`;
+    if(state!==3){if(!queue.includes(k))queue.push(k);if(state===0)setTimeout(load,300);else setTimeout(pump,30);}
+    return `<g data-fk="${k}" data-bx="${b.join(",")}">${fb}</g>`;}
+  return {wrap:wrap,ready:()=>state===2};
+})();
 /* 마을 공통: 복습 · 설명하기 미션 · 몸 미션 */
 (function(){
   const g=id=>document.getElementById(id);
@@ -169,7 +225,8 @@
   /* 캐릭터 */
   const AV={hair:["단발","긴 머리","양갈래","포니테일","숏컷"],hc:["#2b2220","#5a3a22","#8a5a33","#c98a4b"],skin:["#ffe0c7","#f6cfa8","#e8b88f"],coat:["#ff9ec0","#7fd1b9","#8ec5ff","#b79cf0","#ffcf6b"],acc:["없음","청진기","안경","리본"]};
   if(!M.av)M.av={hair:0,hc:0,skin:0,coat:0,acc:1};
-  function avatar(a){
+  function avatar(a){return FIG.wrap({hs:a.hair,hc:AV.hc[a.hc],skin:AV.skin[a.skin],coat:1,inner:AV.coat[a.coat],acc:a.acc},[1.5,-4,57,86],avatarOld(a));}
+  function avatarOld(a){
     const H=AV.hc[a.hc],S=AV.skin[a.skin],C=AV.coat[a.coat],S2=shade(S,.88),ln=' stroke="#0000002e" stroke-width=".8"';
     let x=`<ellipse cx="31" cy="81" rx="17" ry="3.2" fill="#000" opacity=".14"/>`;
     if(a.hair===1)x+=`<rect x="14" y="10" width="32" height="40" fill="${H}"${ln}/>`;
