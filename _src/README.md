@@ -4,7 +4,7 @@
 
 ## 합치는 순서
 1. 이 폴더의 파일을 모두 `/home/claude/`에 복사합니다. (`asm.py`, `merge.py`는 `/tmp/`에 둡니다. 두 스크립트 안의 경로가 `/home/claude/`로 고정돼 있습니다.)
-2. `python3 /tmp/asm.py && python3 /tmp/merge.py` → `/home/claude/town.html`이 만들어집니다.
+2. `cd /home/claude && python3 /tmp/asm.py && python3 /tmp/merge.py` → `/home/claude/town.html`이 만들어집니다. (꼭 `/home/claude`에서 실행합니다. `merge.py`는 지금 폴더의 `hospital.html`을 읽는데, `_src/hospital.html`에는 진료실 장면이 아직 채워지지 않은 옛 내용이 들어 있습니다.)
 3. `town.html`로 저장소의 `index.html`을 만듭니다.
    - `<meta name="viewport" ...>` 한 줄을, 지금 `index.html`의 viewport부터 `<title>` 앞까지의 머리 부분으로 바꿉니다.
    - 끝의 `fromHash();\nTOWN.start();\n</script>` 부터 뒤쪽을, 지금 `index.html`의 `fromHash();\nTOWN.start();\n` 부터 끝까지(서비스 워커 등록 포함)로 바꿉니다. (`index.html`에는 `TOWN.start();` 바로 뒤에 서비스 워커 등록 줄이 있어서 `</script>`가 바로 붙어 있지 않습니다.)
@@ -24,3 +24,7 @@
 - `family-dashboard/`, `eunjun-town/` 폴더는 다른 앱이므로 건드리지 않습니다.
 - 저장소가 공개이므로 아이 사진·가족 코드는 넣지 않습니다.
 - 보호자 설정의 "전부 열어서 둘러보기"는 확인용입니다(기록에 저장되지 않음).
+
+## 마을 그림
+- 지도와 방 배경은 three.js로 렌더링한 3D 일러스트입니다. 지도 건물은 6개(`MAPK`: h·p·e·v·k + 집)만 그립니다.
+- 의대(u)·연구소(l)·보건소(c)는 병원 별관 층의 문으로, 식당(f)·가게(s)는 아림이 집 방 버튼으로 들어갑니다. 이 다섯 곳은 늘 열려 있고 건물 열림 순서에서 빠집니다.
