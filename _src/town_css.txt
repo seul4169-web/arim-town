@@ -189,3 +189,5 @@
   .hsbub{position:relative;height:300px;border-radius:20px;background:radial-gradient(circle at 50% 60%,#e6f4ff,#bfe2ff);overflow:hidden;margin-top:8px}
   .hsdoll{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:180px;line-height:1}
   .hsspot{position:absolute;border:none;background:none;font-size:34px;padding:0;transform:translate(-50%,-50%)}
+
+  img.emo{height:1.15em;width:auto;vertical-align:-.22em;display:inline-block;pointer-events:none}

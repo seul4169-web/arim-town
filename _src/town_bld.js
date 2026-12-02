@@ -209,7 +209,7 @@ CFG.forEach(c=>{
       const b=e.target.closest(".tbtn");if(!b||b.disabled)return;
       if(it.s[Number(b.dataset.i)]===it.s[pos]){
         b.disabled=true;b.classList.add("used");pos++;
-        q("[data-list]").insertAdjacentHTML("beforeend",`<div class="clue"><b>${pos}</b> ${b.textContent}</div>`);q("[data-msg]").textContent="";
+        q("[data-list]").insertAdjacentHTML("beforeend",`<div class="clue"><b>${pos}</b> ${b.innerHTML}</div>`);q("[data-msg]").textContent="";
         if(pos===it.s.length){const a=q("[data-ans]");a.querySelector(".pr").textContent=praise();a.classList.add("show");
           if(pr)st.n++;else st.i[tab.id]=k+1;save();prog();}
       }else{b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");q("[data-msg]").textContent="그다음은 뭘까? 다시 생각해 봐 💭";}
