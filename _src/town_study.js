@@ -153,7 +153,7 @@
     for(let i=1;i<=12;i++){const a=i*Math.PI/6;s+=`<text x="${(60+42*Math.sin(a)).toFixed(1)}" y="${(65-42*Math.cos(a)).toFixed(1)}" font-size="14" text-anchor="middle" font-family="Jua,sans-serif" fill="#33302e">${i}</text>`;}
     const ha=(h%12+m/60)*Math.PI/6,ma=m*Math.PI/30;
     return s+`<line x1="60" y1="60" x2="${(60+24*Math.sin(ha)).toFixed(1)}" y2="${(60-24*Math.cos(ha)).toFixed(1)}" stroke="#33302e" stroke-width="6" stroke-linecap="round"/><line x1="60" y1="60" x2="${(60+37*Math.sin(ma)).toFixed(1)}" y2="${(60-37*Math.cos(ma)).toFixed(1)}" stroke="#e8504f" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="60" r="4" fill="#33302e"/></svg>`;};
-  const eqQ=(t,ans,why)=>mkQ(`<div class="skbig">${t}</div>`,String(ans),five(ans,[ans+1,ans-1,ans+2,ans-2,ans+10,ans-10]).filter(v=>v!==ans).map(String),why);
+  const eqQ=(t,ans,why)=>mkQ(`<div class="skbig">${t}</div>`,String(ans),five(ans,[ans+1,ans-1,ans+2,ans-2,ans+10,ans-10]).filter(v=>v!==ans).map(String),why,{num:String(ans)});
   const MG={
     add:()=>{const a=rnd(5,9),b=rnd(11-a,9),t=10-a;return eqQ(`${a} + ${b} = ?`,a+b,`${a} + ${t} = 10<br>10 + ${b-t} = <b>${a+b}</b>`);},
     sub:()=>{const a=rnd(11,17),b=rnd(a-9,9),t=a-10;return eqQ(`${a} − ${b} = ?`,a-b,`${a} − ${t} = 10<br>10 − ${b-t} = <b>${a-b}</b>`);},
@@ -167,13 +167,15 @@
       const a=rnd(12,18),b=rnd(2,5),c=rnd(2,5);return eqQ(`${a} − ${b} − ${c} = ?`,a-b-c,`${a} − ${b} = ${a-b}<br>${a-b} − ${c} = <b>${a-b-c}</b>`);},
     story:()=>{const x=pick([["🍎","사과","먹고","샀어요"],["🎈","풍선","터지고","불었어요"],["⭐","별 스티커","붙이고","받았어요"]]),a=rnd(8,14),b=rnd(2,6),c=rnd(3,7),r=a-b+c;
       return mkQ(`<div class="skem">${x[0]}</div><div class="skq big">${x[1]} ${a}개에서 ${b}개를 ${x[2]},<br>${c}개를 더 ${x[3]}. 모두 몇 개?</div>`,String(r),five(r,[r+1,r-1,r+2,r-2,a+b+c,a-b-c]).filter(v=>v!==r).map(String),`${a} − ${b} = ${a-b}<br>${a-b} + ${c} = <b>${r}</b>`);},
+    trap:()=>{const x=pick([["🍎","사과","먹었어요","샀어요","먹은"],["🎈","풍선","터졌어요","불었어요","터진"],["🍪","쿠키","나눠 줬어요","구웠어요","나눠 준"]]),a=rnd(9,15),b=rnd(2,6),c=rnd(3,7),r=b;
+      return mkQ(`<div class="skem">${x[0]}</div><div class="skq big">${x[1]}가 ${a}개 있었어요. ${b}개를 ${x[2]}.<br>그리고 ${c}개를 더 ${x[3]}.<br><u>${x[4]}</u> ${x[1]}는 몇 개?</div>`,String(r),five(r,[a-b,a-b+c,a+c,c,a]).filter(v=>v!==r).map(String),`문제를 끝까지 읽었나요? 묻는 것은 <b>${x[4]} ${x[1]}</b>예요. → <b>${r}개</b>`,{num:String(r),trap:1});},
     clock:()=>{const h=rnd(1,12),half=Math.random()<.5,nm=(H,M2)=>H+"시"+(M2?" 30분":""),h2=h%12+1,h0=(h+10)%12+1;
       const ws=half?[nm(h2,30),nm(h,0),nm(h2,0),nm(h0,30)]:[nm(h,30),nm(h2,0),nm(h0,0),nm(h0,30)];
       return mkQ(skClock(h,half?30:0)+`<div class="skq">몇 시일까?</div>`,nm(h,half?30:0),ws,half?`긴바늘이 6 → 30분<br>짧은바늘이 ${h}와 ${h2} 사이 → <b>${h}시 30분</b>`:`긴바늘이 12 → 정각<br>짧은바늘이 ${h} → <b>${h}시</b>`);},
     pat:()=>{const d=pick([2,3,5,10,-2,-3,-5]),s=d>0?rnd(1,9):rnd(30,50),a=[0,1,2,3].map(i=>s+d*i),r=s+d*4;return mkQ(`<div class="skbig sm">${a.join(", ")}, □</div><div class="skq">□에 들어갈 수는?</div>`,String(r),five(r,[r+1,r-1,r+d,r-d,r+2,r-2]).filter(v=>v!==r).map(String),`${Math.abs(d)}씩 ${d>0?"커져요":"작아져요"} → <b>${r}</b>`);},
     big:()=>{const big=Math.random()<.5;let a=[];while(a.length<NO){const v=rnd(12,98);if(!a.includes(v))a.push(v);}const r=big?Math.max(...a):Math.min(...a),o=a.map(String);return {h:`<div class="skq big">가장 ${big?"큰":"작은"} 수는?</div>`,o:o,a:o.indexOf(String(r)),why:`십의 자리부터 비교해요 → <b>${r}</b>`};}
   };
-  const mGen=i=>MG[[pick(["add","sub"]),pick(["two","tens"]),"clock",pick(["box","three","story"]),pick(["pat","big"])][i%5]]();
+  const mGen=i=>MG[[pick(["add","sub"]),pick(["two","tens"]),"clock",pick(["box","three","story","trap"]),pick(["pat","big"])][i%5]]();
 
   /* --- 영어: 파닉스 --- */
   const say=t=>{try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.75;s.speak(u);}catch(e){}};
@@ -333,27 +335,50 @@
   function skNext(){SK.q=SGEN[SK.s](SK.i+SK.n);SK.done=false;if(SK.q.w)drawW();else if(SK.q.dict)drawD();else drawQ();}
   function drawQ(){
     const el=g("skMain"),q=SK.q,S=SUB[SK.s],n=sdGet()[SKEY.indexOf(SK.s)];
+    /* 2026-12: 숫자 답은 직접 누르기(찍기 막기). 두 번 틀리면 보기로 바꿔 줘요 */
+    const pad=q.num&&!SK.free?true:(q.num&&SK.free);SK.typed="";SK.miss=0;
+    const optHTML=()=>`<div class="skopts${q.em?" em":""}${q.en?" en":""} wait" id="skOpts">${q.o.map((o,i)=>`<button class="skopt" data-i="${i}">${o}</button>`).join("")}</div>`;
+    const padHTML=()=>`<div class="skpadv" id="skPv">?</div><div class="skpad wait" id="skOpts">${[1,2,3,4,5,6,7,8,9,"⌫",0,"확인"].map(k=>`<button class="skk${k==="확인"?" ok":""}" data-k="${k}">${k}</button>`).join("")}</div>`;
     el.innerHTML=`<div class="skbar"><button class="chipb" id="skBack">← 공부방</button><span style="color:${S[2]}">${S[0]} ${S[1]}</span>${SK.free?`<small>연습</small>`:dots(n,S[2],SNS[SK.s])}</div>
-      <div class="skcard">${q.h}<div class="skopts${q.em?" em":""}${q.en?" en":""}">${q.o.map((o,i)=>`<button class="skopt" data-i="${i}">${o}</button>`).join("")}</div>
+      <div class="skcard">${q.h}<div id="skIn">${pad?padHTML():optHTML()}</div>
       <div class="skans" id="skAns"></div></div>`;
     g("skBack").onclick=()=>{SFX("pop");drawStudy();};
     el.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>say(b.dataset.say));
     if(q.snd)setTimeout(()=>say(q.snd),350);
-    SK.miss=0;
-    el.querySelectorAll(".skopt").forEach(b=>b.onclick=()=>{
-      if(SK.done||b.classList.contains("bad"))return;const ok=Number(b.dataset.i)===q.a;
-      if(!ok){SK.miss++;b.classList.add("bad");b.disabled=true;SFX("no");
-        g("skAns").innerHTML=`<div class="skwhy no"><b>${SK.miss>=2?"아깝다! 한 번 더 생각해 봐 💭":"다시 찾아볼까? 🔍"}</b><p>${SK.miss>=2?"문제를 천천히 다시 읽어 봐요.":"남은 보기 중에서 맞는 것을 골라 봐요."}</p></div>`;return;}
-      SK.done=true;hpUp();
-      el.querySelectorAll(".skopt").forEach((x,i)=>{if(i===q.a)x.classList.add("good");else if(!x.classList.contains("bad"))x.classList.add("dim");});
-      SFX("ok");if(q.after)setTimeout(()=>say(q.after),500);
+    /* 문제를 읽을 시간을 준 뒤에 보기가 열려요 */
+    const qlen=(q.h.replace(/<[^>]*>/g,"").length),wait=Math.min(3200,900+qlen*45)+(q.snd?900:0);let openAt=0;
+    const unlock=()=>{const o=g("skOpts");if(o){o.classList.remove("wait");openAt=Date.now();}};
+    setTimeout(unlock,wait);
+    const slow=(msg)=>{const o=g("skOpts");if(!o)return;o.classList.add("wait");SFX("no");
+      g("skAns").innerHTML=`<div class="skwhy slow"><b>🐢 잠깐! ${msg}</b><p>문제를 처음부터 손가락으로 짚으며 다시 읽어 봐요.</p></div>`;
+      el.querySelector(".skcard").classList.add("reread");if(q.snd)setTimeout(()=>say(q.snd),400);
+      setTimeout(()=>{el.querySelector(".skcard").classList.remove("reread");unlock();},2600);};
+    const tooFast=()=>openAt&&Date.now()-openAt<900;
+    const right=()=>{SK.done=true;hpUp();
       const first=SK.miss===0;let fin=false;
       if(first&&!SK.free){const a=sdGet(),j=SKEY.indexOf(SK.s);a[j]=Math.min(SNS[SK.s],a[j]+1);sdSet(a);fin=a[j]>=SNS[SK.s];}
-      SK.n++;
-      g("skAns").innerHTML=`<div class="skwhy ok"><b>${first?"⭕ 맞았어요!":"⭕ 찾았다! 끝까지 잘 찾았어요"}</b><p>${q.why}</p>${first||SK.free?"":`<small class="skmore">한 번에 맞히면 ● 하나가 채워져요</small>`}</div><button class="hbtn" id="skGo" style="background:${S[2]}">${fin?"다 했어요 ✅":"다음 ▶"}</button>`;
+      SK.n++;SFX("ok");if(q.after)setTimeout(()=>say(q.after),500);
+      g("skAns").innerHTML=`<div class="skwhy ok"><b>${first?"⭕ 한 번에 맞았어요! 꼼꼼하게 읽었네요":"⭕ 찾았다! 끝까지 잘 생각했어요"}</b><p>${q.why}</p>${first||SK.free?"":`<small class="skmore">천천히 읽고 한 번에 맞히면 ● 하나가 채워져요</small>`}</div><button class="hbtn" id="skGo" style="background:${S[2]}">${fin?"다 했어요 ✅":"다음 ▶"}</button>`;
       g("skGo").onclick=()=>{if(fin||(SK.free&&SK.n>=SNS[SK.s])){skFinish();}else skNext();};
-      g("skGo").scrollIntoView({block:"nearest",behavior:"smooth"});
-    });
+      g("skGo").scrollIntoView({block:"nearest",behavior:"smooth"});};
+    const wrong=()=>{SK.miss++;SFX("no");
+      if(SK.miss>=2){slow(q.trap?"무엇을 묻는지 다시 읽어 볼까?":"두 번 틀렸어요. 천천히 해 봐요");return true;}
+      g("skAns").innerHTML=`<div class="skwhy no"><b>${q.num?"다시 계산해 볼까? 🔍":"다시 찾아볼까? 🔍"}</b><p>${q.trap?"무엇을 묻는지 밑줄 친 말을 다시 읽어 봐요.":q.num&&g("skPv")?"손가락으로 하나씩 세며 천천히 다시 계산해 봐요.":"남은 것 중에서 맞는 것을 골라 봐요."}</p></div>`;return false;};
+    const bindOpts=()=>el.querySelectorAll(".skopt").forEach(b=>b.onclick=()=>{
+      if(SK.done||b.classList.contains("bad")||g("skOpts").classList.contains("wait"))return;
+      if(tooFast()){slow("너무 빨리 골랐어요");return;}
+      if(Number(b.dataset.i)===q.a){el.querySelectorAll(".skopt").forEach((x,i)=>{if(i===q.a)x.classList.add("good");else if(!x.classList.contains("bad"))x.classList.add("dim");});right();return;}
+      b.classList.add("bad");b.disabled=true;wrong();});
+    if(!pad){bindOpts();return;}
+    const pv=()=>{g("skPv").textContent=SK.typed||"?";};
+    el.querySelectorAll(".skk").forEach(b=>b.onclick=()=>{
+      if(SK.done||g("skOpts").classList.contains("wait"))return;const k=b.dataset.k;SFX("pop");
+      if(k==="⌫"){SK.typed=SK.typed.slice(0,-1);pv();return;}
+      if(k!=="확인"){if(SK.typed.length<3)SK.typed+=k;pv();return;}
+      if(!SK.typed)return;if(tooFast()){slow("너무 빨리 눌렀어요");return;}
+      if(SK.typed===q.num){g("skPv").classList.add("good");right();return;}
+      g("skPv").classList.add("bad");setTimeout(()=>{const v=g("skPv");if(v)v.classList.remove("bad");},500);SK.typed="";pv();
+      if(wrong()&&SK.miss>=3){g("skIn").innerHTML=optHTML();bindOpts();}});
   }
   /* 독서: 책 읽기 → 문제 3개 (틀리면 책에서 다시 찾기) */
   /* 따라 쓰기 화면 */
@@ -459,15 +484,17 @@
     const bar=`<div class="skbar"><button class="chipb" id="skBack">← 공부방</button><span style="color:${S[2]}">${S[0]} ${S[1]}</span>${SK.free?`<small>다시 읽기</small>`:dots(sdGet()[3],S[2],SNS.b)}</div>`;
     let body;
     if(pg===0)body=`<div class="bkcover"><div class="bkce">${bk.e}</div><div class="bkt">${bk.t}</div><div class="skq">오늘의 책이에요. 천천히 소리 내어 읽어 봐요.</div></div>`;
-    else{const x=bk.p[pg-1];body=`<div class="bkpage"><div class="bkpic">${x[0]}</div><div class="bktx">${x[1]}</div><div class="bkno">${pg} / ${P}쪽</div></div>`;}
+    else{const x=bk.p[pg-1],ss=(x[1].match(/[^.!?。]+[.!?。\"”']*\s*/g)||[x[1]]);if(SK.sn===undefined||SK.spg!==pg){SK.spg=pg;SK.sn=SK.ret||pg<(SK.maxpg||0)?ss.length:1;}
+      SK.sall=SK.sn>=ss.length;if(SK.sall)SK.maxpg=Math.max(SK.maxpg||0,pg);body=`<div class="bkpage"><div class="bkpic">${x[0]}</div><div class="bktx">${ss.map((t,i)=>`<span class="bks${i<SK.sn?" on":""}${i===SK.sn-1&&!SK.ret?" now":""}">${t}</span>`).join("")}</div>${SK.sall?"":`<button class="bkbtn more" id="bkMore">👆 다 읽었으면 다음 문장</button>`}<div class="bkno">${pg} / ${P}쪽</div></div>`;}
     const last=pg>=P,ret=SK.ret;
     const nav=`<div class="bknav"><button class="bkbtn" id="bkPrev"${pg===0?" disabled":""}>◀ 앞으로</button>${ret?`<button class="bkbtn go" id="bkRet">✏️ 문제로 돌아가기</button>`:last?`<button class="bkbtn go" id="bkQ">다 읽었어요! 문제 풀기 ▶</button>`:`<button class="bkbtn" id="bkNext">${pg===0?"읽기 시작 ▶":"다음 쪽 ▶"}</button>`}${ret&&!last?`<button class="bkbtn" id="bkNext">다음 쪽 ▶</button>`:""}</div>`;
     el.innerHTML=bar+`<div class="skcard bk">${body}${nav}</div>`;
     g("skBack").onclick=()=>{SFX("pop");drawStudy();};
     const on=(id,f)=>{const b=g(id);if(b)b.onclick=f;};
     on("bkPrev",()=>{if(SK.pg>0){SK.pg--;SFX("pop");drawBook();}});
-    on("bkNext",()=>{if(SK.pg<P){SK.pg++;SFX("pop");drawBook();}});
-    on("bkQ",()=>{SFX("pop");SK.ret=false;drawBQ();});
+    on("bkNext",()=>{if(SK.pg>0&&!SK.sall){SFX("no");const m=g("bkMore");if(m){m.classList.add("shake");setTimeout(()=>m.classList.remove("shake"),500);}return;}if(SK.pg<P){SK.pg++;SFX("pop");drawBook();}});
+    on("bkMore",()=>{SK.sn++;SFX("pop");drawBook();});
+    on("bkQ",()=>{if(SK.pg>0&&!SK.sall){SFX("no");return;}SFX("pop");SK.ret=false;drawBQ();});
     on("bkRet",()=>{SFX("pop");SK.ret=false;drawBQ();});
     window.scrollTo({top:0});
   }

@@ -191,3 +191,19 @@
   .hsspot{position:absolute;border:none;background:none;font-size:34px;padding:0;transform:translate(-50%,-50%)}
 
   img.emo{height:1.15em;width:auto;vertical-align:-.22em;display:inline-block;pointer-events:none}
+  /* 2026-12 찍기·대충 읽기 막기 */
+  #skOpts.wait{opacity:.28;filter:grayscale(.6);transition:opacity .5s}
+  #skOpts{transition:opacity .5s}
+  .skpadv{margin:12px auto 8px;width:150px;height:62px;border-radius:16px;background:#fff;border:3px dashed #b9d6ee;font:normal 40px Jua,sans-serif;display:flex;align-items:center;justify-content:center;color:#2c6e9b}
+  .skpadv.good{border:3px solid #58b88f;background:#eafaf2}.skpadv.bad{border:3px solid #ef7d73;background:#ffefed;animation:skshake .4s}
+  .skpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:330px;margin:0 auto}
+  .skk{font:normal 28px Jua,sans-serif;padding:10px 0;border-radius:14px;border:0;background:#eef6fd;color:#2c6e9b;box-shadow:0 3px 0 #c9dff1}
+  .skk.ok{background:#58b88f;color:#fff;box-shadow:0 3px 0 #3f9a73;font-size:22px}
+  .skwhy.slow{background:#fff6dc;border:2px solid #f2c14e}
+  .skcard.reread .skq,.skcard.reread .skbig{animation:skread 1.2s ease-in-out 2;border-radius:10px}
+  @keyframes skread{0%,100%{background:transparent}50%{background:#fff2b3}}
+  @keyframes skshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .skq u{text-decoration:none;background:linear-gradient(transparent 60%,#ffe08a 60%);padding:0 2px}
+  .bktx .bks{display:none}.bktx .bks.on{display:inline}.bktx .bks.now{background:linear-gradient(transparent 62%,#fff0a8 62%)}
+  .bkbtn.more{display:block;margin:10px auto 0;background:#fff7df;border:2px solid #f2c14e;color:#a06a00}
+  .shake{animation:skshake .4s}

@@ -1,6 +1,6 @@
 /* 기기 간 이어하기: 가족 대시보드와 같은 Firebase·가족 코드를 써서 진행 기록을 맞춤 */
 (function(){
-  const KEYS=["arim-hospital1","arim-joriwon1","arim-pharm1","arim-meta","arim-time","arim-ctl","arim-b-e","arim-b-v","arim-b-f","arim-b-c","arim-b-u","arim-b-l"];
+  const KEYS=["arim-hospital1","arim-joriwon1","arim-pharm1","arim-meta","arim-time","arim-ctl","arim-b-e","arim-b-v","arim-b-f","arim-b-c","arim-b-u","arim-b-l","arim-b2-e","arim-b2-v","arim-b2-f","arim-b2-c","arim-b2-u","arim-b2-l"];
   const CODE_OK=/^[A-Za-z0-9]{16,64}$/;
   const S={state:"off",msg:"연결 준비 중",last:0};
   const ls=k=>{try{return localStorage.getItem(k);}catch(e){return null;}};

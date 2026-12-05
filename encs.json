@@ -1,0 +1,4 @@
+{
+ "about": "아림 마을 대학병원 진료실 주간 새 환자. from 날짜가 되면 그 과 진료실에 와요. 형식: {id, from, d(과 id: er rad ped ent eye dent derm alg gs os neu pul birth nb), cc[], ask[[종류,질문,대답,1/0,이유]](쓸모 있는 질문 2개 이상), ex{도구:결과}(그 과 진료실 도구만), dx[4](첫째가 정답), tx[3](첫째가 정답), why, (mom/who 선택)}. 정답 보기가 가장 길면 안 돼요. 맨 끝에만 추가해요.",
+ "cases": []
+}

@@ -444,7 +444,7 @@
 <div class="sheet" id="sheet"><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
 
 <script>
-const FL={0:["아기 센터·의대·연구소","#f08aa6","#ffe9ef"],6:["특수 치료 층","#2f8f9d","#def3f6"],5:["수술 층","#ef7d73","#ffe6e2"],4:["머리·마음·감각 층","#9a7fe0","#efe9ff"],3:["내과 층","#4f9fe6","#e4f1ff"],2:["가족 건강 층","#3fb58f","#e1f6ee"],1:["응급·검사 층","#f0a13c","#fff0d6"]};
+const FL={0:["아기 센터·의대·연구소","#f08aa6","#ffe9ef"],3:["뼈·배·머리·숨 층","#ef7d73","#ffe6e2"],2:["어린이 진료 층","#3fb58f","#e1f6ee"],1:["응급·검사 층","#f0a13c","#fff0d6"]};
 const D=[
 /* 5층 */
 {id:"gs",f:5,name:"외과",en:"General Surgery",e:"🧵",g:"belly",
@@ -896,6 +896,10 @@ path:[["병리과 선생님은 주로 무엇으로 병을 찾을까?","현미경
 };
 const QS={};D.forEach(d=>{QS[d.id]=(d.q?[[d.q,...OPT[d.id],d.a]]:[]).concat(QX[d.id]||[]);});
 const QN=5;const qlen=id=>QS[id].length,qtotal=()=>D.reduce((a,d)=>a+qlen(d.id),0);
+/* 2026-12 개편: 6살에게 맞는 12개 과 + 별관만 남겨요 (빠진 과의 기록은 그대로 둬요) */
+const DKEEP={er:1,rad:1,ped:2,ent:2,eye:2,dent:2,derm:2,alg:2,gs:3,os:3,neu:3,pul:3,birth:0,nb:0};
+for(let i=D.length-1;i>=0;i--){if(!(D[i].id in DKEEP))D.splice(i,1);else D[i].f=DKEEP[D[i].id];}
+D.forEach(d=>{if(d.next&&!(d.next in DKEEP))delete d.next;});
 const DM=Object.fromEntries(D.map(d=>[d.id,d]));
 const PRAISES=["와, 생각하는 힘이 대단해요! 🌟","아림이 진짜 의사 선생님 같아! 🩺","스스로 생각해 본 게 제일 멋져요! 👏","궁금한 걸 끝까지 생각했네! 💖","오늘도 한 뼘 더 똑똑해졌어요! 🧠✨"];
 const PATIENTS=[["🐻","곰돌이가"],["🐰","토끼가"],["🐶","강아지가"],["🐱","고양이가"],["🐼","판다가"],["🦊","여우가"],["🐧","펭귄이"],["🐨","코알라가"],["🐯","호랑이가"],["🐹","햄스터가"]];
@@ -2581,7 +2585,7 @@ const save=()=>{try{localStorage.setItem("arim-hospital1",JSON.stringify(st));}c
 
 /* 건물 */
 /* 병원 복도: 한 번에 한 층, 엘리베이터로 이동 */
-const FEM={6:"🖥️",5:"✂️",4:"🧠",3:"❤️",2:"🧸",1:"🚑",0:"🍼"},FORD=[6,5,4,3,2,1,0],fname=f=>f?f+"F":"별관";
+const FEM={3:"🦴",2:"🧸",1:"🚑",0:"🍼"},FORD=[3,2,1,0],fname=f=>f?f+"F":"별관";
 const doorBtn=d=>`<button class="room door" data-id="${d.id}" style="--dc:${FL[d.f][1]};--db:${FL[d.f][2]}"><span class="plate">${d.s||d.name}</span><span class="win">${d.e}</span><span class="st">⭐</span><span class="nw">✨</span><span class="tk">🗣️</span><div class="pg"></div><i class="knob"></i></button>`;
 const liftBtn=f=>`<button class="lift" data-lift="1" aria-label="엘리베이터"><span class="ind">${fname(f)}</span><i></i><i></i><b class="call">▲<br>▼</b></button>`;
 function corridor(f){
@@ -2643,7 +2647,7 @@ const roomClick=e=>{
     else openDept(b.dataset.id);});
 };
 $("bld").addEventListener("click",roomClick);
-{const ini=setInterval(()=>{if(!$("bld").clientWidth)return;clearInterval(ini);setFloor([6,5,4,3,2,1,0].includes(st.cf)?st.cf:1);if(!st.gd){st.gd=1;save();openGuide("🏥 아림대학교병원이에요! 층마다 뭐가 있을까?");}},250);}
+{const ini=setInterval(()=>{if(!$("bld").clientWidth)return;clearInterval(ini);setFloor([3,2,1,0].includes(st.cf)?st.cf:1);if(!st.gd){st.gd=1;save();openGuide("🏥 아림대학교병원이에요! 층마다 뭐가 있을까?");}},250);}
 function floorMarks(){
   FORD.forEach(f=>{const rs=[...corrOf(f).querySelectorAll(".room[data-id]")],b=$("liftp").querySelector('[data-go="'+f+'"]');
     b.classList.toggle("fresh",rs.some(r=>r.classList.contains("fresh")));b.classList.toggle("done",rs.length>0&&rs.every(r=>r.classList.contains("done")));});
@@ -2906,19 +2910,21 @@ const DXT=["ask","temp","steth","look","skin","img","blood","urine","ecg","bp","
 const dxOk=c=>c&&typeof c.s==="string"&&Array.isArray(c.c)&&c.c.length===5&&new Set(c.c).size===5&&DM[c.d]&&c.r&&c.r.ask&&Object.keys(c.r).every(k=>DXT.includes(k))&&typeof c.ex==="string"&&Array.isArray(c.tx)&&c.tx.length===3&&Array.isArray(c.w)&&c.w.length===4&&c.w[0]>=1&&c.w[0]<=4;
 (function(){try{const n=new Date(),t=n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0");
   fetch("cases.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!Array.isArray(j.cases))return;const ids=new Set();
-    j.cases.filter(c=>dxOk(c)&&(c.from||"")<=t&&c.id&&!ids.has(c.id)&&(ids.add(c.id),true)).sort((a,b)=>(a.from||"")<(b.from||"")?-1:1).forEach(c=>{const i=CASES2.push(c)-1;if(Array.isArray(st.dxDeck2)&&!st.dxDeck2.includes(i)&&!(st.dxs||{})["b"+i])st.dxDeck2.unshift(i);});
+    j.cases.filter(c=>dxOk(c)&&(c.from||"")<=t&&c.id&&!ids.has(c.id)&&(ids.add(c.id),true)).sort((a,b)=>(a.from||"")<(b.from||"")?-1:1).forEach(c=>{if((c.from||"")>="2026-12-07")DXJ.push(c);});
     refresh();}).catch(()=>{});}catch(e){}})();
 const DXLV=[[3,3],[4,2],[4,2],[5,3]];
+const DXJ=[];/* 2026-12 개편: 새 사례(CASES3)와 12월 7일 이후 주간 사례만 써요 */
+const dxPool=()=>CASES3.map((c,i)=>["n"+i,c]).concat(DXJ.map(c=>["j"+c.id,c]));
 const jsa=(w,a,b)=>{const h=[...w].reverse().find(ch=>ch>="가"&&ch<="힣");return w+(h&&(h.charCodeAt(0)-0xAC00)%28?a:b);};
 const dxLevel=()=>st.dxn<8?0:(st.dxn<20?1:3);
 const dxSeen=()=>{st.dxs=st.dxs||{};return st.dxs;};
-const dxLeft=()=>{const S=dxSeen();return CASES.filter((c,i)=>!S["a"+i]).length+CASES2.filter((c,i)=>!S["b"+i]).length;};
+const dxLeft=()=>{const S=dxSeen();return dxPool().filter(x=>!S[x[0]]).length;};
+window.__HX=()=>({D:D,ECASE:ECASE,SCN:SCN,FORD:typeof FORD!=="undefined"?FORD:null,dxLeft:dxLeft(),encLeft:encLeft});
 let dx=null;
 function newCase(){
-  const lv=dxLevel(),adv=lv===3&&Math.random()<.8;let cs,key;
-  if(adv){if(!Array.isArray(st.dxDeck2)||!st.dxDeck2.length)st.dxDeck2=shuffle(CASES2.map((c,i)=>i));const i=st.dxDeck2.pop();cs=Object.assign({a:0},CASES2[i]);key="b"+i;}
-  else{if(!Array.isArray(st.dxDeck)||!st.dxDeck.length)st.dxDeck=shuffle(CASES.map((c,i)=>i));const i=st.dxDeck.pop();cs=CASES[i]||CASES[0];key="a"+i;}
-  save();
+  const S=dxSeen(),left=dxPool().filter(x=>!S[x[0]]);
+  if(!left.length){dx=null;$("dxbox")?($("dxbox").innerHTML=`<div class="result"><b>🎉 지금 있는 환자를 모두 진단했어요!</b><br>같은 환자는 다시 오지 않아요. 새 환자는 월요일에 와요.</div>`):alert("새 환자는 월요일에 와요");return;}
+  const adv=true,pk=pick(left),cs=Object.assign({a:0},pk[1]),key=pk[0];  save();
   const L=adv?3:Math.min(lv,2),nc=DXLV[L][0],nT=adv?6:5;
   let cand=cs.c.map((x,i)=>i);if(nc<cand.length)cand=shuffle(cand.filter(x=>x!==cs.a)).slice(0,nc-1).concat([cs.a]);
   const info=Object.keys(cs.r).filter(t=>t!=="ask"),fill=shuffle(Object.keys(TOOLS).filter(t=>t!=="ask"&&!info.includes(t)));
@@ -2928,7 +2934,7 @@ function newCase(){
 function renderDx(){
   const c=dx.cs,left=dx.max-dx.used.length;
   let h=`<div class="pt"><div class="face">${dx.p[0]}</div><div class="bubble"><b>${dx.p[1]} 진료실에 왔어요!</b><br>"${c.s}"</div></div>`;
-  if(dx.adv&&dx.step===1)h+=`<div class="msg" style="color:#b0661a">🧑‍⚕️ 어려운 환자예요! 비슷한 병이 많으니 단서를 꼼꼼히 모아 봐요.</div>`;
+  if(dx.adv&&dx.step===1)h+=`<div class="msg" style="color:#b0661a">🧑‍⚕️ 비슷한 병이 많아요! 단서를 꼼꼼히 모아 봐요.</div>`;
   if(dx.step===1){
     h+=`<div class="qtitle">🔎 검사 고르기<span class="left">${"●".repeat(left)+"○".repeat(dx.max-left)}</span></div>
       <div class="tgrid">${dx.tools.map(t=>`<button class="tbtn${dx.used.includes(t)?" used":""}" data-t="${t}" ${left<=0||dx.used.includes(t)?"disabled":""}>${TOOLS[t][0]} ${TOOLS[t][1]}</button>`).join("")}</div>
@@ -2948,7 +2954,7 @@ function renderDx(){
   }
   $("dxbox").innerHTML=h;
   const n=dxLeft();
-  $("dxinfo").textContent="진단한 환자 "+st.dxn+"명 · ⭐"+st.dx+(n>0?" · 아직 만나지 못한 병 "+n+"가지":" · 모든 병을 한 번씩 만났어요!");
+  $("dxinfo").textContent="진단한 환자 "+st.dxn+"명 · ⭐"+st.dx+(n>0?" · 아직 안 만난 환자 "+n+"명":" · 지금 있는 환자를 모두 만났어요! 새 환자는 월요일에 와요");
 }
 function dxFinish(){dx.step=3;st.dx+=Math.max(1,3-dx.wrong.length-dx.txw.length-dx.ww.length);st.dxn++;dxSeen()[dx.key]=1;save();refresh();renderDx();}
 $("dxbox").addEventListener("click",e=>{

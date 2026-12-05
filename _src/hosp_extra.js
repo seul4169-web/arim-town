@@ -134,7 +134,7 @@ window.HOSP={tpn:schN,total:SCHN,open:schStart};
 
 /* 진료 준비: 내용을 먼저 보고 확인 문제를 풀어야 환자를 부를 수 있음 */
 let prep=null;
-const prepOk=id=>!!window.ARIM_PV||!!(st.pr&&st.pr[id]);
+const prepOk=id=>!!window.ARIM_PV||!!(st.pr2&&st.pr2[id]);
 function prepStart(id){enc=null;osel=null;if(!prep||prep.id!==id)prep={id:id,i:0,q:null};$("qbox").style.display="none";$("obox").style.display="block";sceneMarks(id);prepDraw();}
 function prepDraw(){
   const d=DM[prep.id],m=d.dz.length,n=m+2,i=prep.i,box=$("obox");
@@ -142,8 +142,8 @@ function prepDraw(){
   if(i===0)h+=`<div class="pcard"><h4>🩺 무슨 일을 할까?</h4><p>${d.say}</p><div class="tools">${d.tools.map(t=>`<span class="tool">${t}</span>`).join("")}</div></div>`;
   else if(i<=m){const z=d.dz[i-1];h+=`<div class="pcard"><h4><span>${z[0]}</span> ${z[1]}</h4><div class="s"><b>${d.dzt?"언제?":"😣 이럴 때 아파요"}</b><br>${z[2]}</div><div class="c"><b>${d.dzt?"어떻게?":"💊 이렇게 치료해요"}</b><br>${z[3]}</div></div>`;}
   else{
-    if(!prep.q){const z=pick(d.dz);let ot=shuffle(d.dz.filter(x=>x!==z)).slice(0,2);
-      if(ot.length<2){const more=shuffle(D.filter(x=>x!==d&&!x.dzt===!d.dzt).reduce((a,x)=>a.concat(x.dz),[])).filter(x=>x[1]!==z[1]&&!ot.some(o=>o[1]===x[1]));ot=ot.concat(more.slice(0,2-ot.length));}
+    if(!prep.q){const z=pick(d.dz);let ot=shuffle(d.dz.filter(x=>x!==z)).slice(0,3);
+      if(ot.length<3){const more=shuffle(D.filter(x=>x!==d&&!x.dzt===!d.dzt).reduce((a,x)=>a.concat(x.dz),[])).filter(x=>x[1]!==z[1]&&!ot.some(o=>o[1]===x[1]));ot=ot.concat(more.slice(0,3-ot.length));}
       prep.q={z:z,o:shuffle([z].concat(ot))};}
     h+=`<p class="oq">✏️ 확인 문제: 무엇에 대한 설명일까?</p><div class="enote">${prep.q.z[2]}</div><div class="opts" style="margin-top:8px">${prep.q.o.map((o,k)=>`<button class="opt" data-act="pp-pick" data-k="${k}">${o[0]} ${o[1]}</button>`).join("")}</div><div class="msg" id="pmsg"></div>`;
   }
@@ -156,7 +156,7 @@ function prepAct(b){
   else if(a==="pp-prev"){prep.i=Math.max(0,prep.i-1);prep.q=null;prepDraw();}
   else if(a==="pp-pick"){
     if(b.classList.contains("wrong")||b.classList.contains("right"))return;
-    if(prep.q.o[+b.dataset.k]===prep.q.z){b.classList.add("right");(st.pr=st.pr||{})[id]=1;save();prep=null;refresh();sceneMarks(id);
+    if(prep.q.o[+b.dataset.k]===prep.q.z){b.classList.add("right");(st.pr2=st.pr2||{})[id]=1;save();prep=null;refresh();sceneMarks(id);
       setTimeout(()=>{$("obox").innerHTML=`<div class="result"><b>🎉 진료 준비 끝!</b><br>이제 ${DM[id].name}의 환자를 만날 수 있어요.</div><button class="btn" data-act="en-new" data-id="${id}">🚪 환자를 불러요</button>`;},600);}
     else{b.classList.add("wrong");$("pmsg").textContent="'다시 보기'를 눌러 한 번 더 읽어 볼까? 💭";}
   }
