@@ -116,7 +116,7 @@ obs:[
 };
 const SDOC={ped:"#5a4636",dent:"#33302e",rad:"#7a5a3a"};
 const osid=(id,k)=>SCN[id].obs.find(x=>x.k===k).lib?"_lib":id;
-const ocur=(id,k)=>{const o=SCN[id].obs.find(x=>x.k===k),sd=o.lib?"_lib":id;return Math.min(o.q.length,(st.o[sd]&&st.o[sd][k])||0);};
+const ocur=(id,k)=>{const o=SCN[id].obs.find(x=>x.k===k),sd=o.lib?"_lib":id;return Math.min(o.q.length,(st.o2&&st.o2[sd]&&st.o2[sd][k])||0);};
 const otot=id=>SCN[id]?SCN[id].obs.reduce((a,o)=>a+o.q.length,0):0;
 const osol=id=>SCN[id]?SCN[id].obs.reduce((a,o)=>a+ocur(id,o.k),0):0;
 let osel=null,ow=0;
@@ -192,7 +192,7 @@ function obPick(b){
   if(b.dataset.k==="1"){
     b.classList.add("right");card.querySelectorAll('[data-act="opick"]').forEach(x=>{if(x!==b)x.remove();});
     $("omsg").textContent="";const a=$("oans");a.querySelector(".pr").textContent=pick(PRAISES);a.classList.add("show");
-    const c=ocur(id,k),sd=osid(id,k);(st.o[sd]=st.o[sd]||{})[k]=c+1;save();refresh();sceneMarks(id);
+    const c=ocur(id,k),sd=osid(id,k);((st.o2=st.o2||{})[sd]=st.o2[sd]||{})[k]=c+1;save();refresh();sceneMarks(id);
     window.TOWN&&TOWN.solved("h:"+sd+":o:"+k+":"+c,ow);
     a.scrollIntoView({block:"nearest",behavior:"smooth"});
   }else{ow++;b.classList.add("wrong");$("omsg").textContent="음, 다시 생각해 볼까? 💭";}
@@ -239,7 +239,7 @@ function tpAct(b){
       $("tmsg").textContent="";const an=$("tans");an.querySelector(".pr").textContent=pick(PRAISES);an.classList.add("show");
       const id=tp.d.id,s=tp.s;
       if(s.t==="q"&&solved(id)===s.i){st.q[id]=s.i+1;window.TOWN&&TOWN.solved("h:"+id+":"+s.i,tp.w);}
-      else if(s.t==="o"&&ocur(id,s.o.k)===s.i){const sd=osid(id,s.o.k);(st.o[sd]=st.o[sd]||{})[s.o.k]=s.i+1;window.TOWN&&TOWN.solved("h:"+sd+":o:"+s.o.k+":"+s.i,tp.w);}
+      else if(s.t==="o"&&ocur(id,s.o.k)===s.i){const sd=osid(id,s.o.k);((st.o2=st.o2||{})[sd]=st.o2[sd]||{})[s.o.k]=s.i+1;window.TOWN&&TOWN.solved("h:"+sd+":o:"+s.o.k+":"+s.i,tp.w);}
       st.tp=dnum()*10+Math.min(TPN,tpn()+1);save();refresh();an.scrollIntoView({block:"nearest",behavior:"smooth"});
     }else{tp.w++;b.classList.add("wrong");$("tmsg").textContent="음, 다시 생각해 볼까? 💭";}}
   else if(a==="tpx"){if(tpn()>=TPN){tp=null;tpDraw();}else tpNew();}

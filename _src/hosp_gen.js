@@ -184,4 +184,4 @@ function genRoom(id,ix){
 }
 Object.keys(GROOM).forEach((id,i)=>{SCN[id]=genRoom(id,i);});
 const LIBUSE=[...new Set(Object.values(GROOM).join(" ").split(" "))].filter(k=>!LIB[k].dec);
-const libSol=()=>LIBUSE.filter(k=>(st.o._lib||{})[k]).length;
+const libSol=()=>LIBUSE.filter(k=>((st.o2||{})._lib||{})[k]).length;

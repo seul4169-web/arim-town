@@ -186,6 +186,9 @@
     ["whale","🐋","고래"],["shark","🦈","상어"],["sock","🧦","양말"],["milk","🥛","우유"],["lamp","💡","전등"],["tent","⛺","텐트"],["gift","🎁","선물"],["hand","✋","손"],["nest","🪺","둥지"],["bone","🦴","뼈"],["pill","💊","알약"],["nose","👃","코"],["ear","👂","귀"],["eye","👁️","눈"],
     ["heart","🫀","심장"],["brain","🧠","뇌"],["foot","🦶","발"],["sneeze","🤧","재채기"],["thumb","👍","엄지"],["queen","👸","여왕"],["frame","🖼️","액자"],["flag","🚩","깃발"],["plum","🍑","자두"],["grape","🍇","포도"],["skate","⛸️","스케이트"],["smile","😊","미소"],["spoon","🥄","숟가락"],["three","3️⃣","셋"]];
   EW.push(...EW2);
+  /* 2026-12: 새 낱말 69개. 새 문제는 이 낱말에서만 나와요 (옛 낱말은 헷갈리는 보기로만 써요) */
+  const EW3=[["crown","👑","왕관"],["plane","✈️","비행기"],["horse","🐴","말"],["tiger","🐯","호랑이"],["lion","🦁","사자"],["panda","🐼","판다"],["koala","🐨","코알라"],["lemon","🍋","레몬"],["peach","🍑","복숭아"],["melon","🍈","멜론"],["carrot","🥕","당근"],["cherry","🍒","체리"],["donut","🍩","도넛"],["cookie","🍪","쿠키"],["pizza","🍕","피자"],["juice","🧃","주스"],["scarf","🧣","목도리"],["dress","👗","원피스"],["shirt","👕","셔츠"],["bell","🔔","종"],["key","🔑","열쇠"],["book","📖","책"],["pencil","✏️","연필"],["ruler","📏","자"],["robot","🤖","로봇"],["rocket","🚀","로켓"],["sponge","🧽","스펀지"],["cloud","☁️","구름"],["snow","❄️","눈"],["flower","🌸","꽃"],["wave","🌊","파도"],["fire","🔥","불"],["globe","🌍","지구본"],["tongue","👅","혀"],["lungs","🫁","폐"],["blood","🩸","피"],["bandage","🩹","반창고"],["germ","🦠","세균"],["needle","💉","주사기"],["apple","🍎","사과"],["banana","🍌","바나나"],["tomato","🍅","토마토"],["rabbit","🐰","토끼"],["bear","🐻","곰"],["turtle","🐢","거북"],["penguin","🐧","펭귄"],["spider","🕷️","거미"],["rainbow","🌈","무지개"],["balloon","🎈","풍선"],["ball","⚽","공"],["teddy","🧸","곰 인형"],["crayon","🖍️","크레용"],["scissors","✂️","가위"],["camera","📷","카메라"],["phone","📱","전화기"],["house","🏠","집"],["car","🚗","자동차"],["ambulance","🚑","구급차"],["butter","🧈","버터"],["pumpkin","🎃","호박"],["mushroom","🍄","버섯"],["cactus","🌵","선인장"],["bubble","🫧","거품"],["magnet","🧲","자석"],["plant","🪴","화분"],["chicken","🐔","닭"],["medal","🏅","메달"],["puzzle","🧩","퍼즐"],["kiwi","🥝","키위"]];
+  EW.push(...EW3);
   const ERH=[["cat","hat","bat","rat"],["hen","pen","ten"],["bug","mug","hug"],["map","cap"],["van","pan"],["net","jet","wet"],["pot","hot"],["fox","box"],["bed","red"]];
   const ew=w=>EW.find(x=>x[0]===w),ewl=x=>`${x[0]} ${x[1]} ${x[2]}`;
   let eUsed={};
@@ -198,7 +201,7 @@
     const t=["hear","read","word","hear","read"][i%5];
     if(t==="rhyme"){const G=pick(ERH),a=pick(G),b=pick(G.filter(w=>w!==a)),ws=shuffle(EW.filter(y=>!G.includes(y[0])&&y[0].slice(1)!==a.slice(1))).slice(0,NO-1);
       return mkQ(`<div class="skbig en">${a} ${ew(a)[1]}</div>${spk(a)}<div class="skq">끝소리가 같은 낱말은?</div>`,`<span class="en">${b}</span> ${ew(b)[1]}`,ws.map(y=>`<span class="en">${y[0]}</span> ${y[1]}`),`<span class="en">${a}</span> – <span class="en">${b}</span><br>둘 다 <b class="en">-${a.slice(1)}</b> 소리로 끝나요.`,{snd:a,after:a+", "+b});}
-    const x=eNew(Math.random()<.75?EW2:EW);
+    const x=eNew(EW3);
     if(t==="hear")return mkQ(`${spk(x[0])}<div class="skq">잘 듣고, 맞는 그림을 골라요</div>`,x[1],eSim(x,NO-1).map(y=>y[1]),`<span class="en">${x[0]}</span> ${x[1]} ${x[2]}`,{snd:x[0],em:1,after:x[0]});
     if(t==="first"){const c=x[0][0],bad=c==="c"?"k":c==="k"?"c":"",ls=shuffle("bdpmnhtsrlfgwjv".split("").filter(l=>l!==c&&l!==bad)).slice(0,NO-1);
       return mkQ(`<div class="skem">${x[1]}</div>${spk(x[0])}<div class="skq">첫소리 글자는?</div>`,c,ls,`<b class="en">${c}</b> → <span class="en">${x[0]}</span> ${x[1]} ${x[2]}`,{snd:x[0],em:1,en:1,after:x[0]});}

@@ -399,6 +399,9 @@
   .schmis i{font-style:normal;background:#ffe1ec;border-radius:999px;padding:2px 10px;margin-left:4px}
   .schmis small{font-size:14px;color:#8a7f77;margin-left:6px}
   .lbtns .today{box-shadow:0 0 0 3px #f77fae}
+  .room.today{animation:todayGlow 1.4s ease-in-out infinite;position:relative}
+  .room.today::before{content:"🩺 오늘 여기!";position:absolute;top:-30px;left:50%;transform:translateX(-50%);background:#f77fae;color:#fff;font:normal 14px Jua,sans-serif;padding:4px 10px;border-radius:12px;white-space:nowrap;z-index:3}
+  @keyframes todayGlow{0%,100%{filter:drop-shadow(0 0 0 #f77fae)}50%{filter:drop-shadow(0 0 10px #f77fae)}}
   .lbtns .today .fi small::after{content:" · 🩺 오늘 진료하는 층";color:#d6457e}
   .me{width:58px}.me.pet{width:89px}
   .me svg{transform-origin:29px 50%}
@@ -1640,7 +1643,7 @@ function tpDraw(){
   let h=`<div class="top"><div class="e">🚑</div><div><h2>오늘의 환자</h2><span class="where">${"💮".repeat(n)}${"○".repeat(TPN-n)} ${n} / ${TPN}</span></div><button class="x" data-act="close" aria-label="닫기">✕</button></div>`;
   if(!tp){h+=`<div class="result" style="margin-top:14px"><b>오늘의 환자 ${TPN}명을 모두 도왔어요! 🎉</b><br>내일 새로운 환자가 찾아와요.</div><button class="btn" data-act="close">병원 구경하기 🏥</button>`;card.innerHTML=h;return;}
   const d=tp.d,q=tp.s.q;
-  if(d.pt)h+=`<div class="pt" style="margin-top:12px"><div class="face">${tp.p[0]}</div><div class="bubble"><b>${tp.p[1]} 병원에 왔어요!</b><br>"${d.pt}"</div></div>`;
+  if(d.pt)h+=`<div class="pt" style="margin-top:12px"><div class="face">${tp.p[0]}</div><div class="bubble"><b>${tp.p[1]} 병원에 왔어요!</b><br>"${qz.say||d.pt}"</div></div>`;
   else h+=`<div class="pt" style="margin-top:12px"><div class="face">📟</div><div class="bubble"><b>${d.e} ${d.name}에서 불러요!</b><br>"아림 선생님, 도와주세요!"</div></div>`;
   if(tp.step===0)h+=`<div class="box b-q"><h3>🛎️ 어느 진료과로 보낼까?</h3><div class="opts" style="margin-top:8px">${tp.depts.map(o=>`<button class="opt" data-act="tpd" data-id="${o.id}">${o.e} ${o.name}</button>`).join("")}</div><div class="msg" id="tmsg"></div></div>`;
   else h+=`<div class="box b-q"><div class="qhead"><h3>${d.e} ${d.name}${tp.s.t==="o"?" · "+tp.s.o.e+" "+tp.s.o.name:""}</h3><span class="dots">${tp.s.t==="r"?"🔁 복습":"🆕 새 문제"}</span></div><p>${q[0]}</p>
@@ -2647,7 +2650,7 @@ const roomClick=e=>{
     else openDept(b.dataset.id);});
 };
 $("bld").addEventListener("click",roomClick);
-{const ini=setInterval(()=>{if(!$("bld").clientWidth)return;clearInterval(ini);setFloor([3,2,1,0].includes(st.cf)?st.cf:1);if(!st.gd){st.gd=1;save();openGuide("🏥 아림대학교병원이에요! 층마다 뭐가 있을까?");}},250);}
+{const ini=setInterval(()=>{if(!$("bld").clientWidth)return;clearInterval(ini);{let tf=null;try{const n=schN();if(n<SCHN&&schOrder()[n]==="enc"&&schDept())tf=DM[schDept()].f;}catch(e){}setFloor(tf!==null?tf:([3,2,1,0].includes(st.cf)?st.cf:1));}if(!st.gd){st.gd=1;save();openGuide("🏥 아림대학교병원이에요! 층마다 뭐가 있을까?");}},250);}
 function floorMarks(){
   FORD.forEach(f=>{const rs=[...corrOf(f).querySelectorAll(".room[data-id]")],b=$("liftp").querySelector('[data-go="'+f+'"]');
     b.classList.toggle("fresh",rs.some(r=>r.classList.contains("fresh")));b.classList.toggle("done",rs.length>0&&rs.every(r=>r.classList.contains("done")));});
@@ -2807,14 +2810,16 @@ $("engbox").addEventListener("click",e=>{const b=e.target.closest("[data-act]");
 let qz=null,lastId=null;
 const TARGETS=D.filter(d=>d.pt);
 function newPatient(){
-  let d;do{d=pick(TARGETS);}while(d.id===lastId);lastId=d.id;
-  const others=shuffle(TARGETS.filter(x=>x.id!==d.id&&(!d.g||x.g!==d.g))).slice(0,2);
-  qz={d,p:pick(PATIENTS),done:false,opts:shuffle([d,...others])};
+  /* 2026-12: 새 환자 36명, 한 바퀴 다 만날 때까지 같은 환자는 다시 안 와요 */
+  st.dk2=st.dk2||{};let L=DESKN.map((x,i)=>i).filter(i=>!st.dk2[i]&&DM[DESKN[i][1]]);if(!L.length){st.dk2={};L=DESKN.map((x,i)=>i).filter(i=>DM[DESKN[i][1]]);}
+  const di=pick(L),d=DM[DESKN[di][1]],pool=D.filter(x=>x.f>0&&x.id!==d.id);lastId=d.id;
+  const others=shuffle(pool.filter(x=>!d.g||x.g!==d.g)).slice(0,3);
+  qz={d,di,say:DESKN[di][0],p:pick(PATIENTS),done:false,opts:shuffle([d,...others])};
   renderQuiz();
 }
 function renderQuiz(){
   const {d,p,done}=qz;
-  let h=`<div class="pt"><div class="face">${p[0]}</div><div class="bubble"><b>${p[1]} 안내 데스크에 왔어요!</b><br>"${d.pt}"</div></div>`;
+  let h=`<div class="pt"><div class="face">${p[0]}</div><div class="bubble"><b>${p[1]} 안내 데스크에 왔어요!</b><br>"${qz.say||d.pt}"</div></div>`;
   if(!done){
     h+=`<div class="qtitle">🛎️ 어느 진료과로 안내할까?</div><div class="opts">${qz.opts.map(o=>`<button class="opt" data-o="${o.id}">${o.e} ${o.name}</button>`).join("")}</div><div class="msg" id="msg"></div>`;
   }else{
@@ -2828,7 +2833,7 @@ $("quiz").addEventListener("click",e=>{
   if(e.target.closest("#nextPt")){newPatient();return;}
   if(e.target.closest("#seeDept")){openDept(qz.d.id);return;}
   const b=e.target.closest(".opt");if(!b||b.classList.contains("wrong"))return;
-  if(b.dataset.o===qz.d.id){qz.done=true;st.guided++;save();refresh();renderQuiz();}
+  if(b.dataset.o===qz.d.id){qz.done=true;st.guided++;(st.dk2=st.dk2||{})[qz.di]=1;save();refresh();renderQuiz();}
   else{b.classList.add("wrong");$("msg").textContent="음, 다시 생각해 볼까? 💭 "+DM[b.dataset.o].name+"는 다른 곳을 치료해요.";}
 });
 /* 진단 추리 */
@@ -2992,7 +2997,8 @@ const MINDS=[
 ["🏥","새로 온 환자가 병원에서 길을 잃고 두리번거려요.","\"어디 찾으세요? 안내 데스크로 같이 가요.\"","못 본 척 지나가요","\"저쪽이요.\" 하고 아무 데나 가리켜요","모를 때는 아는 척하지 않고, 도와줄 수 있는 사람에게 데려다주는 게 진짜 도움이에요."]
 ];
 let md=null,lastMind=-1;
-function newMind(){let i;do{i=Math.floor(Math.random()*MINDS.length);}while(i===lastMind);lastMind=i;md={m:MINDS[i],done:false,opts:shuffle([2,3,4])};renderMind();}
+MINDS.splice(0,MINDS.length,...MINDS2);
+function newMind(){st.md2=st.md2||{};let L=MINDS.map((x,i)=>i).filter(i=>!st.md2[i]&&i!==lastMind);if(!L.length){st.md2={};L=MINDS.map((x,i)=>i).filter(i=>i!==lastMind);}const i=pick(L);lastMind=i;st.md2[i]=1;md={m:MINDS[i],done:false,opts:shuffle([2,3,4])};renderMind();}
 function renderMind(){
   const m=md.m;
   let h=`<div class="scene"><span class="big">${m[0]}</span>${m[1]}</div>`;

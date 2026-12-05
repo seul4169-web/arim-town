@@ -104,23 +104,29 @@ function mindFor(){let i;do{i=Math.floor(Math.random()*MINDQ.length);}while(i===
 const SCH={enc:["🩺","환자 진료",3],mind:["💗","마음 읽기",1],desk:["🛎️","안내",2],dx:["🔍","추리",1]},SCHN=4;
 const schOrder=()=>{const mid=["mind","desk"],r=dnum()%2;return ["enc"].concat(mid.slice(r),mid.slice(0,r),["dx"]);};
 const schN=()=>{const v=st.sch||0;return Math.floor(v/10)===dnum()?Math.min(SCHN,v%10):0;};
-const schFloor=()=>[1,2,3,4,5,6,0][dnum()%7];
-const schCnt=k=>k==="enc"?D.filter(d=>d.f===schFloor()).reduce((a,d)=>a+((st.ec&&st.ec[d.id])||0),0):k==="eng"?(st.eng||0):k==="mind"?(st.mind||0):k==="desk"?(st.guided||0):(st.dxn||0);
+/* 2026-12: 층이 아니라 '환자가 남은 진료과' 하나를 오늘의 진료실로 정해요 */
+const schDept=()=>{const c=String(st.sdd||"").split(":");if(+c[0]===dnum()&&DM[c[1]])return c[1];
+  const L=D.filter(d=>d.f>0&&ECASE[d.id]&&encLeft(d.id).length>0).map(d=>d.id);if(!L.length)return null;
+  const id=L[dnum()%L.length];st.sdd=dnum()+":"+id;try{save();}catch(e){}return id;};
+const schFloor=()=>{const id=schDept();return id?DM[id].f:-1;};
+const schCnt=k=>k==="enc"?((st.ec&&st.ec[schDept()])||0):k==="eng"?(st.eng||0):k==="mind"?(st.mind||0):k==="desk"?(st.guided||0):(st.dxn||0);
 let schRun=null;
 function schDraw(){
-  const n=schN(),o=schOrder(),el=$("sch");if(!el)return;
+  let n=schN();const o=schOrder(),el=$("sch");if(!el)return;
+  if(n<SCHN&&o[n]==="enc"&&!schDept()){st.sch=dnum()*10+n+1;save();n=schN();}
   if(n<SCHN&&o[n]==="enc"&&(!schRun||schRun.k!=="enc"))schRun={k:"enc",base:schCnt("enc")};
   el.innerHTML=`<div class="schrow">${o.map((k,i)=>`<span class="${i<n?"dn":(i===n?"on":"")}">${i<n?"✅":SCH[k][0]}</span>`).join("<i></i>")}</div>`
-    +(n>=SCHN?`<div class="schdone">🎉 오늘 일정 끝! 자유 시간이에요</div>`:(o[n]==="enc"?`<div class="schmis">🩺 오늘은 <b>${schFloor()?schFloor()+"층":"별관"}</b>에서 환자 ${SCH.enc[2]}명부터 진료해요 <i>${Math.min(SCH.enc[2],Math.max(0,schRun&&schRun.k==="enc"?schCnt("enc")-schRun.base:0))} / ${SCH.enc[2]}</i>${curF>=0&&curF!==schFloor()?" <small>🛗 엘리베이터를 타요</small>":""}</div>`:`<button class="btn schgo" id="schGo">▶ ${SCH[o[n]][0]} ${SCH[o[n]][1]}</button>`));
+    +(n>=SCHN?`<div class="schdone">🎉 오늘 일정 끝! 자유 시간이에요</div>`:(o[n]==="enc"?(()=>{const id=schDept(),d=DM[id];return `<div class="schmis">🩺 오늘은 <b>${d.f}층 ${d.e} ${d.name}</b>에서 환자 ${SCH.enc[2]}명을 진료해요 <i>${Math.min(SCH.enc[2],Math.max(0,schRun&&schRun.k==="enc"?schCnt("enc")-schRun.base:0))} / ${SCH.enc[2]}</i>${curF>=0&&curF!==d.f?" <small>🛗 엘리베이터를 타요</small>":""}</div>`;})():`<button class="btn schgo" id="schGo">▶ ${SCH[o[n]][0]} ${SCH[o[n]][1]}</button>`));
   if(n<SCHN&&o[n]==="enc"&&(!schRun||schRun.k!=="enc"))schRun={k:"enc",base:schCnt("enc")};
   $("liftp").querySelectorAll("[data-go]").forEach(b=>b.classList.toggle("today",n<SCHN&&o[n]==="enc"&&b.dataset.go===String(schFloor())));
+  $("bld").querySelectorAll(".room[data-id]").forEach(d=>d.classList.toggle("today",n<SCHN&&o[n]==="enc"&&d.dataset.id===schDept()));
   const b=$("schGo");if(b)b.onclick=()=>schStart();
   $("bld").querySelectorAll(".room.sp").forEach(d=>d.classList.toggle("lock",n<SCHN&&!window.ARIM_PV));
 }
 function schStart(){
   const n=schN();$("schbar").classList.remove("on");if(n>=SCHN){go("tour");return;}
   const k=schOrder()[n];if(k!=="enc"||!schRun||schRun.k!=="enc")schRun={k:k,base:schCnt(k)};
-  if(k==="enc"){go("tour");return;}
+  if(k==="enc"){go("tour");const id=schDept();if(id){const sf=()=>{try{if(curF!==DM[id].f)setFloor(DM[id].f);}catch(e){}};sf();setTimeout(sf,700);setTimeout(()=>{const r=$("bld").querySelector('.room[data-id="'+id+'"]');if(r)r.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});},300);}return;}
   else{go(k);if(k==="desk")newPatient();else if(k==="dx")newCase();else if(k==="mind")newMind();else engNew(false);}
 }
 function schCheck(){

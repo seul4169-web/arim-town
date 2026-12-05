@@ -67,7 +67,7 @@ css=hc+extra+open('/home/claude/town_css.txt',encoding='utf8').read()+'''
 home='''<section id="home">
   <div class="hdeco" style="font-size:26px;letter-spacing:14px">☁️🌤️☁️</div>
   <h1>🏘️ 아림 마을</h1>
-  <div class="sub">건물을 누르면 걸어가요. 공원 빈 칸과 아림이네 집도 눌러 봐!</div>
+  <div class="hcard pathcard" id="pathCard"></div>
   <div id="map"></div>
   <div class="hcards">
   <div class="hcard lvcard" id="lvCard"></div>
@@ -75,7 +75,7 @@ home='''<section id="home">
   <div class="hcard" id="tpCard" style="display:none;background:#fff1ef"></div>
   <div class="hcard" id="rvCard"></div>
   <div class="hcard" id="wkCard" style="display:none"></div>
-  <div class="hcard" id="statCard"></div>
+  <details class="hcard parentbox"><summary>📋 엄마 아빠가 보는 기록</summary><div id="statCard"></div></details>
   </div>
   <div class="hstat" id="hstat"></div>
   <button class="skip" id="pset" style="margin-top:10px">⚙️ 보호자 설정</button>

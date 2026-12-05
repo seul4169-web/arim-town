@@ -379,7 +379,7 @@ window.FIG=window.FIG||(function(){
       if(B&&open){gfx=`<image href="map/b_${k}.webp" x="${B[0]}" y="${B[1]}" width="${B[2]}" height="${B[3]}"/>`;top=LBL[k];d=B[1]+B[3];}
       else{gfx=sign(F[0],F[1]-28,open?b.emoji:"🚧",open?b.color:"#b9b2a9");top=[F[0],F[1]-150];d=F[1];}
       (B&&open&&k!=="s"&&k!=="f"?items:signs).push({d:d,s:`<g class="bd${sl?" slk":""}" data-b="${k}">${gfx}</g>`});
-      lab.push(`<g class="bd" data-b="${k}">${lab2(top[0],top[1],MAPN[k],open&&!sl?b.color:"#b9b2a9",!open||sl)}${k==="k"&&!studied()?`<g class="bob">${lab2(top[0]+30,top[1]-50,"여기부터!","#e8504f",false)}</g>`:""}</g>`);
+      lab.push(`<g class="bd" data-b="${k}">${lab2(top[0],top[1],MAPN[k],open&&!sl?b.color:"#b9b2a9",!open||sl)}${k===(window.pathCur&&window.pathCur())?`<g class="bob">${lab2(top[0]+30,top[1]-50,"오늘 여기!","#e8504f",false)}</g>`:""}</g>`);
     });
     items.push({d:MHOME[1]+MHOME[3],s:`<g class="bd" data-home="1"><image href="map/b_home.webp" x="${MHOME[0]}" y="${MHOME[1]}" width="${MHOME[2]}" height="${MHOME[3]}"/></g>`});
     lab.push(`<g class="bd" data-home="1">${lab2(836,650,"우리 집","#e8688a",false)}</g>`);
@@ -467,6 +467,31 @@ window.FIG=window.FIG||(function(){
   }
 /*STUDY*/
   /* 마을 화면 */
+
+  /* --- 🗺️ 오늘의 길: 첫 화면에 '지금 할 일' 하나만 크게 보여 줘요 --- */
+  const dqGet=()=>{const v=M.dq||0;return Math.floor(v/100)===day()?v%100:0;};
+  window.dqAdd=()=>{M.dq=day()*100+Math.min(99,dqGet()+1);save();};
+  const QBN={e:"🚒 119 구급대",v:"🐾 동물병원",c:"🏛️ 보건소",u:"🎓 의대",l:"🧪 연구소",f:"🍱 식당"},QN=5;
+  const qBld=()=>{const c=String(M.qb||"").split(":"),P=window.PREM||{};if(+c[0]===day()&&QBN[c[1]])return c[1];
+    const L=Object.keys(QBN).filter(k=>isOpen(k)&&P[k]&&P[k].rem>0);if(!L.length)return null;const k=L[day()%L.length];M.qb=day()+":"+k;save();return k;};
+  function pathSteps(){
+    const a=sdGet(),H=window.HOSP,qb=qBld(),dq=dqGet(),hs=hsToday();
+    return [
+      {b:"k",ic:"📚",t:"공부방",sub:SKEY.map((s,i)=>SUB[s][0]+" "+Math.min(a[i],SNS[s])+"/"+SNS[s]).join(" "),done:studied(),go:()=>goPlace("k")},
+      {b:"h",ic:"🏥",t:"병원 일정",sub:H?`할 일 ${Math.min(H.tpn(),H.total)} / ${H.total}`:"",done:!H||H.tpn()>=H.total,go:()=>{goPlace("h");H&&H.open();}},
+      {b:qb||"",ic:"🧩",t:qb?QBN[qb]+" 퀴즈":"오늘의 퀴즈",sub:qb?`${Math.min(dq,QN)} / ${QN}문제`:"새 문제는 월요일에 와요",done:!qb||dq>=QN,go:()=>qb&&goPlace(qb)},
+      {b:"a",ic:"🏠",t:"아림이 집 놀이",sub:hs?"놀았어요":"소꿉놀이 한 가지",done:hs>=1,go:()=>goPlace("a")}];
+  }
+  if(window.PTS)window.PTS.path=(M.pdn||0)*3;
+  window.pathCur=()=>{const S=pathSteps(),i=S.findIndex(x=>!x.done);return i<0?null:S[i].b;};
+  function pathDraw(){
+    const c=g("pathCard");if(!c)return;const S=pathSteps(),i=S.findIndex(x=>!x.done),all=i<0;
+    if(all&&M.pd!==day()){M.pd=day();M.pdn=(M.pdn||0)+1;window.PTS.path=M.pdn*3;save();setTimeout(()=>SFX("fanfare"),300);}
+    c.innerHTML=`<div class="pathh">🗺️ 오늘의 길</div><div class="pathrow">${S.map((x,j)=>`<div class="pstep${x.done?" dn":(j===i?" on":"")}"><div class="pic">${x.done?"✅":x.ic}</div><div class="pt">${x.t}</div><div class="ps">${x.sub}</div></div>`).join('<div class="parrow">›</div>')}</div>`
+      +(all?`<div class="pathdone">🎉 오늘 할 일을 모두 했어요! 마을 별 ⭐3 받았어요.<br>이제 마을에서 자유롭게 놀아요. 새 문제는 내일 또 와요.</div>`
+          :`<button class="pathgo" id="pathGo">▶ 지금 할 일: ${S[i].ic} ${S[i].t}</button>`);
+    const b=g("pathGo");if(b)b.onclick=()=>{SFX("pop");S[i].go();};
+  }
   function homeDraw(){
     const hadNew=M.newly;unlock();if(M.newly&&M.newly!==hadNew)setTimeout(()=>SFX("fanfare"),300);drawMap();drawShop();drawSnd();drawWk();
     const nb=BLD.find(b=>b.key===M.newly),nc=g("newCard");
@@ -483,7 +508,8 @@ window.FIG=window.FIG||(function(){
     else if(n)rc.innerHTML=`<h3>🔁 오늘의 복습</h3>전에 배운 문제 ${n}개가 기다리고 있어요.<button class="hbtn" id="rvGo">복습하러 가기</button>`;
     else rc.innerHTML=`<h3>🔁 오늘의 복습</h3>오늘 퀴즈를 풀면, 내일부터 복습 문제가 나와요.`;
     const go=g("rvGo");if(go)go.onclick=openReview;
-    g("hstat").textContent="🌟 마을 별 "+pts()+" · ⭐ 복습 별 "+M.rv;
+    g("hstat").textContent="🌟 마을 별 "+pts();
+    ["tpCard","rvCard","wkCard"].forEach(id=>{const e=g(id);if(e)e.style.display="none";});pathDraw();
   }
   /* --- 🏠 아림이 집: 소꿉놀이 (부엌·식탁·욕실·침실) --- */
   FIXED.a={name:"아림이 집",emoji:"🏠",color:"#e8688a"};
@@ -606,7 +632,7 @@ window.FIG=window.FIG||(function(){
   }
   window.TOWN={drawHome:()=>{HS={room:null};hsDraw();},preview:on=>{window.ARIM_PV=!!on;try{sessionStorage.setItem("arim-pv",on?"1":"0");}catch(e){}homeDraw();},studied:studied,gate:gate,_gen:SGEN,drawStudy:()=>drawStudy(),skipStudy:()=>{M.skip=day();save();homeDraw();},meSvg:meSvg,hasPet:()=>!!(M.pet&&M.pets[M.pet]),
     reg:(k,f)=>{BANK[k]=f;},
-    solved:(id,w)=>{if(!M.log[id]){M.log[id]={d:day(),w:w||0};save();}},
+    solved:(id,w)=>{if(!M.log[id]){M.log[id]={d:day(),w:w||0};save();}window.dqAdd&&window.dqAdd();},
     talkDone:k=>!!M.talk[k],
     hold:hold,isOpen:isOpen,nextBld:()=>{const b=BLD.find(x=>M.open[x.key]===undefined&&!"culf".includes(x.key));return b?b.emoji+" "+b.name:"";},openNext:()=>{const b=BLD.find(x=>M.open[x.key]===undefined&&!"culf".includes(x.key));if(b){M.open[b.key]=pts();M.newly=b.key;save();homeDraw();}},addr:(k,add,done)=>{ADDR[k]={add:add,done:done};},drawShop:()=>drawShop(),
     addBld:b=>{BLD.push(b);(window.PLN=window.PLN||{})[b.key]=b.hash;(window.PBG=window.PBG||{})[b.key]=b.bg;},
