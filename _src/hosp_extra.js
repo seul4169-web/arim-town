@@ -42,7 +42,7 @@ function mathFor(id){
   return MGEN[k]();
 }
 /* 영어: 파닉스 낱말과 외국인 환자 */
-const say=t=>{try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.78;s.speak(u);}catch(e){}};
+const say=t=>{if(window.enSay)return window.enSay(t);try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.78;s.speak(u);}catch(e){}};
 const EWORD=[["leg","🦵","다리"],["lip","👄","입술"],["bed","🛏️","침대"],["bug","🐛","벌레"],["cut","🩹","베인 상처"],["hot","🥵","뜨거운"],["wet","💧","젖은"],["nap","😴","낮잠"],["cup","🥤","컵"],["pill","💊","알약"],["mask","😷","마스크"],["bag","👜","가방"],["van","🚐","승합차"],["pen","🖊️","펜"],["cap","🧢","모자"],["red","🔴","빨간색"],["kit","🧰","구급 상자"],["egg","🥚","달걀"],["nut","🥜","땅콩"],["pet","🐶","반려동물"],["sad","😢","슬픈"],["sick","🤒","아픈"],["ten","🔟","열(10)"],["jab","💉","주사"],["tub","🛁","욕조"],["sun","☀️","해"],["hug","🤗","안아 주기"],["mug","☕","머그잔"],["map","🗺️","지도"],["pot","🍲","냄비"],["net","🥅","그물"],["pan","🍳","프라이팬"],["hen","🐔","암탉"],["hill","⛰️","언덕"],["tag","🏷️","이름표"]];
 const EW=Object.fromEntries(EWORD.map(w=>[w[0],w]));
 const ERHY=[["bed","red"],["bug","hug","mug"],["nap","cap","map"],["cut","nut"],["hot","pot"],["wet","pet","net"],["van","pan"],["pen","ten","hen"],["bag","tag"],["pill","hill"]];

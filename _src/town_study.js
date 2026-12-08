@@ -178,7 +178,17 @@
   const mGen=i=>MG[[pick(["add","sub"]),pick(["two","tens"]),"clock",pick(["box","three","story","trap"]),pick(["pat","big"])][i%5]]();
 
   /* --- 영어: 파닉스 --- */
-  const say=t=>{try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.75;s.speak(u);}catch(e){}};
+  /* 2026-12: 영어 목소리를 직접 골라요(아이패드에서 한국어 목소리로 영어를 읽던 문제). 보통은 천천히, 🐢는 더 천천히 두 번 */
+  const EN_BAD=/Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Wobble|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Zarvox|Junior|Ralph|Fred|Kathy|Grandma|Grandpa|Eddy|Flo|Reed|Rocko|Sandy|Shelley/i;
+  const EV={v:null};
+  const evPick=()=>{try{const vs=window.speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang)&&!EN_BAD.test(v.name));if(!vs.length)return;
+    const sc=v=>(/^en[-_]US/i.test(v.lang)?4:/^en[-_](GB|AU|IE|CA|NZ)/i.test(v.lang)?2:0)+(/Samantha|Ava|Allison|Susan|Nicky|Zoe|Karen|Daniel|Moira|Serena|Kate|Google US|Google UK|Aria|Jenny/i.test(v.name)?5:0)+(/enhanced|premium|natural/i.test(v.name+" "+v.voiceURI)?2:0)+(v.localService?1:0);
+    EV.v=vs.sort((a,b)=>sc(b)-sc(a))[0];}catch(e){}};
+  try{evPick();window.speechSynthesis.addEventListener("voiceschanged",evPick);}catch(e){}
+  window.enSay=(t,o)=>{try{const s=window.speechSynthesis;if(!s||!t)return;o=o||{};if(!EV.v)evPick();s.cancel();
+    const tx=/[.!?]$/.test(t)?t:t+".",n=o.slow?2:1;
+    setTimeout(()=>{for(let k=0;k<n;k++){const u=new SpeechSynthesisUtterance(tx);u.lang=EV.v?EV.v.lang:"en-US";if(EV.v)u.voice=EV.v;u.rate=o.slow?.42:.6;s.speak(u);}},80);}catch(e){}};
+  const say=t=>window.enSay(t);
   const EW=[["cat","🐱","고양이"],["dog","🐶","개"],["pig","🐷","돼지"],["hen","🐔","암탉"],["bug","🐛","벌레"],["sun","☀️","해"],["bed","🛏️","침대"],["cup","🥤","컵"],["bus","🚌","버스"],["hat","🎩","모자"],["pen","🖊️","펜"],["map","🗺️","지도"],["fox","🦊","여우"],["bat","🦇","박쥐"],["box","📦","상자"],["net","🥅","그물"],["pot","🍲","냄비"],["bag","👜","가방"],["van","🚐","승합차"],["web","🕸️","거미줄"],["leg","🦵","다리"],["lip","👄","입술"],["nut","🥜","땅콩"],["mug","☕","머그잔"],["ten","🔟","열"],["pan","🍳","프라이팬"],["cap","🧢","야구 모자"],["red","🔴","빨간색"],["jet","✈️","제트기"],["rat","🐀","쥐"],["six","6️⃣","여섯"],["wet","💧","젖은"],["hot","🥵","뜨거운"],["sad","😢","슬픈"],["hug","🤗","안아 주기"]];
   /* 조금 더 어려운 낱말: 겹자음(fr·tr·sn…), 두 글자 소리(sh·ch·th), 긴 모음, 몸·병원 낱말 */
   const EW2=[["frog","🐸","개구리"],["ship","🚢","배"],["fish","🐟","물고기"],["duck","🦆","오리"],["crab","🦀","게"],["snake","🐍","뱀"],["clock","⏰","시계"],["train","🚆","기차"],["truck","🚚","트럭"],["sheep","🐑","양"],["chick","🐤","병아리"],["chair","🪑","의자"],["cheese","🧀","치즈"],["bread","🍞","빵"],
@@ -196,8 +206,8 @@
   const eOther=(x,n,f)=>shuffle(EW.filter(y=>y[0]!==x[0]&&y[1]!==x[1]&&(!f||f(y)))).slice(0,n);
   const eSim=(x,n)=>{const w=x[0],sc=y=>{const v=y[0];return (v.slice(0,2)===w.slice(0,2)?6:0)+(v[0]===w[0]?3:0)+(v.slice(-2)===w.slice(-2)?4:0)+(v.length===w.length?1:0)+Math.random()*2;};
     return EW.filter(y=>y[0]!==x[0]&&y[1]!==x[1]).sort((a,b)=>sc(b)-sc(a)).slice(0,n);};
-  const spk=w=>`<button class="skspk" data-say="${w}">🔊</button>`;
-  function eGen(i){
+  const spk=w=>`<div class="skspkrow"><button class="skspk" data-say="${w}">🔊</button><button class="skspk slow" data-say="${w}" data-slow="1">🐢</button></div>`;
+  function eGenOld(i){
     const t=["hear","read","word","hear","read"][i%5];
     if(t==="rhyme"){const G=pick(ERH),a=pick(G),b=pick(G.filter(w=>w!==a)),ws=shuffle(EW.filter(y=>!G.includes(y[0])&&y[0].slice(1)!==a.slice(1))).slice(0,NO-1);
       return mkQ(`<div class="skbig en">${a} ${ew(a)[1]}</div>${spk(a)}<div class="skq">끝소리가 같은 낱말은?</div>`,`<span class="en">${b}</span> ${ew(b)[1]}`,ws.map(y=>`<span class="en">${y[0]}</span> ${y[1]}`),`<span class="en">${a}</span> – <span class="en">${b}</span><br>둘 다 <b class="en">-${a.slice(1)}</b> 소리로 끝나요.`,{snd:a,after:a+", "+b});}
@@ -208,6 +218,45 @@
     if(t==="read")return mkQ(`<div class="skbig en">${x[0]}</div><div class="skq">읽고, 맞는 그림을 골라요</div>`,x[1],eSim(x,NO-1).map(y=>y[1]),`<span class="en">${x[0]}</span> ${x[1]} ${x[2]}`,{em:1,after:x[0]});
     const ws=eSim(x,NO-1);
     return mkQ(`<div class="skem">${x[1]}</div><div class="skq">${x[2]} — 맞는 낱말은?</div>`,x[0],ws.map(y=>y[0]),`<span class="en">${x[0]}</span> ${x[1]} ${x[2]}`,{en:1,after:x[0]});
+  }
+  /* 2026-12: 단모음 파닉스. CVC 낱말로 가운데 소리 듣기·듣고 고르기·소리 합쳐 읽기·글자 바꾸기·같은 소리 찾기 (긴 낱말 문제는 eGenOld) */
+  const PHV="aeiou",PVK={a:"애",e:"에",i:"이",o:"아",u:"어"};
+  const PH=[["cat","🐱","고양이"],["hat","🎩","모자"],["bat","🦇","박쥐"],["map","🗺️","지도"],["cap","🧢","야구 모자"],["bag","👜","가방"],["van","🚐","승합차"],["pan","🍳","프라이팬"],["fan","🪭","부채"],["ham","🍖","햄"],["rat","🐀","쥐"],["can","🥫","깡통"],["man","👨","남자"],["cab","🚕","택시"],["tap","🚰","수도꼭지"],["nap","😴","낮잠"],
+    ["bed","🛏️","침대"],["hen","🐔","암탉"],["pen","🖊️","펜"],["net","🥅","그물"],["jet","✈️","제트기"],["web","🕸️","거미줄"],["leg","🦵","다리"],["ten","🔟","열(10)"],["red","🟥","빨간색"],["wet","💦","젖은"],
+    ["pig","🐷","돼지"],["pin","📌","핀"],["lip","👄","입술"],["six","6️⃣","여섯(6)"],["zip","🤐","지퍼"],["dig","⛏️","땅을 파요"],["bin","🗑️","쓰레기통"],["kid","🧒","어린이"],
+    ["fox","🦊","여우"],["box","📦","상자"],["dog","🐶","개"],["pot","🍲","냄비"],["hot","🔥","뜨거운"],["log","🪵","통나무"],["fog","🌫️","안개"],["dot","⚫","점"],["mop","🧹","대걸레"],["rod","🎣","낚싯대"],
+    ["bug","🐛","벌레"],["sun","☀️","해"],["cup","🥤","컵"],["bus","🚌","버스"],["hug","🤗","안아 주기"],["mug","☕","머그잔"],["nut","🥜","땅콩"],["tub","🛁","욕조"],["run","🏃","달려요"],["hut","🛖","오두막"],["cub","🐻","새끼 곰"],["cut","✂️","잘라요"]];
+  const PHR=("bad bag ban bat bed beg bet bib bid big bin bit bog bud bug bun bus but cab can cap cat cot cub cup cut dad dam den dig dim dip dog dot dug fan fat fed fig fin fit fix fog fox fun gap gas get gum hat hen hid him hip hit hog hop hot hug hum hut jam jet jig job jog jug kid kit lap leg let lid lip lit log lot mad man map mat men met mix mom mop mud mug nap net nod not nut pad pan pat peg pen pet pig pin pit pod pop pot pup rag ram ran rat red rib rid rip rod rot rub rug run sad sat set sit six sob sun tab tag tan tap ten tin tip top tub tug van vet wag web wet wig win yet zip").split(" ");
+  const phL=()=>PH.filter(x=>PHV.includes(x[0][1]));
+  const phD=(a,b)=>[0,1,2].filter(k=>a[k]!==b[k]).length;
+  /* 보기: 가운데 모음만 다른 것 3개(없는 낱말도 써요) + 첫·끝 글자가 다른 진짜 낱말 */
+  const phNear=(w,n,not)=>{not=(not||[]).concat(w);const real=[...new Set(PHR.concat(PH.map(x=>x[0])))];
+    const vs=shuffle(PHV.split("").filter(c=>c!==w[1]).map(c=>w[0]+c+w[2]).filter(v=>!not.includes(v))).sort((a,b)=>(real.includes(b)?1:0)-(real.includes(a)?1:0)).slice(0,Math.min(3,n-1));
+    const cs=shuffle(real.filter(v=>!not.includes(v)&&!vs.includes(v)&&PHV.includes(v[1])&&phD(v,w)===1&&v[1]===w[1]));
+    const more=shuffle(real.filter(v=>!not.includes(v)&&!vs.includes(v)&&!cs.includes(v)&&phD(v,w)===2));
+    return vs.concat(cs,more).slice(0,n);};
+  const tiles=(w,mark)=>`<div class="phw">${[...w].map((c,k)=>`<span class="${k===mark?"mk":PHV.includes(c)&&mark===undefined?"v":""}">${c}</span>`).join("")}</div>`;
+  const pvWhy=v=>`짧은 <b class="en">${v}</b>는 '${PVK[v]}' 소리예요.`;
+  const eWord=x=>`<span class="en">${x[0]}</span> ${x[1]} ${x[2]}`;
+  function eGen(i){
+    const t=["mid","hear","read","chain","same"][i%5],L=phL();
+    if(t==="chain"){
+      const pairs=[];L.forEach(a=>L.forEach(b=>{if(a!==b&&phD(a[0],b[0])===1)pairs.push([a,b]);}));
+      const fresh=pairs.filter(p=>!eUsed[p[1][0]]),pr=pick(fresh.length?fresh:pairs),a=pr[0],b=pr[1],k=[0,1,2].find(j=>a[0][j]!==b[0][j]);eUsed[b[0]]=1;
+      const ws=phNear(b[0],NO-1,[a[0]]);
+      return mkQ(`<div class="skem">${a[1]}</div>${tiles(a[0],k)}<div class="skq big"><span class="en">${a[0]}</span>에서 <b class="en">${a[0][k]} → ${b[0][k]}</b><br>바꾸면 어떤 낱말이 될까?</div>`,
+        b[0],ws,`<span class="en">${a[0]}</span> → ${eWord(b)}${k===1?"<br>"+pvWhy(b[0][1]):""}`,{en:1,after:b[0]});}
+    const x=eNew(L),w=x[0],v=w[1];
+    if(t==="mid")return mkQ(`<div class="skem">${x[1]}</div>${spk(w)}<div class="phw"><span>${w[0]}</span><span class="mk">?</span><span>${w[2]}</span></div><div class="skq">잘 듣고, 가운데 소리 글자를 골라요</div>`,
+      v,PHV.split("").filter(c=>c!==v),`${tiles(w)}${eWord(x)}<br>${pvWhy(v)}`,{snd:w,en:1,after:w});
+    if(t==="hear")return mkQ(`${spk(w)}<div class="skq">잘 듣고, 맞는 낱말을 골라요</div>`,w,phNear(w,NO-1),`${eWord(x)}<br>${pvWhy(v)}`,{snd:w,en:1,after:w});
+    if(t==="read"){const ws=L.filter(y=>y[0]!==w&&y[1]!==x[1]).map(y=>[y,[0,1,2].filter(k=>y[0][k]===w[k]).length+Math.random()*1.2]).sort((a,b)=>b[1]-a[1]).slice(0,NO-1).map(z=>z[0]);
+      return mkQ(`${tiles(w)}<div class="skq">글자 소리를 하나씩 내고, 합쳐 읽어요. 맞는 그림은?</div>`,x[1],ws.map(y=>y[1]),`${eWord(x)}<br>${pvWhy(v)}`,{em:1,after:w});}
+    /* same: 그림과 소리만 듣고, 가운데 소리가 같은 낱말 찾기 (보기는 모음마다 하나씩) */
+    const same=L.filter(y=>y[0][1]===v&&y[0]!==w&&y[0][2]!==w[2]),c=pick(same.length?same:L.filter(y=>y[0][1]===v&&y[0]!==w));
+    const ws=PHV.split("").filter(o=>o!==v).map(o=>{const cand=L.filter(y=>y[0][1]===o);return pick(cand.length?cand:[["b"+o+"g"]])[0];});
+    return mkQ(`<div class="skem">${x[1]}</div>${spk(w)}<div class="skq">잘 듣고, <u>가운데 소리</u>가 같은 낱말을 골라요</div>`,c[0],ws,
+      `<span class="en">${w}</span> ${x[1]} – ${eWord(c)}<br>둘 다 가운데 소리가 <b class="en">${v}</b>('${PVK[v]}')예요.`,{snd:w,en:1,after:w+". "+c[0]});
   }
   const SGEN={k:kGen,m:mGen,e:eGen};
 
@@ -346,7 +395,7 @@
       <div class="skcard">${q.h}<div id="skIn">${pad?padHTML():optHTML()}</div>
       <div class="skans" id="skAns"></div></div>`;
     g("skBack").onclick=()=>{SFX("pop");drawStudy();};
-    el.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>say(b.dataset.say));
+    el.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>window.enSay(b.dataset.say,{slow:!!b.dataset.slow}));
     if(q.snd)setTimeout(()=>say(q.snd),350);
     /* 문제를 읽을 시간을 준 뒤에 보기가 열려요 */
     const qlen=(q.h.replace(/<[^>]*>/g,"").length),wait=Math.min(3200,900+qlen*45)+(q.snd?900:0);let openAt=0;
