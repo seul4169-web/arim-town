@@ -1,5 +1,5 @@
 // 아림 마을 오프라인 캐시. 내용을 고쳐서 다시 올릴 때는 아래 버전 숫자를 올려 주세요.
-const CACHE = "arim-town-v56";
+const CACHE = "arim-town-v57";
 const CORE = ["./", "index.html", "manifest.webmanifest", "packs.json", "books.json", "cases.json", "encs.json", "three.min.js", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "map/b_e.webp", "map/b_h.webp", "map/b_home.webp", "map/b_k.webp", "map/b_p.webp", "map/b_v.webp", "map/base.webp", "map/in_corr.webp", "map/in_room.webp", "map/in_shop.webp", "map/in_study.webp", "map/in_ward.webp", "map/in_home.webp", "map/top.webp"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

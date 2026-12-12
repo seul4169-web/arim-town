@@ -2625,6 +2625,7 @@ function walkTo(el,cb){
 }
 function rideTo(f){
   $("liftp").classList.remove("on");if(f===curF){busy=false;return;}
+  if(!corrOf(curF)||!corrOf(f)){busy=false;if(corrOf(f))setFloor(f,true);return;}
   busy=true;const lf=corrOf(curF).querySelector(".lift"),ind=lf.querySelector(".ind");lf.classList.remove("open");meEl.style.opacity="0";
   const seq=[],a=FORD.indexOf(curF),b=FORD.indexOf(f),sd=b>a?1:-1;for(let i=a;i!==b+sd;i+=sd)seq.push(FORD[i]);
   let k=0;const tick=setInterval(()=>{k++;if(k<seq.length){ind.textContent=(sd<0?"▲ ":"▼ ")+fname(seq[k]);}
