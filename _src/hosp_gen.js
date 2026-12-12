@@ -183,5 +183,6 @@ function genRoom(id,ix){
   return {doc:[236,138],gen:1,hair:GHAIR[ix%GHAIR.length],svg:svg,obs:obs};
 }
 Object.keys(GROOM).forEach((id,i)=>{SCN[id]=genRoom(id,i);});
-const LIBUSE=[...new Set(Object.values(GROOM).join(" ").split(" "))].filter(k=>!LIB[k].dec);
+/* 2026-12: 지금 있는 진료과의 도구만 세요(빠진 과의 도구는 풀 수 없어서 남은 수에서 빼요) */
+const LIBUSE=[...new Set(Object.keys(GROOM).filter(id=>typeof DM==="undefined"||DM[id]).map(id=>GROOM[id]).join(" ").split(" "))].filter(k=>LIB[k]&&!LIB[k].dec);
 const libSol=()=>LIBUSE.filter(k=>((st.o2||{})._lib||{})[k]).length;

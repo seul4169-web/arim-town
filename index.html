@@ -649,6 +649,7 @@
   .pathgo{margin-top:12px;border:0;border-radius:20px;padding:14px 22px;font:normal 24px Jua,sans-serif;color:#fff;background:#f77fae;box-shadow:0 5px 0 #d9577f;width:min(520px,100%)}
   .pathdone{margin-top:12px;font:normal 19px Jua,sans-serif;color:#2f9a6a;line-height:1.5}
   .parentbox summary{font:normal 18px Jua,sans-serif;color:#8a7a6c;cursor:pointer}
+  .tbn{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:#f77fae;color:#fff;font-size:13px;line-height:20px;margin-left:2px}
 
   body.bg-j{background:linear-gradient(#ffe3ec 0,#fff3ea 420px,#fff9f1 421px)}
   body.bg-home{background:linear-gradient(#bfe4ff 0,#e6f5ff 55%,#d9f0cf 55.1%,#e9f7e2 100%)}
@@ -2997,7 +2998,8 @@ function genRoom(id,ix){
   return {doc:[236,138],gen:1,hair:GHAIR[ix%GHAIR.length],svg:svg,obs:obs};
 }
 Object.keys(GROOM).forEach((id,i)=>{SCN[id]=genRoom(id,i);});
-const LIBUSE=[...new Set(Object.values(GROOM).join(" ").split(" "))].filter(k=>!LIB[k].dec);
+/* 2026-12: 지금 있는 진료과의 도구만 세요(빠진 과의 도구는 풀 수 없어서 남은 수에서 빼요) */
+const LIBUSE=[...new Set(Object.keys(GROOM).filter(id=>typeof DM==="undefined"||DM[id]).map(id=>GROOM[id]).join(" ").split(" "))].filter(k=>LIB[k]&&!LIB[k].dec);
 const libSol=()=>LIBUSE.filter(k=>((st.o2||{})._lib||{})[k]).length;
 
 const SDOC={ped:"#5a4636",dent:"#33302e",rad:"#7a5a3a"};
@@ -3386,7 +3388,7 @@ function encExam(k){
 function encDone(e){e.step=6;e.say='"고맙습니다, 선생님!"';
   const tx0=e.c.tx[0]||"";if(/입원|수술/.test(tx0)&&!/전화/.test(tx0)){const nm=e.c.who||e.p.n,L=(st.adm||[]).filter(x=>x.d===dnum()&&x.n!==nm);
     L.push({n:nm,g:e.p.g,gray:!!e.p.gray,why:String(e.c.dx[0]).split("(")[0]+" 때문에 입원했어요",d:dnum()});st.adm=L.slice(-2);e.adm=1;}
-  st.en=(st.en||0)+1;(st.ec=st.ec||{})[e.id]=(st.ec[e.id]||0)+1;(st.ev=st.ev||{})[e.id]=dnum()*1024+(evGet(e.id)|1<<e.ci);edMark(e.id,e.ci);save();refresh();
+  st.en=(st.en||0)+1;(st.ec=st.ec||{})[e.id]=(st.ec[e.id]||0)+1;(st.ev=st.ev||{})[e.id]=dnum()*1024+(evGet(e.id)|1<<e.ci);edMark(e.id,e.ci);schBump("enc");save();refresh();
   $("scn").querySelector("#spt").innerHTML=patG((EPOS[e.id]||[186,142])[0],(EPOS[e.id]||[186,142])[1],e.p,true);
   sceneMarks(e.id);encDraw();}
 function encAct(b){
@@ -3412,7 +3414,7 @@ function encAct(b){
     if(b.classList.contains("wrong")||b.classList.contains("right"))return;
     if(b.dataset.k==="0"){b.classList.add("right");e.lock=1;
       setTimeout(()=>{if(enc!==e)return;e.lock=0;e.step=6;e.say='"고맙습니다, 선생님!"';
-        st.en=(st.en||0)+1;(st.ec=st.ec||{})[e.id]=(st.ec[e.id]||0)+1;(st.ev=st.ev||{})[e.id]=dnum()*1024+(evGet(e.id)|1<<e.ci);edMark(e.id,e.ci);save();refresh();
+        st.en=(st.en||0)+1;(st.ec=st.ec||{})[e.id]=(st.ec[e.id]||0)+1;(st.ev=st.ev||{})[e.id]=dnum()*1024+(evGet(e.id)|1<<e.ci);edMark(e.id,e.ci);schBump("enc");save();refresh();
         $("scn").querySelector("#spt").innerHTML=patG((EPOS[e.id]||[186,142])[0],(EPOS[e.id]||[186,142])[1],e.p,true);
         sceneMarks(e.id);encDraw();},700);
     }else{e.w++;b.classList.add("wrong");$("emsg").textContent="천천히 다시 생각해 볼까? 💭";}
@@ -4459,38 +4461,45 @@ const MINDQ=[
 let mqLast=-1;
 function mindFor(){let i;do{i=Math.floor(Math.random()*MINDQ.length);}while(i===mqLast);mqLast=i;return Object.assign({ic:"💗"},MINDQ[i]);}
 /* 오늘의 일정: 골고루 섞어서 하루 다섯 가지 */
-const SCH={enc:["🩺","환자 진료",3],mind:["💗","마음 읽기",1],desk:["🛎️","안내",2],dx:["🔍","추리",1]},SCHN=4;
-const schOrder=()=>{const mid=["mind","desk"],r=dnum()%2;return ["enc"].concat(mid.slice(r),mid.slice(0,r),["dx"]);};
-const schN=()=>{const v=st.sch||0;return Math.floor(v/10)===dnum()?Math.min(SCHN,v%10):0;};
-/* 2026-12: 층이 아니라 '환자가 남은 진료과' 하나를 오늘의 진료실로 정해요 */
-const schDept=()=>{const c=String(st.sdd||"").split(":");if(+c[0]===dnum()&&DM[c[1]])return c[1];
+const SCH={enc:["🩺","환자 진료",3],dx:["🔍","추리",1],mind:["💗","마음 읽기",1],desk:["🛎️","안내",2]},SCHN=4;
+/* 2026-12 개편: 일정은 순서와 상관없이, 한 일을 바로 세서 저장해요(앱을 꺼도 남아요). 방은 잠그지 않아요 */
+const schOrder=()=>["enc","dx","mind","desk"];
+const SCHK={enc:"s_e",dx:"s_x",mind:"s_m",desk:"s_k"};
+const schC=k=>{const v=st[SCHK[k]]||0;return Math.floor(v/100)===dnum()?v%100:0;};
+const schBump=k=>{if(SCHK[k])st[SCHK[k]]=dnum()*100+Math.min(99,schC(k)+1);};
+const schDone=k=>schC(k)>=SCH[k][2];
+const schN=()=>schOrder().filter(schDone).length;
+const schNext=()=>schOrder().find(k=>!schDone(k));
+/* 오늘 추천 진료과: 환자가 남은 과 하나 (다 보면 다른 과로 바꿔 줘요). 진료는 어느 과에서 해도 세어져요 */
+const schDept=()=>{const c=String(st.sdd||"").split(":");if(+c[0]===dnum()&&DM[c[1]]&&encLeft(c[1]).length>0)return c[1];
   const L=D.filter(d=>d.f>0&&ECASE[d.id]&&encLeft(d.id).length>0).map(d=>d.id);if(!L.length)return null;
-  const id=L[dnum()%L.length];st.sdd=dnum()+":"+id;try{save();}catch(e){}return id;};
+  const id=L.includes(c[1])?c[1]:L[dnum()%L.length];st.sdd=dnum()+":"+id;try{save();}catch(e){}return id;};
 const schFloor=()=>{const id=schDept();return id?DM[id].f:-1;};
-const schCnt=k=>k==="enc"?((st.ec&&st.ec[schDept()])||0):k==="eng"?(st.eng||0):k==="mind"?(st.mind||0):k==="desk"?(st.guided||0):(st.dxn||0);
-let schRun=null;
+let schPrev=null;
 function schDraw(){
-  let n=schN();const o=schOrder(),el=$("sch");if(!el)return;
-  if(n<SCHN&&o[n]==="enc"&&!schDept()){st.sch=dnum()*10+n+1;save();n=schN();}
-  if(n<SCHN&&o[n]==="enc"&&(!schRun||schRun.k!=="enc"))schRun={k:"enc",base:schCnt("enc")};
-  el.innerHTML=`<div class="schrow">${o.map((k,i)=>`<span class="${i<n?"dn":(i===n?"on":"")}">${i<n?"✅":SCH[k][0]}</span>`).join("<i></i>")}</div>`
-    +(n>=SCHN?`<div class="schdone">🎉 오늘 일정 끝! 자유 시간이에요</div>`:(o[n]==="enc"?(()=>{const id=schDept(),d=DM[id];return `<div class="schmis">🩺 오늘은 <b>${d.f}층 ${d.e} ${d.name}</b>에서 환자 ${SCH.enc[2]}명을 진료해요 <i>${Math.min(SCH.enc[2],Math.max(0,schRun&&schRun.k==="enc"?schCnt("enc")-schRun.base:0))} / ${SCH.enc[2]}</i>${curF>=0&&curF!==d.f?" <small>🛗 엘리베이터를 타요</small>":""}</div>`;})():`<button class="btn schgo" id="schGo">▶ ${SCH[o[n]][0]} ${SCH[o[n]][1]}</button>`));
-  if(n<SCHN&&o[n]==="enc"&&(!schRun||schRun.k!=="enc"))schRun={k:"enc",base:schCnt("enc")};
-  $("liftp").querySelectorAll("[data-go]").forEach(b=>b.classList.toggle("today",n<SCHN&&o[n]==="enc"&&b.dataset.go===String(schFloor())));
-  $("bld").querySelectorAll(".room[data-id]").forEach(d=>d.classList.toggle("today",n<SCHN&&o[n]==="enc"&&d.dataset.id===schDept()));
+  const o=schOrder(),el=$("sch");if(!el)return;
+  /* 남은 환자가 하나도 없으면 진료는 한 것으로 쳐요 */
+  if(!schDone("enc")&&!schDept()){st[SCHK.enc]=dnum()*100+SCH.enc[2];}
+  const n=schN(),k=schNext();
+  el.innerHTML=`<div class="schrow">${o.map(x=>`<span class="${schDone(x)?"dn":(x===k?"on":"")}" title="${SCH[x][1]}">${schDone(x)?"✅":SCH[x][0]}</span>`).join("<i></i>")}</div>`
+    +(!k?`<div class="schdone">🎉 오늘 일정 끝! 자유 시간이에요</div>`
+      :(k==="enc"?(()=>{const id=schDept(),d=DM[id];return `<div class="schmis">🩺 환자 ${SCH.enc[2]}명 진료하기 <i>${Math.min(SCH.enc[2],schC("enc"))} / ${SCH.enc[2]}</i><br><small>추천: <b>${d.f}층 ${d.e} ${d.name}</b>${curF>=0&&curF!==d.f?" · 🛗 엘리베이터를 타요":""} (다른 과에서 해도 돼요)</small></div>`;})()
+      :`<div class="schmis">${SCH[k][0]} ${SCH[k][1]} <i>${Math.min(SCH[k][2],schC(k))} / ${SCH[k][2]}</i></div><button class="btn schgo" id="schGo">▶ ${SCH[k][0]} ${SCH[k][1]} 하러 가기</button>`));
+  $("liftp").querySelectorAll("[data-go]").forEach(b=>b.classList.toggle("today",k==="enc"&&b.dataset.go===String(schFloor())));
+  $("bld").querySelectorAll(".room[data-id]").forEach(d=>d.classList.toggle("today",k==="enc"&&d.dataset.id===schDept()));
   const b=$("schGo");if(b)b.onclick=()=>schStart();
-  $("bld").querySelectorAll(".room.sp").forEach(d=>d.classList.toggle("lock",n<SCHN&&!window.ARIM_PV));
+  $("bld").querySelectorAll(".room.sp").forEach(d=>d.classList.remove("lock"));
+  if(schPrev===null)schPrev=n;
 }
 function schStart(){
-  const n=schN();$("schbar").classList.remove("on");if(n>=SCHN){go("tour");return;}
-  const k=schOrder()[n];if(k!=="enc"||!schRun||schRun.k!=="enc")schRun={k:k,base:schCnt(k)};
+  $("schbar").classList.remove("on");const k=schNext();if(!k){go("tour");return;}
   if(k==="enc"){go("tour");const id=schDept();if(id){const sf=()=>{try{if(curF!==DM[id].f)setFloor(DM[id].f);}catch(e){}};sf();setTimeout(sf,700);setTimeout(()=>{const r=$("bld").querySelector('.room[data-id="'+id+'"]');if(r)r.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});},300);}return;}
-  else{go(k);if(k==="desk")newPatient();else if(k==="dx")newCase();else if(k==="mind")newMind();else engNew(false);}
+  go(k);if(k==="desk")newPatient();else if(k==="dx")newCase();else if(k==="mind")newMind();
 }
 function schCheck(){
-  if(!schRun)return;
-  if(schCnt(schRun.k)-schRun.base>=SCH[schRun.k][2]){const n=Math.min(SCHN,schN()+1);st.sch=dnum()*10+n;schRun=null;save();
-    $("schmsg").textContent=n>=SCHN?"🎉 오늘 일정을 모두 마쳤어요!":"✅ 오늘의 일정 "+n+" / "+SCHN;$("schNext").textContent=n>=SCHN?"자유 시간 🎈":"다음 할 일 ▶";$("schbar").classList.add("on");}
+  const n=schN();if(schPrev===null){schPrev=n;return;}
+  if(n>schPrev){schPrev=n;$("schmsg").textContent=n>=SCHN?"🎉 오늘 일정을 모두 마쳤어요!":"✅ 오늘의 일정 "+n+" / "+SCHN;$("schNext").textContent=n>=SCHN?"자유 시간 🎈":"다음 할 일 ▶";$("schbar").classList.add("on");}
+  schPrev=n;
 }
 $("schNext").onclick=()=>{closeSheet();if(schN()>=SCHN){$("schbar").classList.remove("on");go("tour");}else schStart();};
 $("backT").onclick=()=>{$("schbar").classList.remove("on");go("tour");};
@@ -4610,7 +4619,7 @@ const roomClick=e=>{
     else openDept(b.dataset.id);});
 };
 $("bld").addEventListener("click",roomClick);
-{const ini=setInterval(()=>{if(!$("bld").clientWidth)return;clearInterval(ini);{let tf=null;try{const n=schN();if(n<SCHN&&schOrder()[n]==="enc"&&schDept())tf=DM[schDept()].f;}catch(e){}setFloor(tf!==null?tf:([3,2,1,0].includes(st.cf)?st.cf:1));}if(!st.gd){st.gd=1;save();openGuide("🏥 아림대학교병원이에요! 층마다 뭐가 있을까?");}},250);}
+{const ini=setInterval(()=>{if(!$("bld").clientWidth)return;clearInterval(ini);{let tf=null;try{if(schNext()==="enc"&&schDept())tf=DM[schDept()].f;}catch(e){}setFloor(tf!==null?tf:([3,2,1,0].includes(st.cf)?st.cf:1));}if(!st.gd){st.gd=1;save();openGuide("🏥 아림대학교병원이에요! 층마다 뭐가 있을까?");}},250);}
 function floorMarks(){
   FORD.forEach(f=>{const rs=[...corrOf(f).querySelectorAll(".room[data-id]")],b=$("liftp").querySelector('[data-go="'+f+'"]');
     b.classList.toggle("fresh",rs.some(r=>r.classList.contains("fresh")));b.classList.toggle("done",rs.length>0&&rs.every(r=>r.classList.contains("done")));});
@@ -4793,7 +4802,7 @@ $("quiz").addEventListener("click",e=>{
   if(e.target.closest("#nextPt")){newPatient();return;}
   if(e.target.closest("#seeDept")){openDept(qz.d.id);return;}
   const b=e.target.closest(".opt");if(!b||b.classList.contains("wrong"))return;
-  if(b.dataset.o===qz.d.id){qz.done=true;st.guided++;(st.dk2=st.dk2||{})[qz.di]=1;save();refresh();renderQuiz();}
+  if(b.dataset.o===qz.d.id){qz.done=true;st.guided++;schBump("desk");(st.dk2=st.dk2||{})[qz.di]=1;save();refresh();renderQuiz();}
   else{b.classList.add("wrong");$("msg").textContent="음, 다시 생각해 볼까? 💭 "+DM[b.dataset.o].name+"는 다른 곳을 치료해요.";}
 });
 /* 진단 추리 */
@@ -4884,7 +4893,7 @@ const jsa=(w,a,b)=>{const h=[...w].reverse().find(ch=>ch>="가"&&ch<="힣");retu
 const dxLevel=()=>st.dxn<8?0:(st.dxn<20?1:3);
 const dxSeen=()=>{st.dxs=st.dxs||{};return st.dxs;};
 const dxLeft=()=>{const S=dxSeen();return dxPool().filter(x=>!S[x[0]]).length;};
-window.__HX=()=>({D:D,ECASE:ECASE,SCN:SCN,FORD:typeof FORD!=="undefined"?FORD:null,dxLeft:dxLeft(),encLeft:encLeft});
+window.__HX=()=>({D:D,ECASE:ECASE,SCN:SCN,FORD:typeof FORD!=="undefined"?FORD:null,dxLeft:dxLeft(),encLeft:encLeft,st:st,qz:typeof qz!=="undefined"?qz:null,md:typeof md!=="undefined"?md:null,dx:typeof dx!=="undefined"?dx:null,sch:[schC("enc"),schC("dx"),schC("mind"),schC("desk"),schN()]});
 let dx=null;
 function newCase(){
   const S=dxSeen(),left=dxPool().filter(x=>!S[x[0]]);
@@ -4921,7 +4930,7 @@ function renderDx(){
   const n=dxLeft();
   $("dxinfo").textContent="진단한 환자 "+st.dxn+"명 · ⭐"+st.dx+(n>0?" · 아직 안 만난 환자 "+n+"명":" · 지금 있는 환자를 모두 만났어요! 새 환자는 월요일에 와요");
 }
-function dxFinish(){dx.step=3;st.dx+=Math.max(1,3-dx.wrong.length-dx.txw.length-dx.ww.length);st.dxn++;dxSeen()[dx.key]=1;save();refresh();renderDx();}
+function dxFinish(){dx.step=3;st.dx+=Math.max(1,3-dx.wrong.length-dx.txw.length-dx.ww.length);st.dxn++;schBump("dx");dxSeen()[dx.key]=1;save();refresh();renderDx();}
 $("dxbox").addEventListener("click",e=>{
   if(e.target.closest("#nextCase")){newCase();return;}
   if(e.target.closest("#dxDept")){openDept(dx.cs.d);return;}
@@ -4970,7 +4979,7 @@ function renderMind(){
 $("mindbox").addEventListener("click",e=>{
   if(e.target.closest("#nextMind")){newMind();return;}
   const b=e.target.closest(".opt");if(!b||md.done||b.classList.contains("wrong"))return;
-  if(b.dataset.m==="2"){md.done=true;st.mind++;save();refresh();renderMind();}
+  if(b.dataset.m==="2"){md.done=true;st.mind++;schBump("mind");save();refresh();renderMind();}
   else{b.classList.add("wrong");$("mdmsg").textContent="그러면 친구 마음이 어떨까? 다시 생각해 봐 💭";}
 });
 window.TOWN&&TOWN.addr&&TOWN.addr("h",(dept,item)=>{if(!QS[dept])return -1;QS[dept].push(item);return QS[dept].length-1;},()=>refresh());
@@ -5508,8 +5517,15 @@ CFG.forEach(c=>{
     q("[data-r]").style.display="none";q("[data-s]").textContent=d<total?"📖 아직 안 푼 문제 "+(total-d)+"개":"✅ 지금 있는 문제는 다 풀었어요 · 새 문제는 월요일에 와요";
     window.PREM=window.PREM||{};window.PREM[c.key]={rem:total-d};
     window.onProg&&window.onProg(c.key,d,total,r,d+st.n);
+    if(typeof tabMarks==="function")try{tabMarks();}catch(e){}
   }
-  function show(){({quiz:quiz,order:order,mission:mission,cmp:cmp})[tab.type]();prog();}
+  /* 2026-12: 이 칸을 다 풀었으면 문제가 남은 칸으로 바로 옮겨 주고, 칸마다 남은 수를 보여 줘요 */
+  const left=t=>fin(t)-got(t);
+  function tabMarks(){root.querySelectorAll("nav button").forEach(b=>{const t=c.tabs.find(x=>x.id===b.dataset.t);if(!t)return;const r=t.type==="cmp"?0:left(t);
+    b.innerHTML=t.label+(t.type==="cmp"?"":(r>0?` <b class="tbn">${r}</b>`:" ✅"));b.classList.toggle("on",t===tab);});}
+  function show(){
+    if(tab.type!=="cmp"&&left(tab)<=0){const nt=c.tabs.find(t=>t.type!=="cmp"&&left(t)>0);if(nt)tab=nt;}
+    ({quiz:quiz,order:order,mission:mission,cmp:cmp})[tab.type]();prog();tabMarks();}
     const OPT5=(q,pool)=>{const have=[q[1],q[2],q[3]].concat(Array.isArray(q[5])?q[5]:[]).filter(Boolean),o=[];have.forEach(x=>{if(!o.includes(x))o.push(x);});
   const L=String(q[1]).length,c=pool.filter(x=>x&&!o.includes(x)).map(x=>[x,Math.abs(String(x).length-L)+Math.random()*6]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
   for(const x of c){if(o.length>=5)break;if(!o.includes(x))o.push(x);}return o.slice(0,5);};
@@ -5555,7 +5571,7 @@ CFG.forEach(c=>{
         b.disabled=true;b.classList.add("used");pos++;
         q("[data-list]").insertAdjacentHTML("beforeend",`<div class="clue"><b>${pos}</b> ${b.innerHTML}</div>`);q("[data-msg]").textContent="";
         if(pos===it.s.length){const a=q("[data-ans]");a.querySelector(".pr").textContent=praise();a.classList.add("show");
-          if(pr)st.n++;else st.i[tab.id]=k+1;save();prog();}
+          if(pr)st.n++;else{st.i[tab.id]=k+1;window.dqAdd&&window.dqAdd();}save();prog();}
       }else{b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");q("[data-msg]").textContent="그다음은 뭘까? 다시 생각해 봐 💭";}
     };
   }
@@ -5581,7 +5597,7 @@ CFG.forEach(c=>{
       else{b.classList.add("wrong");q("[data-msg]").textContent="숫자를 다시 비교해 볼까? 💭";}
     };
   }
-  root.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{tab=c.tabs.find(t=>t.id===b.dataset.t);root.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));show();});
+  root.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{tab=c.tabs.find(t=>t.id===b.dataset.t);({quiz:quiz,order:order,mission:mission,cmp:cmp})[tab.type]();prog();tabMarks();});
   if(window.TOWN){
     TOWN.reg(c.key,qid=>{const a=qid.split(":"),t=c.tabs.find(x=>x.id===a[1]),it=t&&t.type==="quiz"&&t.items[a[2]];return it?{q:it,label:c.emoji+" "+c.short}:null;});
     TOWN.addr&&TOWN.addr(c.key,(tid,item)=>{const t=c.tabs.find(x=>x.id===tid);if(!t||t.type!=="quiz")return -1;t.items.push(item);return t.items.length-1;},()=>show());

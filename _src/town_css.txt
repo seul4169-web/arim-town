@@ -227,3 +227,4 @@
   .pathgo{margin-top:12px;border:0;border-radius:20px;padding:14px 22px;font:normal 24px Jua,sans-serif;color:#fff;background:#f77fae;box-shadow:0 5px 0 #d9577f;width:min(520px,100%)}
   .pathdone{margin-top:12px;font:normal 19px Jua,sans-serif;color:#2f9a6a;line-height:1.5}
   .parentbox summary{font:normal 18px Jua,sans-serif;color:#8a7a6c;cursor:pointer}
+  .tbn{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:#f77fae;color:#fff;font-size:13px;line-height:20px;margin-left:2px}

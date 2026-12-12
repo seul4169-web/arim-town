@@ -2651,7 +2651,7 @@ const roomClick=e=>{
     else openDept(b.dataset.id);});
 };
 $("bld").addEventListener("click",roomClick);
-{const ini=setInterval(()=>{if(!$("bld").clientWidth)return;clearInterval(ini);{let tf=null;try{const n=schN();if(n<SCHN&&schOrder()[n]==="enc"&&schDept())tf=DM[schDept()].f;}catch(e){}setFloor(tf!==null?tf:([3,2,1,0].includes(st.cf)?st.cf:1));}if(!st.gd){st.gd=1;save();openGuide("🏥 아림대학교병원이에요! 층마다 뭐가 있을까?");}},250);}
+{const ini=setInterval(()=>{if(!$("bld").clientWidth)return;clearInterval(ini);{let tf=null;try{if(schNext()==="enc"&&schDept())tf=DM[schDept()].f;}catch(e){}setFloor(tf!==null?tf:([3,2,1,0].includes(st.cf)?st.cf:1));}if(!st.gd){st.gd=1;save();openGuide("🏥 아림대학교병원이에요! 층마다 뭐가 있을까?");}},250);}
 function floorMarks(){
   FORD.forEach(f=>{const rs=[...corrOf(f).querySelectorAll(".room[data-id]")],b=$("liftp").querySelector('[data-go="'+f+'"]');
     b.classList.toggle("fresh",rs.some(r=>r.classList.contains("fresh")));b.classList.toggle("done",rs.length>0&&rs.every(r=>r.classList.contains("done")));});
@@ -2834,7 +2834,7 @@ $("quiz").addEventListener("click",e=>{
   if(e.target.closest("#nextPt")){newPatient();return;}
   if(e.target.closest("#seeDept")){openDept(qz.d.id);return;}
   const b=e.target.closest(".opt");if(!b||b.classList.contains("wrong"))return;
-  if(b.dataset.o===qz.d.id){qz.done=true;st.guided++;(st.dk2=st.dk2||{})[qz.di]=1;save();refresh();renderQuiz();}
+  if(b.dataset.o===qz.d.id){qz.done=true;st.guided++;schBump("desk");(st.dk2=st.dk2||{})[qz.di]=1;save();refresh();renderQuiz();}
   else{b.classList.add("wrong");$("msg").textContent="음, 다시 생각해 볼까? 💭 "+DM[b.dataset.o].name+"는 다른 곳을 치료해요.";}
 });
 /* 진단 추리 */
@@ -2925,7 +2925,7 @@ const jsa=(w,a,b)=>{const h=[...w].reverse().find(ch=>ch>="가"&&ch<="힣");retu
 const dxLevel=()=>st.dxn<8?0:(st.dxn<20?1:3);
 const dxSeen=()=>{st.dxs=st.dxs||{};return st.dxs;};
 const dxLeft=()=>{const S=dxSeen();return dxPool().filter(x=>!S[x[0]]).length;};
-window.__HX=()=>({D:D,ECASE:ECASE,SCN:SCN,FORD:typeof FORD!=="undefined"?FORD:null,dxLeft:dxLeft(),encLeft:encLeft});
+window.__HX=()=>({D:D,ECASE:ECASE,SCN:SCN,FORD:typeof FORD!=="undefined"?FORD:null,dxLeft:dxLeft(),encLeft:encLeft,st:st,qz:typeof qz!=="undefined"?qz:null,md:typeof md!=="undefined"?md:null,dx:typeof dx!=="undefined"?dx:null,sch:[schC("enc"),schC("dx"),schC("mind"),schC("desk"),schN()]});
 let dx=null;
 function newCase(){
   const S=dxSeen(),left=dxPool().filter(x=>!S[x[0]]);
@@ -2962,7 +2962,7 @@ function renderDx(){
   const n=dxLeft();
   $("dxinfo").textContent="진단한 환자 "+st.dxn+"명 · ⭐"+st.dx+(n>0?" · 아직 안 만난 환자 "+n+"명":" · 지금 있는 환자를 모두 만났어요! 새 환자는 월요일에 와요");
 }
-function dxFinish(){dx.step=3;st.dx+=Math.max(1,3-dx.wrong.length-dx.txw.length-dx.ww.length);st.dxn++;dxSeen()[dx.key]=1;save();refresh();renderDx();}
+function dxFinish(){dx.step=3;st.dx+=Math.max(1,3-dx.wrong.length-dx.txw.length-dx.ww.length);st.dxn++;schBump("dx");dxSeen()[dx.key]=1;save();refresh();renderDx();}
 $("dxbox").addEventListener("click",e=>{
   if(e.target.closest("#nextCase")){newCase();return;}
   if(e.target.closest("#dxDept")){openDept(dx.cs.d);return;}
@@ -3011,7 +3011,7 @@ function renderMind(){
 $("mindbox").addEventListener("click",e=>{
   if(e.target.closest("#nextMind")){newMind();return;}
   const b=e.target.closest(".opt");if(!b||md.done||b.classList.contains("wrong"))return;
-  if(b.dataset.m==="2"){md.done=true;st.mind++;save();refresh();renderMind();}
+  if(b.dataset.m==="2"){md.done=true;st.mind++;schBump("mind");save();refresh();renderMind();}
   else{b.classList.add("wrong");$("mdmsg").textContent="그러면 친구 마음이 어떨까? 다시 생각해 봐 💭";}
 });
 window.TOWN&&TOWN.addr&&TOWN.addr("h",(dept,item)=>{if(!QS[dept])return -1;QS[dept].push(item);return QS[dept].length-1;},()=>refresh());

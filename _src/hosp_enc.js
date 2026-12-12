@@ -301,7 +301,7 @@ function encExam(k){
 function encDone(e){e.step=6;e.say='"고맙습니다, 선생님!"';
   const tx0=e.c.tx[0]||"";if(/입원|수술/.test(tx0)&&!/전화/.test(tx0)){const nm=e.c.who||e.p.n,L=(st.adm||[]).filter(x=>x.d===dnum()&&x.n!==nm);
     L.push({n:nm,g:e.p.g,gray:!!e.p.gray,why:String(e.c.dx[0]).split("(")[0]+" 때문에 입원했어요",d:dnum()});st.adm=L.slice(-2);e.adm=1;}
-  st.en=(st.en||0)+1;(st.ec=st.ec||{})[e.id]=(st.ec[e.id]||0)+1;(st.ev=st.ev||{})[e.id]=dnum()*1024+(evGet(e.id)|1<<e.ci);edMark(e.id,e.ci);save();refresh();
+  st.en=(st.en||0)+1;(st.ec=st.ec||{})[e.id]=(st.ec[e.id]||0)+1;(st.ev=st.ev||{})[e.id]=dnum()*1024+(evGet(e.id)|1<<e.ci);edMark(e.id,e.ci);schBump("enc");save();refresh();
   $("scn").querySelector("#spt").innerHTML=patG((EPOS[e.id]||[186,142])[0],(EPOS[e.id]||[186,142])[1],e.p,true);
   sceneMarks(e.id);encDraw();}
 function encAct(b){
@@ -327,7 +327,7 @@ function encAct(b){
     if(b.classList.contains("wrong")||b.classList.contains("right"))return;
     if(b.dataset.k==="0"){b.classList.add("right");e.lock=1;
       setTimeout(()=>{if(enc!==e)return;e.lock=0;e.step=6;e.say='"고맙습니다, 선생님!"';
-        st.en=(st.en||0)+1;(st.ec=st.ec||{})[e.id]=(st.ec[e.id]||0)+1;(st.ev=st.ev||{})[e.id]=dnum()*1024+(evGet(e.id)|1<<e.ci);edMark(e.id,e.ci);save();refresh();
+        st.en=(st.en||0)+1;(st.ec=st.ec||{})[e.id]=(st.ec[e.id]||0)+1;(st.ev=st.ev||{})[e.id]=dnum()*1024+(evGet(e.id)|1<<e.ci);edMark(e.id,e.ci);schBump("enc");save();refresh();
         $("scn").querySelector("#spt").innerHTML=patG((EPOS[e.id]||[186,142])[0],(EPOS[e.id]||[186,142])[1],e.p,true);
         sceneMarks(e.id);encDraw();},700);
     }else{e.w++;b.classList.add("wrong");$("emsg").textContent="천천히 다시 생각해 볼까? 💭";}

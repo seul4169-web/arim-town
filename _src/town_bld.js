@@ -253,8 +253,15 @@ CFG.forEach(c=>{
     q("[data-r]").style.display="none";q("[data-s]").textContent=d<total?"📖 아직 안 푼 문제 "+(total-d)+"개":"✅ 지금 있는 문제는 다 풀었어요 · 새 문제는 월요일에 와요";
     window.PREM=window.PREM||{};window.PREM[c.key]={rem:total-d};
     window.onProg&&window.onProg(c.key,d,total,r,d+st.n);
+    if(typeof tabMarks==="function")try{tabMarks();}catch(e){}
   }
-  function show(){({quiz:quiz,order:order,mission:mission,cmp:cmp})[tab.type]();prog();}
+  /* 2026-12: 이 칸을 다 풀었으면 문제가 남은 칸으로 바로 옮겨 주고, 칸마다 남은 수를 보여 줘요 */
+  const left=t=>fin(t)-got(t);
+  function tabMarks(){root.querySelectorAll("nav button").forEach(b=>{const t=c.tabs.find(x=>x.id===b.dataset.t);if(!t)return;const r=t.type==="cmp"?0:left(t);
+    b.innerHTML=t.label+(t.type==="cmp"?"":(r>0?` <b class="tbn">${r}</b>`:" ✅"));b.classList.toggle("on",t===tab);});}
+  function show(){
+    if(tab.type!=="cmp"&&left(tab)<=0){const nt=c.tabs.find(t=>t.type!=="cmp"&&left(t)>0);if(nt)tab=nt;}
+    ({quiz:quiz,order:order,mission:mission,cmp:cmp})[tab.type]();prog();tabMarks();}
     const OPT5=(q,pool)=>{const have=[q[1],q[2],q[3]].concat(Array.isArray(q[5])?q[5]:[]).filter(Boolean),o=[];have.forEach(x=>{if(!o.includes(x))o.push(x);});
   const L=String(q[1]).length,c=pool.filter(x=>x&&!o.includes(x)).map(x=>[x,Math.abs(String(x).length-L)+Math.random()*6]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
   for(const x of c){if(o.length>=5)break;if(!o.includes(x))o.push(x);}return o.slice(0,5);};
@@ -300,7 +307,7 @@ CFG.forEach(c=>{
         b.disabled=true;b.classList.add("used");pos++;
         q("[data-list]").insertAdjacentHTML("beforeend",`<div class="clue"><b>${pos}</b> ${b.innerHTML}</div>`);q("[data-msg]").textContent="";
         if(pos===it.s.length){const a=q("[data-ans]");a.querySelector(".pr").textContent=praise();a.classList.add("show");
-          if(pr)st.n++;else st.i[tab.id]=k+1;save();prog();}
+          if(pr)st.n++;else{st.i[tab.id]=k+1;window.dqAdd&&window.dqAdd();}save();prog();}
       }else{b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");q("[data-msg]").textContent="그다음은 뭘까? 다시 생각해 봐 💭";}
     };
   }
@@ -326,7 +333,7 @@ CFG.forEach(c=>{
       else{b.classList.add("wrong");q("[data-msg]").textContent="숫자를 다시 비교해 볼까? 💭";}
     };
   }
-  root.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{tab=c.tabs.find(t=>t.id===b.dataset.t);root.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));show();});
+  root.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{tab=c.tabs.find(t=>t.id===b.dataset.t);({quiz:quiz,order:order,mission:mission,cmp:cmp})[tab.type]();prog();tabMarks();});
   if(window.TOWN){
     TOWN.reg(c.key,qid=>{const a=qid.split(":"),t=c.tabs.find(x=>x.id===a[1]),it=t&&t.type==="quiz"&&t.items[a[2]];return it?{q:it,label:c.emoji+" "+c.short}:null;});
     TOWN.addr&&TOWN.addr(c.key,(tid,item)=>{const t=c.tabs.find(x=>x.id===tid);if(!t||t.type!=="quiz")return -1;t.items.push(item);return t.items.length-1;},()=>show());
