@@ -714,6 +714,9 @@
 .ambsmall{color:#8b8178;font-size:16px;line-height:1.6}.ambbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .hbtn.gray{background:#c9c2bb}
 
+.vopt{display:flex;flex-direction:column;align-items:center;line-height:1.1}.vopt b{font-size:34px}.vopt small{font-size:15px;font-family:Jua,sans-serif;color:#7a6f66}
+.wopt{display:flex;align-items:center;justify-content:center;gap:8px}.wopt i{font-style:normal;font-size:28px}
+
   body.bg-j{background:linear-gradient(#ffe3ec 0,#fff3ea 420px,#fff9f1 421px)}
   body.bg-home{background:linear-gradient(#bfe4ff 0,#e6f5ff 55%,#d9f0cf 55.1%,#e9f7e2 100%)}
   .place{display:none}.place.on{display:block}
@@ -1795,6 +1798,9 @@ window.FIG=window.FIG||(function(){
     const more=shuffle(real.filter(v=>!not.includes(v)&&!vs.includes(v)&&!cs.includes(v)&&phD(v,w)===2));
     return vs.concat(cs,more).slice(0,n);};
   const tiles=(w,mark)=>`<div class="phw">${[...w].map((c,k)=>`<span class="${k===mark?"mk":PHV.includes(c)&&mark===undefined?"v":""}">${c}</span>`).join("")}</div>`;
+  const PCF={a:"e",e:"a",o:"u",u:"o"},PVE={a:"🍎",e:"🥚",i:"🐛",o:"🐙",u:"☂️"};
+  const vWrong=v=>{const r=[];shuffle(PHV.split("").filter(c=>c!==v&&c!==PCF[v])).forEach(c=>{if(r.length<2&&!r.some(z=>PCF[z]===c))r.push(c);});return r;};
+  const vOpt=c=>`<span class="vopt"><b>${c}</b><small>${PVE[c]} ${PVK[c]}</small></span>`;
   const pvWhy=v=>`짧은 <b class="en">${v}</b>는 '${PVK[v]}' 소리예요.`;
   const eWord=x=>`<span class="en">${x[0]}</span> ${x[1]} ${x[2]}`;
   function eGen(i){
@@ -1806,15 +1812,17 @@ window.FIG=window.FIG||(function(){
       return mkQ(`<div class="skem">${a[1]}</div>${tiles(a[0],k)}<div class="skq big"><span class="en">${a[0]}</span>에서 <b class="en">${a[0][k]} → ${b[0][k]}</b><br>바꾸면 어떤 낱말이 될까?</div>`,
         b[0],ws,`<span class="en">${a[0]}</span> → ${eWord(b)}${k===1?"<br>"+pvWhy(b[0][1]):""}`,{en:1,after:b[0]});}
     const x=eNew(L),w=x[0],v=w[1];
+    /* 2026-12-18 쉽게: 보기 3개, 헷갈리는 짝(a·e, o·u)은 함께 안 나와요. 보기마다 그림과 한글 소리를 붙여요 */
     if(t==="mid")return mkQ(`<div class="skem">${x[1]}</div>${spk(w)}<div class="phw"><span>${w[0]}</span><span class="mk">?</span><span>${w[2]}</span></div><div class="skq">잘 듣고, 가운데 소리 글자를 골라요</div>`,
-      v,PHV.split("").filter(c=>c!==v),`${tiles(w)}${eWord(x)}<br>${pvWhy(v)}`,{snd:w,en:1,after:w});
+      vOpt(v),vWrong(v).map(vOpt),`${tiles(w)}${eWord(x)}<br>${pvWhy(v)}`,{snd:w,en:1,after:w});
     if(t==="hear")return mkQ(`${spk(w)}<div class="skq">잘 듣고, 맞는 낱말을 골라요</div>`,w,phNear(w,NO-1),`${eWord(x)}<br>${pvWhy(v)}`,{snd:w,en:1,after:w});
     if(t==="read"){const ws=L.filter(y=>y[0]!==w&&y[1]!==x[1]).map(y=>[y,[0,1,2].filter(k=>y[0][k]===w[k]).length+Math.random()*1.2]).sort((a,b)=>b[1]-a[1]).slice(0,NO-1).map(z=>z[0]);
       return mkQ(`${tiles(w)}<div class="skq">글자 소리를 하나씩 내고, 합쳐 읽어요. 맞는 그림은?</div>`,x[1],ws.map(y=>y[1]),`${eWord(x)}<br>${pvWhy(v)}`,{em:1,after:w});}
     /* same: 그림과 소리만 듣고, 가운데 소리가 같은 낱말 찾기 (보기는 모음마다 하나씩) */
     const same=L.filter(y=>y[0][1]===v&&y[0]!==w&&y[0][2]!==w[2]),c=pick(same.length?same:L.filter(y=>y[0][1]===v&&y[0]!==w));
-    const ws=PHV.split("").filter(o=>o!==v).map(o=>{const cand=L.filter(y=>y[0][1]===o);return pick(cand.length?cand:[["b"+o+"g"]])[0];});
-    return mkQ(`<div class="skem">${x[1]}</div>${spk(w)}<div class="skq">잘 듣고, <u>가운데 소리</u>가 같은 낱말을 골라요</div>`,c[0],ws,
+    const wo=y=>`<span class="wopt"><i>${y[1]||"🔤"}</i>${y[0]}</span>`;
+    const ws=vWrong(v).map(o=>{const cand=L.filter(y=>y[0][1]===o);return wo(pick(cand.length?cand:[["b"+o+"g"]]));});
+    return mkQ(`<div class="skem">${x[1]}</div>${spk(w)}${tiles(w,1)}<div class="skq">잘 듣고, <u>가운데 소리</u>가 같은 낱말을 골라요<br><small>노란 칸 글자를 잘 봐요 👀</small></div>`,wo(c),ws,
       `<span class="en">${w}</span> ${x[1]} – ${eWord(c)}<br>둘 다 가운데 소리가 <b class="en">${v}</b>('${PVK[v]}')예요.`,{snd:w,en:1,after:w+". "+c[0]});
   }
   const SGEN={k:kGen,m:mGen,e:eGen};
