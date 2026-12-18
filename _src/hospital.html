@@ -406,6 +406,7 @@
   .me{width:58px}.me.pet{width:89px}
   .me svg{transform-origin:29px 50%}
   .me .petg{animation:none}
+.dxlock{background:#fff6e0;border:2px dashed #f2c26b;border-radius:14px;padding:10px;margin:6px 0;color:#9a6b00;text-align:center;font-size:15px}.dxlock small{color:#b08a3a}.opts.locked .opt{opacity:.45}
 </style>
 </head>
 <body>
@@ -2924,23 +2925,25 @@ const dxPool=()=>CASES3.map((c,i)=>["n"+i,c]).concat(DXJ.map(c=>["j"+c.id,c]));
 const jsa=(w,a,b)=>{const h=[...w].reverse().find(ch=>ch>="가"&&ch<="힣");return w+(h&&(h.charCodeAt(0)-0xAC00)%28?a:b);};
 const dxLevel=()=>st.dxn<8?0:(st.dxn<20?1:3);
 const dxSeen=()=>{st.dxs=st.dxs||{};return st.dxs;};
-const dxLeft=()=>{const S=dxSeen();return dxPool().filter(x=>!S[x[0]]).length;};
+const dxLeft=()=>{if(typeof CLUE!=="undefined")return 99;const S=dxSeen();return dxPool().filter(x=>!S[x[0]]).length;};
 window.__HX=()=>({D:D,ECASE:ECASE,SCN:SCN,FORD:typeof FORD!=="undefined"?FORD:null,dxLeft:dxLeft(),encLeft:encLeft,st:st,qz:typeof qz!=="undefined"?qz:null,md:typeof md!=="undefined"?md:null,dx:typeof dx!=="undefined"?dx:null,sch:[schC("enc"),schC("dx"),schC("mind"),schC("desk"),schN()]});
 let dx=null;
 function newCase(){
-  const S=dxSeen(),left=dxPool().filter(x=>!S[x[0]]);
+  const S=dxSeen();let left=dxPool().filter(x=>!S[x[0]]);
+  /* 2026-12-18: 단서 조합형 — 올 때마다 새로 만들어요 */
+  if(typeof CLUE!=="undefined"){const g=CLUE.dxCase(st.dxg||[]);st.dxg=(st.dxg||[]).concat(g.c[0]).slice(-8);left=[["g"+Date.now(),g]];}
   if(!left.length){dx=null;$("dxbox")?($("dxbox").innerHTML=`<div class="result"><b>🎉 지금 있는 환자를 모두 진단했어요!</b><br>같은 환자는 다시 오지 않아요. 새 환자는 월요일에 와요.</div>`):alert("새 환자는 월요일에 와요");return;}
   const adv=true,pk=pick(left),cs=Object.assign({a:0},pk[1]),key=pk[0];  save();
   const L=adv?3:Math.min(lv,2),nc=DXLV[L][0],nT=adv?6:5;
   let cand=cs.c.map((x,i)=>i);if(nc<cand.length)cand=shuffle(cand.filter(x=>x!==cs.a)).slice(0,nc-1).concat([cs.a]);
   const info=Object.keys(cs.r).filter(t=>t!=="ask"),fill=shuffle(Object.keys(TOOLS).filter(t=>t!=="ask"&&!info.includes(t)));
   const tools=["ask"].concat(shuffle(info.concat(fill.slice(0,Math.max(0,nT-info.length))).slice(0,nT)));
-  dx={cs:cs,key:key,adv:adv,p:pick(PATIENTS),lv:L,max:DXLV[L][1],used:[],wrong:[],step:1,opts:shuffle(cand),tools:tools,tx:shuffle([0,1,2]),txw:[],wo:adv?shuffle([1,2,3]):null,ww:[]};renderDx();
+  dx={cs:cs,key:key,adv:adv,p:pick(PATIENTS),lv:L,max:cs.mx||DXLV[L][1],used:[],wrong:[],step:1,opts:shuffle(cand),tools:tools,tx:shuffle([0,1,2]),txw:[],wo:adv?shuffle([1,2,3]):null,ww:[]};renderDx();
 }
 function renderDx(){
   const c=dx.cs,left=dx.max-dx.used.length;
   let h=`<div class="pt"><div class="face">${dx.p[0]}</div><div class="bubble"><b>${dx.p[1]} 진료실에 왔어요!</b><br>"${c.s}"</div></div>`;
-  if(dx.adv&&dx.step===1)h+=`<div class="msg" style="color:#b0661a">🧑‍⚕️ 비슷한 병이 많아요! 단서를 꼼꼼히 모아 봐요.</div>`;
+  if(dx.adv&&dx.step===1)h+=`<div class="msg" style="color:#b0661a">🧑‍⚕️ 비슷한 병이 많아요! 단서를 꼼꼼히 모아 봐요.${c.gen?" 검사는 "+dx.max+"번까지 할 수 있어요.":""}</div>`;
   if(dx.step===1){
     h+=`<div class="qtitle">🔎 검사 고르기<span class="left">${"●".repeat(left)+"○".repeat(dx.max-left)}</span></div>
       <div class="tgrid">${dx.tools.map(t=>`<button class="tbtn${dx.used.includes(t)?" used":""}" data-t="${t}" ${left<=0||dx.used.includes(t)?"disabled":""}>${TOOLS[t][0]} ${TOOLS[t][1]}</button>`).join("")}</div>
@@ -2948,7 +2951,8 @@ function renderDx(){
   }
   if(dx.used.length)h+=`<div class="clues">${dx.used.map(t=>`<div class="clue"><b>${TOOLS[t][0]} ${TOOLS[t][1]}</b><br>${c.r[t]||NORM[t]}</div>`).join("")}</div>`;
   if(dx.step===1){
-    h+=`<div class="qtitle">🩺 어떤 병일까?</div><div class="opts">${dx.opts.map(i=>`<button class="opt${dx.wrong.includes(i)?" wrong":""}" data-c="${i}">${c.c[i]}</button>`).join("")}</div><div class="msg" id="dxmsg"></div>`;
+    const need=c.gen?Math.max(0,2-dx.used.length):0;
+    h+=`<div class="qtitle">🩺 어떤 병일까?</div>${need?`<div class="dxlock">🔒 검사를 ${need}번 더 해야 진단할 수 있어요.<br><small>첫 말만으로는 알 수 없어요. 비슷한 병이 많거든요!</small></div>`:""}<div class="opts${need?" locked":""}">${dx.opts.map(i=>`<button class="opt${dx.wrong.includes(i)?" wrong":""}" data-c="${i}"${need?" disabled":""}>${c.c[i]}</button>`).join("")}</div><div class="msg" id="dxmsg"></div>`;
   }else if(dx.step===15){
     h+=`<div class="result"><b>진단: ${c.c[c.a]}</b> — 맞았어요!</div><div class="qtitle">🤔 그런데 왜 ${jsa("'"+c.c[c.w[0]],"'은","'는")} 아닐까?</div><div class="opts">${dx.wo.map(i=>`<button class="opt${dx.ww.includes(i)?" wrong":""}" data-w="${i}">${c.w[i]}</button>`).join("")}</div><div class="msg" id="dxmsg"></div>`;
   }else if(dx.step===2){
@@ -2960,7 +2964,7 @@ function renderDx(){
   }
   $("dxbox").innerHTML=h;
   const n=dxLeft();
-  $("dxinfo").textContent="진단한 환자 "+st.dxn+"명 · ⭐"+st.dx+(n>0?" · 아직 안 만난 환자 "+n+"명":" · 지금 있는 환자를 모두 만났어요! 새 환자는 월요일에 와요");
+  $("dxinfo").textContent="진단한 환자 "+st.dxn+"명 · ⭐"+st.dx+(typeof CLUE!=="undefined"?" · 환자는 올 때마다 달라요":n>0?" · 아직 안 만난 환자 "+n+"명":" · 지금 있는 환자를 모두 만났어요! 새 환자는 월요일에 와요");
 }
 function dxFinish(){dx.step=3;st.dx+=Math.max(1,3-dx.wrong.length-dx.txw.length-dx.ww.length);st.dxn++;schBump("dx");dxSeen()[dx.key]=1;save();refresh();renderDx();try{const cs=dx.cs;window.DEX&&DEX.add(String(cs.c[0]).split("(")[0].trim(),DM[cs.d]?DM[cs.d].e+" "+DM[cs.d].name:"🔍 진단 회의실",cs.ex);}catch(_){}}
 $("dxbox").addEventListener("click",e=>{
@@ -2972,7 +2976,7 @@ $("dxbox").addEventListener("click",e=>{
   if(dx.step===1&&b.dataset.c!==undefined){
     const i=Number(b.dataset.c);
     if(i===dx.cs.a){if(dx.adv){dx.step=15;renderDx();}else if(dx.lv===2){dx.step=2;renderDx();}else dxFinish();}
-    else{dx.wrong.push(i);renderDx();$("dxmsg").textContent=dx.used.length<dx.max?"음, 단서가 더 필요할까? 검사를 더 해 봐 💭":"단서를 다시 차근차근 읽어 봐 💭";}
+    else{dx.wrong.push(i);renderDx();$("dxmsg").textContent=dx.cs.dxw&&dx.cs.dxw[i-1]?dx.cs.dxw[i-1]:dx.used.length<dx.max?"음, 단서가 더 필요할까? 검사를 더 해 봐 💭":"단서를 다시 차근차근 읽어 봐 💭";}
   }else if(dx.step===15&&b.dataset.w!==undefined){
     const i=Number(b.dataset.w);
     if(i===1){dx.step=2;renderDx();}else{dx.ww.push(i);renderDx();$("dxmsg").textContent="모은 단서와 비교해 봐. 어떤 단서가 다를까? 💭";}

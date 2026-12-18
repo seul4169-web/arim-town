@@ -265,7 +265,7 @@ function encDraw(){
    <div class="pt"><div class="face">${e.step>=6?"😊":face}</div><div class="bubble">${e.say||`<b>${e.who}${/[가-힣]$/.test(e.who)&&(e.who.charCodeAt(e.who.length-1)-44032)%28?"이":"가"} 들어왔어요.</b><br>"${e.cc}"`}</div></div>`;
   if(e.note)h+=`<div class="enote">${e.note}</div>`;
   if(e.step<=1){
-    const left=Math.min(EASK,c.ask.length)-e.asked.length;
+    const left=Math.min(c.ea||EASK,c.ask.length)-e.asked.length;
     if(left>0)h+=`<p class="oq">🗣️ 무엇을 물어볼까? <small>${left}개 더 골라요</small></p><div class="opts big" style="margin-top:8px">${e.asks.filter(i=>!e.asked.includes(i)).slice(0,3).map(i=>`<button class="opt ask" data-act="en-ask" data-k="${i}"><small>${ETAG[c.ask[i][0]]}</small>${c.ask[i][1]}</button>`).join("")}</div>`;
     else h+=`<button class="btn bigb" data-act="en-go" data-k="2">🩺 살펴보러 가요 ▶</button>`;
   }else if(e.step===2){
@@ -321,7 +321,7 @@ function encAct(b){
         if(a==="en-dx"){e.step=4;e.chart.push("🧠 "+c.dx[0]);e.say=null;}
         else{e.chart.push("💊 "+c.tx[0]);encDone(e);return;}
         sceneMarks(e.id);encDraw();},700);
-    }else{e.w++;b.classList.add("wrong");$("emsg").textContent="차트를 다시 읽어 볼까? 💭";}
+    }else{e.w++;b.classList.add("wrong");const W=a==="en-dx"?c.dxw:c.txw;$("emsg").textContent=(W&&W[b.dataset.k])||"차트를 다시 읽어 볼까? 💭";}
   }
   else if(a==="en-m"){
     if(b.classList.contains("wrong")||b.classList.contains("right"))return;
