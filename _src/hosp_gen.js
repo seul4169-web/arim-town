@@ -163,8 +163,16 @@ car:"steth bp mon tubes bed usg",endo:"bp chart gluco tubes bed scale",neph:"bp 
 ob:"mon bp urine tubes bed usg",fam:"steth bp chart thermo tubes bed scale",inf:"steth chart viewer swab micro thermo bed ivp",alg:"steth chart syr lens bed scale",
 er:"mon o2 viewer syr tray bed ivp",lab:"chart viewer micro dish tubes bench",pharm:"chart bp pills bal bench"};
 const GHAIR=["#4a3528","#33302e","#7a5a3a","#5a4636","#2f2a3a"];
+/* 2026-12: 진료실 도구를 입체(3D) 그림으로 — 큰 기구는 직접 만든 3D, 작은 도구는 3D 이모지 */
+const H3D={bed:1,incub:1,usg:1,ivp:1,eegm:1,scale:1,toy:1,crutch:1,steth:1,bp:1,eyechart:1,viewer:1,mon:1,oto:1,o2:1,chart:1,thermo:1,swab:1,hammer:1,light:1,pills:1,syr:1,lens:1,tray:1,spiro:1};
+const emoCp=e=>[...e].map(c=>c.codePointAt(0)).filter(c=>c!==0xfe0f).map(c=>c.toString(16)).join("-");
+function toolImg(k,L,x,y,b){
+  const sh=(L.t==="wall")?"":`<ellipse cx="${x+b[0]/2}" cy="${y+b[1]-1}" rx="${b[0]*.42}" ry="${Math.max(2.5,b[0]*.07)}" fill="#2b3a4a" opacity=".16"/>`;
+  if(H3D[k])return sh+`<image href="hosp3d/${k}.webp" x="${x}" y="${y}" width="${b[0]}" height="${b[1]}"/>`;
+  const z=Math.min(b[0],b[1])*(L.t==="desk"?.98:.9);
+  return sh+`<image href="emo/${emoCp(L.e)}.webp" x="${x+(b[0]-z)/2}" y="${y+b[1]-z-(L.t==="wall"?(b[1]-z)/2:1)}" width="${z}" height="${z}"/>`;}
 function genRoom(id,ix){
-  const ks=GROOM[id].split(" "),W=[18,80,226,290],DK=[268,296,324],used={wall:0,desk:0,floor:0};let svg=`<rect x="150" y="20" width="62" height="50" rx="4" fill="#dff1ff" stroke="#fff" stroke-width="4"/><path d="M181 20v50M150 45h62" stroke="#fff" stroke-width="3"/><path d="M146 18q10 12 0 26M216 18q-10 12 0 26" fill="#ffc7d9" stroke="#f3a4bf" stroke-width="1"/>`;
+  const ks=GROOM[id].split(" "),W=[18,80,226,290],DK=[268,296,324],used={wall:0,desk:0,floor:0};let svg="";
   const obs=[],place=[];
   ks.forEach(k=>{const L=LIB[k],b=LB[L.t];let x,y;
     if(L.t==="wall"){x=W[used.wall++];y=16;}
@@ -174,11 +182,11 @@ function genRoom(id,ix){
     else{x=used.floor++?56:148;y=176;}
     place.push([k,L,x,y,b]);});
   const hasDesk=place.some(p=>p[1].t==="desk");
-  if(hasDesk)svg+=`<ellipse cx="314" cy="181" rx="46" ry="4" fill="#000" opacity=".12"/><path d="M272 114L282 103H360L356 114z" fill="#e0ad77"/><rect x="286" y="110" width="6" height="64" fill="#a06a3c"/><rect x="272" y="114" width="84" height="7" rx="2" fill="#c98d5a"/><rect x="278" y="121" width="6" height="58" fill="#b47a48"/><rect x="344" y="121" width="6" height="58" fill="#b47a48"/><rect x="300" y="121" width="44" height="22" fill="#d9a56a"/><circle cx="322" cy="132" r="2" fill="#b47a48"/>`;
+  if(hasDesk)svg+=`<ellipse cx="314" cy="181" rx="48" ry="5" fill="#2b3a4a" opacity=".16"/><image href="hosp3d/deskf.webp" x="269" y="103" width="90" height="80"/>`;
   const ord={wall:0,big:1,tall:2,desk:3,floor:4};
   place.sort((a,b)=>ord[a[1].t]-ord[b[1].t]).forEach(p=>{const k=p[0],L=p[1],x=p[2],y=p[3],b=p[4];
     if(L.dec){svg+=`<g transform="translate(${x},${y})">${L.svg}</g>`;return;}
-    svg+=`<g class="ob" data-o="${k}"><rect class="hit" x="${x-2}" y="${y-2}" width="${b[0]+4}" height="${b[1]+4}"/><g transform="translate(${x},${y})">${L.svg}</g></g>`;
+    svg+=`<g class="ob" data-o="${k}"><rect class="hit" x="${x-2}" y="${y-2}" width="${b[0]+4}" height="${b[1]+4}"/>${toolImg(k,L,x,y,b)}</g>`;
     obs.push({k:k,e:L.e,name:L.name,look:L.look,q:[L.q],mk:[x+b[0]-3,y+4],lib:1});});
   return {doc:[236,138],gen:1,hair:GHAIR[ix%GHAIR.length],svg:svg,obs:obs};
 }

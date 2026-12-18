@@ -51,15 +51,23 @@ window.FIG=window.FIG||(function(){
     const g=new T.Group();sc.add(g);
     const add=(geo,c,p,s,r)=>{const m=new T.Mesh(geo,typeof c==="object"?c:M(c));m.position.set(p[0],p[1],p[2]);if(s)m.scale.set(s[0],s[1],s[2]);if(r)m.rotation.set(r[0],r[1],r[2]);g.add(m);return m;};
     const sph=(r,a,b)=>new T.SphereGeometry(r,40,28,0,Math.PI*2,a||0,b||Math.PI);
-    const skin=o.skin||"#ffd9c2",hc=o.hc||"#3a2722",top=o.coat?"#ffffff":(o.shirt||"#5aa9e6"),inner=o.inner||(o.coat?(o.shirt&&o.shirt!=="#ffffff"?o.shirt:"#ff9ec0"):top),pants=o.pants||(o.coat?skin:"#56657a");
+    const of=o.of||0,isCoat=o.coat&&!of;let skin=o.skin||"#ffd9c2",hc=o.hc||"#3a2722",top=o.coat?"#ffffff":(o.shirt||"#5aa9e6"),inner=o.inner||(o.coat?(o.shirt&&o.shirt!=="#ffffff"?o.shirt:"#ff9ec0"):top),pants=o.pants||(o.coat?skin:"#56657a");
+    /* 2026-12 옷 갈아입기: 1 수술복 2 간호사복 3 원피스 4 산타 옷 */
+    if(of===1){top="#62c3ad";pants="#62c3ad";}if(of===2){top="#ffc0d4";pants=skin;}if(of===3){top=inner;pants=skin;}if(of===4){top="#e2443c";pants="#e2443c";}
     const by=-1.05,hy=.62;
     add(new T.CylinderGeometry(.5,.74,1.15,32),top,[0,by,0]);
-    if(o.coat)add(new T.CylinderGeometry(.16,.28,1.1,24),inner,[0,by,.42],[1,1,.42]);
+    if(isCoat)add(new T.CylinderGeometry(.16,.28,1.1,24),inner,[0,by,.42],[1,1,.42]);
+    if(of===1)add(new T.ConeGeometry(.2,.32,3),"#4aa891",[0,by+.42,.47],[1,1,.3],[0,0,Math.PI]);
+    if(of===2||of===3)add(new T.CylinderGeometry(.66,1.02,.55,40),top,[0,by-.42,0]);
+    if(of===2){add(new T.BoxGeometry(.5,.12,.06),"#ffffff",[0,by+.2,.55]);add(new T.BoxGeometry(.12,.5,.06),"#ffffff",[0,by+.2,.55]);}
+    if(of===3){add(new T.TorusGeometry(.62,.05,8,40),"#ffffff",[0,by-.12,0],null,[Math.PI/2,0,0]);add(sph(.1),"#ffffff",[0,by+.25,.55]);}
+    if(of===4){add(new T.TorusGeometry(.76,.12,10,40),"#ffffff",[0,by-.55,0],null,[Math.PI/2,0,0]);add(new T.TorusGeometry(.66,.07,8,40),"#2b2a33",[0,by-.12,0],null,[Math.PI/2,0,0]);add(new T.BoxGeometry(.24,.2,.08),"#f3c24b",[0,by-.12,.68]);[.15,.4].forEach(y=>add(sph(.06),"#ffffff",[0,by+y,.53]));}
     if(o.belly)add(sph(.48),top,[0,by-.1,.32],[1,.9,.8]);
     const arm=new T.CapsuleGeometry(.15,.5,8,16);add(arm,top,[-.64,by+.05,0],null,[0,0,.33]);add(arm,top,[.64,by+.05,0],null,[0,0,-.33]);
     add(sph(.14),skin,[-.79,by-.28,0]);add(sph(.14),skin,[.79,by-.28,0]);
     const leg=new T.CylinderGeometry(.14,.14,.38,16);add(leg,pants,[-.22,by-.74,0]);add(leg,pants,[.22,by-.74,0]);
     add(sph(.19),o.coat?"#e8688a":"#3b3f4a",[-.22,by-.95,.06],[1,.6,1.3]);add(sph(.19),o.coat?"#e8688a":"#3b3f4a",[.22,by-.95,.06],[1,.6,1.3]);
+    if(o.acc===4){add(new T.TorusGeometry(.46,.15,12,32),"#e8504f",[0,by+.58,0],null,[Math.PI/2,0,0]);add(new T.BoxGeometry(.24,.55,.1),"#e8504f",[.25,by+.25,.52],null,[0,0,.12]);add(new T.BoxGeometry(.25,.07,.11),"#3fb58f",[.27,by+.15,.53],null,[0,0,.12]);}
     if(o.acc===1){add(new T.TorusGeometry(.3,.035,8,32,Math.PI),"#7d8ea3",[0,by+.42,.36],null,[0,0,Math.PI]);add(sph(.08),"#9aa9ba",[0,by+.05,.5]);}
     add(sph(1.05),skin,[0,hy,0]);
     const hs=o.hs==null?4:o.hs;
@@ -68,7 +76,16 @@ window.FIG=window.FIG||(function(){
     if(hs===1){add(new T.CapsuleGeometry(.62,1.1,8,20),hc,[0,hy-.75,-.55],[1.25,1,.6]);add(sph(.4),hc,[-.86,hy-.4,-.05],[.7,1.3,.8]);add(sph(.4),hc,[.86,hy-.4,-.05],[.7,1.3,.8]);}
     if(hs===2){[-1,1].forEach(k=>{add(sph(.3),hc,[k*1.08,hy-.45,-.12],[.85,1.3,.85]);add(sph(.1),"#ff6fa5",[k*1.0,hy-.05,-.05]);});}
     if(hs===3){add(new T.CapsuleGeometry(.24,.7,8,16),hc,[0,hy+.2,-1.05],null,[-.5,0,0]);add(sph(.1),"#ff6fa5",[0,hy+.62,-.85]);}
+    if(hs===5){for(let i=0;i<14;i++){const a=i/14*Math.PI*2;add(sph(.3),hc,[Math.cos(a)*1.0,hy+.15+Math.sin(a)*.75,-.25+Math.abs(Math.sin(a))*-.1]);}[[-.5,1.05],[0,1.15],[.5,1.05]].forEach(p=>add(sph(.3),hc,[p[0],hy+p[1]-.1,.35]));}
+    if(hs===6){add(sph(.42),hc,[0,hy+1.12,-.15]);add(new T.TorusGeometry(.3,.07,8,24),"#ff6fa5",[0,hy+.86,-.12],null,[Math.PI/2,0,0]);}
     if(o.acc===3||(o.long&&o.acc==null)){add(new T.ConeGeometry(.2,.34,24),"#e8688a",[.44,hy+.95,.2],null,[0,0,Math.PI/2]);add(new T.ConeGeometry(.2,.34,24),"#e8688a",[.74,hy+.88,.2],null,[0,0,-Math.PI/2]);add(sph(.09),"#ff9ec0",[.59,hy+.92,.22]);}
+    /* 모자: 1 산타 2 간호사 3 수술 4 왕관 5 털모자 */
+    const ht=o.hat||0;
+    if(ht===1){const c=add(new T.ConeGeometry(.82,1.35,36),"#e2443c",[.12,hy+1.28,-.05],null,[0,0,-.32]);add(new T.TorusGeometry(.92,.2,14,40),"#ffffff",[0,hy+.72,-.02],[1,1,1],[Math.PI/2-.08,0,0]);add(sph(.22),"#ffffff",[.55,hy+1.86,-.05]);}
+    if(ht===2){add(new T.BoxGeometry(1.05,.42,.22),"#ffffff",[0,hy+1.02,.32],null,[-.35,0,0]);add(new T.BoxGeometry(.28,.08,.04),"#e8504f",[0,hy+1.05,.46],null,[-.35,0,0]);add(new T.BoxGeometry(.08,.28,.04),"#e8504f",[0,hy+1.05,.46],null,[-.35,0,0]);}
+    if(ht===3){add(sph(1.15,0,Math.PI*.52),"#62c3ad",[0,hy+.06,-.04],null,[-.4,0,0]);add(new T.TorusGeometry(1.06,.07,8,40),"#4aa891",[0,hy+.35,.12],null,[Math.PI/2-.4,0,0]);}
+    if(ht===4){add(new T.CylinderGeometry(.62,.58,.38,8,1,true),new T.MeshPhysicalMaterial({color:"#f3c24b",metalness:.6,roughness:.25,clearcoat:1,side:T.DoubleSide}),[0,hy+1.12,0]);for(let i=0;i<8;i++){const a=i/8*Math.PI*2;add(new T.ConeGeometry(.1,.26,12),"#f3c24b",[Math.cos(a)*.6,hy+1.43,Math.sin(a)*.6]);}add(sph(.11),"#e8504f",[0,hy+1.12,.62]);}
+    if(ht===5){const bc=o.inner||"#8ec5ff";add(sph(1.14,0,Math.PI*.5),bc,[0,hy+.08,-.02],null,[-.3,0,0]);add(new T.TorusGeometry(1.06,.16,12,40),"#ffffff",[0,hy+.3,.1],null,[Math.PI/2-.3,0,0]);add(sph(.3),"#ffffff",[0,hy+1.28,-.25]);}
     const ex=.32,ey=hy-.13,ez=.98,wb=new T.MeshBasicMaterial({color:0xffffff});
     [-1,1].forEach(k=>{add(sph(.15),"#2a1e1c",[k*ex,ey,ez-.03],[1,1.15,.5]);add(sph(.05),wb,[k*ex-.04,ey+.06,ez+.05]);});
     if(o.sad)[-1,1].forEach(k=>add(new T.BoxGeometry(.24,.05,.05),"#3b2f2f",[k*ex,ey+.27,ez-.06],null,[0,0,k*.35]));
@@ -77,7 +94,7 @@ window.FIG=window.FIG||(function(){
     if(o.mask)add(new T.BoxGeometry(.75,.36,.2),"#bfe3ff",[0,hy-.42,.93]);
     else add(new T.TorusGeometry(.08,.024,6,20,Math.PI),"#c4566e",[0,o.sad?hy-.47:hy-.4,.98],null,[0,0,o.sad?0:Math.PI]);
     const sh=new T.Mesh(new T.CircleGeometry(.95,32),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.14}));sh.rotation.x=-Math.PI/2;sh.position.y=-2.12;sc.add(sh);
-    g.rotation.y=-.18;
+    g.rotation.y=o.ry==null?-.18:o.ry;
     R.render(sc,cam);const u=R.domElement.toDataURL("image/png");
     sc.traverse(x=>{if(x.geometry)x.geometry.dispose();if(x.material)x.material.dispose();});
     return u;
@@ -258,9 +275,9 @@ window.FIG=window.FIG||(function(){
   g("snd").onclick=()=>{M.mute=!M.mute;save();drawSnd();if(!M.mute)SFX("pop");};
 
   /* 캐릭터 */
-  const AV={hair:["단발","긴 머리","양갈래","포니테일","숏컷"],hc:["#2b2220","#5a3a22","#8a5a33","#c98a4b"],skin:["#ffe0c7","#f6cfa8","#e8b88f"],coat:["#ff9ec0","#7fd1b9","#8ec5ff","#b79cf0","#ffcf6b"],acc:["없음","청진기","안경","리본"]};
-  if(!M.av)M.av={hair:0,hc:0,skin:0,coat:0,acc:1};
-  function avatar(a){return FIG.wrap({hs:a.hair,hc:AV.hc[a.hc],skin:AV.skin[a.skin],coat:1,inner:AV.coat[a.coat],acc:a.acc},[1.5,-4,57,86],avatarOld(a));}
+  const AV={hair:["단발","긴 머리","양갈래","포니테일","숏컷","곱슬 머리","똥머리"],hc:["#2b2220","#5a3a22","#8a5a33","#c98a4b","#e7c46a","#f29bbd","#7cc4f0"],skin:["#ffe0c7","#f6cfa8","#e8b88f"],coat:["#ff9ec0","#7fd1b9","#8ec5ff","#b79cf0","#ffcf6b","#e8504f","#ffffff"],acc:["없음","청진기","안경","리본","목도리"],of:["👩‍⚕️ 의사 가운","🟢 수술복","💗 간호사복","👗 원피스","🎅 산타 옷"],hat:["없음","🎅 산타 모자","➕ 간호사 모자","🟢 수술 모자","👑 왕관","🧶 털모자"]};
+  if(!M.av)M.av={hair:0,hc:0,skin:0,coat:0,acc:1};if(M.av.of==null)M.av.of=0;if(M.av.hat==null)M.av.hat=0;let AVRY=null;
+  function avatar(a,ry){const o={hs:a.hair,hc:AV.hc[a.hc]||AV.hc[0],skin:AV.skin[a.skin],coat:1,inner:AV.coat[a.coat]||AV.coat[0],acc:a.acc};if(a.of)o.of=a.of;if(a.hat)o.hat=a.hat;if(ry!=null)o.ry=ry;return FIG.wrap(o,[1.5,-4,57,86],avatarOld(a));}
   function avatarOld(a){
     const H=AV.hc[a.hc],S=AV.skin[a.skin],C=AV.coat[a.coat],S2=shade(S,.88),ln=' stroke="#0000002e" stroke-width=".8"';
     let x=`<ellipse cx="31" cy="81" rx="17" ry="3.2" fill="#000" opacity=".14"/>`;
@@ -311,10 +328,14 @@ window.FIG=window.FIG||(function(){
   function editAvatar(){
     const c=g("tkc");g("tk").classList.add("on");
     const row=(key,label,items,sw)=>`<div class="avrow"><b>${label}</b><div>${items.map((v,i)=>sw?`<button class="sw${M.av[key]===i?" on":""}" data-k="${key}" data-i="${i}" style="background:${v}"></button>`:`<button class="chipb${M.av[key]===i?" on":""}" data-k="${key}" data-i="${i}">${v}</button>`).join("")}</div></div>`;
-    const draw=()=>{c.innerHTML=`<h2>🪞 내 캐릭터 꾸미기</h2><svg viewBox="0 -4 92 88" style="width:170px;display:block;margin:4px auto;overflow:visible">${meSvg()}</svg>
-      ${row("hair","머리 모양",AV.hair)}${row("hc","머리 색",AV.hc,1)}${row("skin","피부",AV.skin,1)}${row("coat","옷 색",AV.coat,1)}${row("acc","꾸미기",AV.acc)}
+    const RYS=[-.18,1,2.2,3.14,-2.2,-1];let ri=0;
+    const draw=()=>{c.innerHTML=`<h2>🪞 내 캐릭터 꾸미기</h2><div class="avstage"><svg viewBox="-2 -8 62 92" style="width:200px;display:block;margin:0 auto;overflow:visible">${avatar(M.av,RYS[ri%RYS.length])}</svg><button class="avspin" id="avSpin">🔄 빙글 돌려 보기</button></div>
+      <div class="avsec">👗 옷</div>${row("of","옷",AV.of)}${row("coat","옷 색",AV.coat,1)}
+      <div class="avsec">🎩 머리</div>${row("hat","모자",AV.hat)}${row("hair","머리 모양",AV.hair)}${row("hc","머리 색",AV.hc,1)}
+      <div class="avsec">✨ 나머지</div>${row("skin","피부",AV.skin,1)}${row("acc","꾸미기",AV.acc)}
       <button class="hbtn" id="avOk">완성!</button>`;
-      c.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{M.av[b.dataset.k]=Number(b.dataset.i);save();SFX("tick");draw();});
+      g("avSpin").onclick=()=>{ri++;SFX("tick");draw();};
+      c.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{M.av[b.dataset.k]=Number(b.dataset.i);ri=0;save();SFX("tick");const sc=c.scrollTop;draw();c.scrollTop=sc;});
       g("avOk").onclick=()=>{g("tk").classList.remove("on");SFX("ok");homeDraw();};};
     draw();
   }
@@ -364,6 +385,9 @@ window.FIG=window.FIG||(function(){
   const MB={h:[495,3,643,481],p:[48,96,440,295],e:[1281,132,391,258],v:[1251,573,421,295],k:[59,568,460,300]},MHOME=[655,593,460,318];
   const MF={h:[836,452],p:[220,385],e:[1452,385],v:[1432,862],k:[240,862]},MHF=[836,905];
   /* 지도에 그리는 건물은 6개뿐. 의대·연구소·보건소는 병원 별관, 식당·가게는 집 안에서 들어감 */
+  /* ❄️ 겨울(12~2월)에는 눈 덮인 지도와 크리스마스 트리 */
+  const WIN=[11,0,1].includes(new Date().getMonth()),SEA=WIN?"w_":"";
+  const MBW={h:[494,3,647,481],p:[43,85,455,306],e:[1281,124,391,266],v:[1246,561,426,307],k:[54,557,474,311]},MHOMEW=[650,584,474,327];
   const MAPK=["h","p","e","v","k"],INH=["c","u","l"],INA=["f","s"];
   const LBL={h:[700,200],p:[268,150],e:[1476,175],v:[1461,620],k:[289,615]};
   const mfront=k=>MF[k]||MHF;
@@ -373,28 +397,30 @@ window.FIG=window.FIG||(function(){
     walking=false;
     const el=g("map");if(!el)return;
     const nx=BLD.find(b=>M.open[b.key]===undefined&&!"culf".includes(b.key));
-    let s=`<image href="map/base.webp" x="0" y="0" width="${MW}" height="${MH}" preserveAspectRatio="none"/>`;
+    const BB=WIN?MBW:MB,HB=WIN?MHOMEW:MHOME;
+    let s=`<image href="map/${SEA}base.webp" x="0" y="0" width="${MW}" height="${MH}" preserveAspectRatio="none"/>`;
     const items=[],lab=[],signs=[];
-    MAPK.forEach(k=>{const b=info(k);if(!b)return;const open=isOpen(k),sl=open&&!gate(k),B=MB[k],F=MF[k];let gfx,top,d;
-      if(B&&open){gfx=`<image href="map/b_${k}.webp" x="${B[0]}" y="${B[1]}" width="${B[2]}" height="${B[3]}"/>`;top=LBL[k];d=B[1]+B[3];}
+    MAPK.forEach(k=>{const b=info(k);if(!b)return;const open=isOpen(k),sl=open&&!gate(k),B=BB[k],F=MF[k];let gfx,top,d;
+      if(B&&open){gfx=`<image href="map/${SEA}b_${k}.webp" x="${B[0]}" y="${B[1]}" width="${B[2]}" height="${B[3]}"/>`;top=LBL[k];d=B[1]+B[3];}
       else{gfx=sign(F[0],F[1]-28,open?b.emoji:"🚧",open?b.color:"#b9b2a9");top=[F[0],F[1]-150];d=F[1];}
       (B&&open&&k!=="s"&&k!=="f"?items:signs).push({d:d,s:`<g class="bd${sl?" slk":""}" data-b="${k}">${gfx}</g>`});
       lab.push(`<g class="bd" data-b="${k}">${lab2(top[0],top[1],MAPN[k],open&&!sl?b.color:"#b9b2a9",!open||sl)}${k===(window.pathCur&&window.pathCur())?`<g class="bob">${lab2(top[0]+30,top[1]-50,"오늘 여기!","#e8504f",false)}</g>`:""}</g>`);
     });
-    items.push({d:MHOME[1]+MHOME[3],s:`<g class="bd" data-home="1"><image href="map/b_home.webp" x="${MHOME[0]}" y="${MHOME[1]}" width="${MHOME[2]}" height="${MHOME[3]}"/></g>`});
+    items.push({d:HB[1]+HB[3],s:`<g class="bd" data-home="1"><image href="map/${SEA}b_home.webp" x="${HB[0]}" y="${HB[1]}" width="${HB[2]}" height="${HB[3]}"/></g>`});
     lab.push(`<g class="bd" data-home="1">${lab2(836,650,"우리 집","#e8688a",false)}</g>`);
     items.sort((a,b)=>a.d-b.d);
     s+=items.map(i=>i.s).join("");
-    s+=`<image href="map/top.webp" x="0" y="0" width="${MW}" height="${MH}" preserveAspectRatio="none" style="pointer-events:none"/>`+signs.map(i=>i.s).join("");
+    s+=`<image href="map/${SEA}top.webp" x="0" y="0" width="${MW}" height="${MH}" preserveAspectRatio="none" style="pointer-events:none"/>`+signs.map(i=>i.s).join("");
     /* 공원 칸 */
     while(M.park.length<SLOTS)M.park.push("");
     const PR=[[5,498,86],[5,541,92],[5,584,86]];let pi=0;
-    PR.forEach(r=>{for(let j=0;j<r[0]&&pi<SLOTS;j++,pi++){const cx=836+(j-(r[0]-1)/2)*r[2],cy=r[1],it=M.park[pi]&&SI[M.park[pi]];
-      s+=`<g class="pslot" data-slot="${pi}"><ellipse cx="${cx}" cy="${cy}" rx="36" ry="22" fill="${it?"#ffffff00":"#ffffff55"}" stroke="#ffffffcc" stroke-width="2.5" stroke-dasharray="${it?"0 99":"7 6"}"/>${it?`<text x="${cx}" y="${cy+12}" font-size="50" text-anchor="middle">${it[1]}</text>`:`<text x="${cx}" y="${cy+9}" font-size="26" text-anchor="middle" fill="#ffffff">＋</text>`}</g>`;}});
+    PR.forEach(r=>{for(let j=0;j<r[0]&&pi<SLOTS;j++,pi++){const cx=(WIN?900:836)+(j-(r[0]-1)/2)*(WIN?68:r[2]),cy=r[1],it=M.park[pi]&&SI[M.park[pi]];
+      s+=`<g class="pslot" data-slot="${pi}"><ellipse cx="${cx}" cy="${cy}" rx="36" ry="22" fill="${it?"#ffffff00":"#ffffff55"}" stroke="${WIN?"#8fb3d9":"#ffffffcc"}" stroke-width="2.5" stroke-dasharray="${it?"0 99":"7 6"}"/>${it?`<text x="${cx}" y="${cy+12}" font-size="50" text-anchor="middle">${it[1]}</text>`:`<text x="${cx}" y="${cy+9}" font-size="26" text-anchor="middle" fill="#ffffff">＋</text>`}</g>`;}});
     s+=lab.join("");
     const at=M.at&&LOT[M.at]&&isOpen(M.at)?mfront(M.at):MHF;
     s+=`<g id="me" style="transform:translate(${at[0]-34}px,${at[1]-91}px)"><g class="bob"><g transform="scale(1.15)">${meSvg()}</g></g></g>`;
-    el.innerHTML=`<svg viewBox="0 0 ${MW} ${MH}" id="mapsvg" class="pic">${s}</svg>`;el.scrollLeft=(studied()?at[0]:MF.k[0])/MW*el.scrollWidth-el.clientWidth/2;
+    let fx="";if(WIN){for(let i=0;i<46;i++){const z=4+(i%4)*2.5;fx+=`<i style="left:${(i*37)%100}%;animation-delay:-${(i*0.71)%9}s;animation-duration:${7+(i%5)}s;width:${z}px;height:${z}px"></i>`;}fx=`<div class="snowfx">${fx}</div>`;}
+    el.innerHTML=`<div class="mapwrap"><svg viewBox="0 0 ${MW} ${MH}" id="mapsvg" class="pic">${s}</svg>${fx}</div>`;el.scrollLeft=(studied()?at[0]:MF.k[0])/MW*el.scrollWidth-el.clientWidth/2;
     el.querySelectorAll(".bd").forEach(b=>b.onclick=()=>{
       if(b.dataset.home){SFX("pop");if(!gate("a")){studyInfo("a");return;}goPlace("a");return;}
       const k=b.dataset.b;
@@ -540,11 +566,12 @@ window.FIG=window.FIG||(function(){
       const n=hsToday();
       el.innerHTML=`<div class="hsscene"><img src="map/in_home.webp" alt=""><div class="hsfur"><span style="left:8%;top:58%">🛋️</span><span style="left:40%;top:52%">🧸</span><span style="left:72%;top:55%">🪴</span></div></div>
         <div class="hsgrid">${Object.keys(HROOM).map(k=>{const r=HROOM[k];return `<button class="hsroom" data-r="${k}" style="--c:${r[3]}"><span>${r[0]}</span><b>${r[1]}</b><small>${r[2]}</small></button>`;}).join("")}
-        <button class="hsroom" data-r="ava" style="--c:#58b88f"><span>👗</span><b>옷장</b><small>옷 갈아입기</small></button>
+        <button class="hsroom" data-r="ava" style="--c:#58b88f"><span>👗</span><b>옷장</b><small>옷·모자 갈아입기</small></button>
+        <button class="hsroom" data-dex="1" style="--c:#7c6ee6"><span>📖</span><b>병 도감</b><small>모은 카드 보기</small></button>
         <button class="hsroom" data-gp="f" style="--c:#e7774f"><span>🍱</span><b>식당</b><small>음식 문제 풀기</small></button>
         <button class="hsroom" data-gp="s" style="--c:#e9a01f"><span>🛍️</span><b>가게</b><small>마을 꾸미기</small></button></div>
         <div class="hsinfo">${n<4?`오늘 처음 끝낸 놀이마다 마을 별 ⭐ 1개 (오늘 ${n}/4)`:"오늘 받을 수 있는 별은 다 받았어요. 계속 놀아도 돼요!"}</div>`;
-      el.onclick=e=>{const gp=e.target.closest("[data-gp]");if(gp){SFX("pop");goPlace(gp.dataset.gp);return;}const b=e.target.closest("[data-r]");if(!b)return;SFX("pop");if(b.dataset.r==="ava"){editAvatar();return;}HS={room:b.dataset.r};hsDraw();};
+      el.onclick=e=>{const gp=e.target.closest("[data-gp]");if(gp){SFX("pop");goPlace(gp.dataset.gp);return;}if(e.target.closest("[data-dex]")){window.DEX&&DEX.open();return;}const b=e.target.closest("[data-r]");if(!b)return;SFX("pop");if(b.dataset.r==="ava"){editAvatar();return;}HS={room:b.dataset.r};hsDraw();};
       return;}
     ({kit:hsKit,tab:hsTab,bath:hsBath,bed:hsBed})[HS.room](el);
     window.scrollTo({top:0});
