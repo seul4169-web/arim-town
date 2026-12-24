@@ -305,7 +305,16 @@ function encCases(dept,room,day,n){
     return c;});
   R=Math.random;return out;
 }
-return {dxCase:dxCase,encCases:encCases,DZ:DZ,F:F,CC:CC};
+/* 인형 병원: 아림이가 모은 카드(이름 목록) 안에서만 문제를 만들어요 */
+function dollCase(names,used){R=Math.random;used=used||{};const sn=d=>d.n.split("(")[0].trim(),P=DZ.filter(d=>names.includes(sn(d)));if(P.length<3)return null;
+  const m=Math.min(...P.map(d=>used[sn(d)]||0));
+  for(const T of sh(P.filter(d=>(used[sn(d)]||0)===m)).concat(sh(P))){
+    const cc=pk(T.cc),show=sh(T.f).slice(0,2),ok=P.filter(d=>d!==T&&d.tx!==T.tx&&!show.every(k=>has(d,k)));if(ok.length<2)continue;
+    const Ds=sh(ok).sort((a,b)=>(b.cc.includes(cc)?1:0)-(a.cc.includes(cc)?1:0)).slice(0,2);
+    return {n:sn(T),s:pk(CC[cc].v),clues:show.map(k=>pk(F[k].p)),why:T.why,opts:sh([{n:sn(T),ok:1}].concat(Ds.map(D=>{const k=exCands(T,D)[0]||D.f.find(k=>!show.includes(k));return {n:sn(D),tip:`${jo(sn(D),"이라면","라면")} '${jo(F[k].s,"'이","'가")} 있어야 해요. 단서를 다시 봐요 🔎`};}))),
+      tx:sh([{t:T.tx,ok:1}].concat(Ds.map(D=>({t:D.tx,tip:`그건 ${jo(sn(D),"을","를")} 고치는 방법이에요. 다시 생각해 봐요 💭`}))))};}
+  return null;}
+return {dollCase:dollCase,dxCase:dxCase,encCases:encCases,DZ:DZ,F:F,CC:CC};
 })();
 /* 진료실: 오늘의 생성 환자로 바꿔요 (분만실·신생아실은 그대로) */
 setTimeout(function(){try{
@@ -314,7 +323,7 @@ setTimeout(function(){try{
     const L=CLUE.encCases(id,SCN[id].obs.map(o=>o.k),day,6);if(L.length>=3)ECASE[id]=L;});
   try{refresh();}catch(e){}
   /* 도감이 쓰는 목록: 만날 수 있는 병 전부, 진료실 도구 전부 */
-  window.HOSPDEX={dz:CLUE.DZ.map(d=>{const id=d.ds.find(x=>DM[x])||"ped";return {n:d.n.split("(")[0].trim(),k:DM[id].e+" "+DM[id].name,f:DM[id].f,w:d.why};}),
+  window.HOSPDEX={doll:(a,u)=>CLUE.dollCase(a,u),dz:CLUE.DZ.map(d=>{const id=d.ds.find(x=>DM[x])||"ped";return {n:d.n.split("(")[0].trim(),k:DM[id].e+" "+DM[id].name,f:DM[id].f,w:d.why};}),
     baby:["birth","nb"].flatMap(id=>(ECASE[id]||[]).map(c=>({n:String(c.dx[0]).split("(")[0].trim(),k:DM[id].e+" "+DM[id].name,f:DM[id].f,w:c.why}))),
     tools:()=>{const out=[],S={};D.forEach(d=>{((SCN[d.id]||{}).obs||[]).forEach(o=>{const key=(o.lib?"":d.id+":")+o.k;if(S[key])return;S[key]=1;
       out.push({k:key,e:o.e,n:o.name,w:o.look,at:d.e+" "+d.name,got:ocur(d.id,o.k)>=o.q.length&&o.q.length>0,img:o.lib&&typeof H3D!=="undefined"&&H3D[o.k]?"hosp3d/"+o.k+".webp":""});});});return out;}};

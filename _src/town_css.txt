@@ -304,3 +304,17 @@
 .dexpop{position:fixed;inset:0;background:#1d2a3c88;display:none;align-items:center;justify-content:center;z-index:9100;padding:20px}.dexpop.on{display:flex}
 .dexpop .dexcard{width:min(380px,92vw);margin:0}.dexcard .dce img{width:120px;height:120px;object-fit:contain}.dexcard .dce.q{font-size:64px}.dexcard.lock{background:#f6f4fb;border-color:#cfc7e6}.dexcard p{font-size:18px}.dcx{display:inline-block;margin-top:12px;background:#fff;border-radius:99px;padding:6px 20px;color:#7a6f8f;font-size:16px}
 .dexbox .sil{filter:brightness(0);opacity:.2}
+
+/* 2026-12-24 선물 상자 · 인형 병원 */
+.ambov{z-index:9200}
+.dexuse{display:flex;gap:8px;margin:0 0 10px}.dexuse button{flex:1;border:0;border-radius:18px;padding:10px 6px;background:#fdeef4;font-size:30px;font-family:Jua,sans-serif;color:#b0567a;cursor:pointer;box-shadow:0 4px 0 #f5cfde}.dexuse b{display:block;font-size:17px;font-weight:normal}.dexuse small{display:block;font-size:13px;opacity:.85}
+.dexuse #dxGift{background:#f1eef8;color:#8d85a3;box-shadow:0 4px 0 #dcd8e6}.dexuse #dxGift.on{background:linear-gradient(135deg,#ffe28a,#ffc46b);color:#7a4a00;box-shadow:0 4px 0 #e0a33c;animation:ambBeat 1.2s infinite}
+.gbox{border:0;background:none;font-size:150px;line-height:1.1;cursor:pointer}.jig{animation:jig .4s}@keyframes jig{25%{transform:rotate(-9deg) scale(1.08)}75%{transform:rotate(9deg) scale(1.08)}}
+.gpick{display:flex;gap:8px}.gpick button{flex:1;min-width:0;border:3px solid #e3dcfb;border-radius:20px;background:#faf8ff;padding:6px 2px 10px;font-family:Jua,sans-serif;cursor:pointer}.gpick svg{width:100%;max-height:230px;display:block}.gpick b{font-weight:normal;font-size:16px;color:#5b46b3;word-break:keep-all}
+.chipb.lk{opacity:.5}
+.dshelf{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.dfr{position:relative;border:0;border-radius:18px;background:#fff3f7;padding:10px 2px 6px;font-family:Jua,sans-serif;display:flex;flex-direction:column;align-items:center;box-shadow:0 3px 0 #f7cfdd;cursor:pointer}.dfr b{font-weight:normal;font-size:15px;color:#8a4a62}.dfr small{font-size:11px;height:15px}.dfr i{position:absolute;top:0;right:12%;font-style:normal;font-size:22px;z-index:1}.dfr.no{background:#f4f2f7;box-shadow:none;cursor:default}.dfr.no b{color:#c3bccf;padding-bottom:15px}
+.dface{font-size:52px;line-height:1.1}.dface.sil{filter:brightness(0);opacity:.15}.dface.big{font-size:120px}
+.dbed{position:relative;height:200px;margin:26px 0 8px;background:linear-gradient(#ffeef4 0 70%,#f8dfe8 70%);border-radius:22px;overflow:hidden}.dbed>img:first-child{position:absolute;left:50%;bottom:4px;width:270px;transform:translateX(-50%)}.dbed .dface{position:absolute;left:50%;bottom:72px;transform:translateX(-50%);font-size:104px}.dsick{position:absolute;font-style:normal;font-size:40px;left:58%;top:18px}
+.dhug{position:relative;border:0;background:#fff3f7;border-radius:50%;width:220px;height:220px;cursor:pointer}.dhug .dsick{left:60%;top:28px}.dhearts{font-size:30px;margin-top:10px}.dhearts span{opacity:.2;filter:grayscale(1)}.dhearts span.on{opacity:1;filter:none}
+.dclue{font-size:18px;text-align:left;background:#fff;border-radius:12px;padding:8px 10px;margin-top:8px}.dcards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.dcards .ambwait{grid-column:1/-1}.dexc.wrong{opacity:.4}.dexc.right{outline:4px solid #3fb58f}
+.dbig{position:relative;display:inline-block}.dcrown{position:absolute;right:-8px;top:-14px;font-style:normal;font-size:48px}
