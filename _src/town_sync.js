@@ -25,7 +25,11 @@
       const o={};new Set(Object.keys(a).concat(Object.keys(b))).forEach(k=>{o[k]=mg(a[k],b[k],path+"."+k,newer);});return o;}
     return newer?b:a;
   }
-  const mergeAll=(l,r,newer)=>{const o={};KEYS.forEach(k=>{const v=mg(l[k],r[k],k,newer);if(v!==undefined&&v!==null)o[k]=v;});return o;};
+  const mergeAll=(l,r,newer)=>{const o={};KEYS.forEach(k=>{const v=mg(l[k],r[k],k,newer);if(v!==undefined&&v!==null)o[k]=v;});
+    /* 오늘의 책은 날짜(btd)와 책(bti)을 한 짝으로: 더 최근 날짜 쪽 것을 써요 */
+    const a=l["arim-meta"],b=r["arim-meta"],m=o["arim-meta"];
+    if(a&&b&&m&&(a.btd||0)!==(b.btd||0))m.bti=(a.btd||0)>(b.btd||0)?a.bti:b.bti;
+    return o;};
   const url=()=>"https://firestore.googleapis.com/v1/projects/"+cfg.projectId+"/databases/(default)/documents/families/"+code()+"/town/state?key="+encodeURIComponent(cfg.apiKey);
   async function pull(){
     const r=await fetch(url(),{cache:"no-store"});

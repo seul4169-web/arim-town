@@ -366,11 +366,14 @@
       XB=j.books.filter(b=>bOk(b)&&(b.from||"")<=t&&!have.has(b.id)&&(have.add(b.id),true)).sort((a,b)=>(a.from||"")<(b.from||"")?-1:1);}).catch(()=>{});
   }
   const allBooks=()=>BOOKS.concat(XB);
-  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")loadBooks().then(()=>{try{const k=g("pk");if(k&&k.style.display!=="none"&&!SK)drawStudy();}catch(e){}});});
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")loadBooks().then(()=>{try{const k=g("pk");if(k&&k.style.display!=="none"&&(!SK||skDay!==day()))drawStudy();}catch(e){}});});
   /* 오늘의 책: 한 번 읽은 책은 다시 나오지 않아요. 읽을 새 책이 없으면 null */
   const bToday=()=>{const L=allBooks();
-    if(M.btd===day()){const b=L.find(x=>x.id===M.bti);if(b)return b;}
-    const rd=M.br||{},b=L.find(x=>!rd[x.id]);if(!b)return null;
+    /* 2026-12-24: 오늘의 책이라도 '오늘 읽은 책'이나 '아직 안 읽은 책'일 때만 써요. 기기 합치기로 어제 책이 들어와도 새 책으로 넘어가요. M.br 값 = 읽은 날(예전 기록은 1) */
+    const rd=M.br||{};
+    if(M.btd===day()){const b=L.find(x=>x.id===M.bti);if(b&&(!rd[b.id]||rd[b.id]===day()))return b;}
+    const td=L.find(x=>rd[x.id]===day());if(td){M.btd=day();M.bti=td.id;save();return td;}
+    const b=L.find(x=>!rd[x.id]);if(!b)return null;
     M.btd=day();M.bti=b.id;save();return b;};
 
   /* --- 화면 --- */
@@ -379,8 +382,9 @@
   document.body.insertBefore(kp,g("rv"));
   let SK=null;
   const dots=(n,col,t)=>`<span class="skdots">${Array.from({length:t||5},(_,i)=>i).map(i=>`<i style="${i<n?"background:"+col:""}"></i>`).join("")}</span>`;
+  let skDay=0;/* 날이 바뀌면 어제 화면을 닫고 새로 그려요 */
   function drawStudy(){
-    SK=null;const a=sdGet(),done=studied(),el=g("skMain");
+    SK=null;skDay=day();const a=sdGet(),done=studied(),el=g("skMain");
     el.innerHTML=`<img class="banner" src="map/in_study.webp" alt=""><div class="skhead">${done?"💮 오늘 공부 끝! 마을 문이 열렸어요":"네 가지를 다 하면 마을 문이 열려요 🔓"}</div>
       <div class="skgrid">${SKEY.map((k,i)=>`<button class="sksub${a[i]>=SNS[k]?" ok":""}" data-s="${k}" style="--c:${SUB[k][2]}"><span class="e">${SUB[k][0]}</span><b>${SUB[k][1]}</b>${dots(a[i],SUB[k][2],SNS[k])}<small>${a[i]>=SNS[k]?"✅ 다 했어요":k==="b"&&a[i]===0&&!bToday()?"📦 새 책 기다려요":a[i]+" / "+SNS[k]}</small></button>`).join("")}</div>
       <div class="skstamp${done?" on":""}"><span>${done?"💮":"🔒"}</span>${done?"출근 도장 쾅!":"출근 도장"}</div>
@@ -574,7 +578,7 @@
       el.querySelectorAll(".skopt").forEach((x,j)=>{if(j===c.a)x.classList.add("good");else if(!c.bad.includes(j))x.classList.add("dim");});
       let fin=SK.qi+1>=bk.q.length;
       if(!SK.free){const a=sdGet();a[3]=Math.max(a[3],Math.min(SNS.b,SK.qi+1));sdSet(a);}
-      if(fin){M.br=M.br||{};M.br[bk.id]=1;save();}
+      if(fin){M.br=M.br||{};if(!M.br[bk.id]||!SK.free)M.br[bk.id]=day();save();}
       g("skAns").innerHTML=`<div class="skwhy ok"><b>${c.bad.length?"⭕ 찾았다! 책을 잘 살펴봤어요":"⭕ 맞았어요!"}</b><p>${raw[3]}</p></div><button class="hbtn" id="skGo" style="background:${S[2]}">${fin?"다 읽었어요 ✅":"다음 문제 ▶"}</button>`;
       g("skGo").onclick=()=>{if(fin){skFinish();}else{SK.qi++;SK.cur=null;drawBQ();}};
       g("skGo").scrollIntoView({block:"nearest",behavior:"smooth"});
