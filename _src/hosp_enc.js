@@ -234,7 +234,7 @@ function patG(x,y,p,happy){
   const s=p.big?1:.84;
   return `<g transform="translate(${x},${y}) scale(${s})"><g class="pat${happy?" happy":""}">${blk(0,0,{shirt:p.shirt,hair:p.blond?"#e6c36a":p.gray?"#b9b9c2":(p.g==="f"?"#4a3528":"#33302e"),long:p.g==="f",belly:p.mom,happy:happy,sad:!happy,pants:p.big?"#56657a":"#7286a0"})}</g></g>`;
 }
-const evGet=id=>{const v=(st.ev&&st.ev[id])||0;return Math.floor(v/1024)===dnum()?v%1024:0;};
+const evGet=id=>{const v=(st.ev&&st.ev[id])||0;return Math.floor(v/1048576)===dnum()?v%1048576:0;};
 /* 2026-12 개편: 한 번 진료한 환자는 다시 오지 않아요 (st.ed2는 기기끼리 합쳐져요) */
 const ekey=(id,i)=>{const c=(ECASE[id]||[])[i];return c&&c.id?"j:"+c.id:id+":"+i;};
 const edMark=(id,i)=>{(st.ed2=st.ed2||{})[ekey(id,i)]=1;};
@@ -247,7 +247,7 @@ function encStart(id,noEng){
   if(!noEng&&!engSeen[id]&&left.length&&Math.random()<.3){engSeen[id]=1;enc=null;osel=null;sceneMarks(id);$("encb").style.display="none";$("scap").innerHTML="🌍 외국인 환자가 왔어요";
     $("scn").querySelector("#spt").innerHTML=patG((EPOS[id]||[186,142])[0],(EPOS[id]||[186,142])[1],{shirt:"#5aa9e6",g:"m",big:1,blond:1},false);engNew(true,id);return;}
   if(!left.length){enc=null;osel=null;$("scn").querySelector("#spt").innerHTML="";sceneMarks(id);
-    $("obox").innerHTML=`<div class="closed"><div class="moon">🌙</div><h3>진료 시간이 끝났어요</h3><p>${DM[id].name}에 온 환자를 모두 진료했어요.<br>같은 환자는 다시 오지 않아요. 새 환자는 월요일에 찾아와요.</p><p class="sm">진료실의 물건은 계속 살펴볼 수 있어요 🔎</p></div>`;return;}
+    $("obox").innerHTML=`<div class="closed"><div class="moon">🌙</div><h3>진료 시간이 끝났어요</h3><p>${DM[id].name}에 온 환자를 모두 진료했어요.<br>${DM[id].f>0?"새 환자는 내일 또 찾아와요.":"같은 환자는 다시 오지 않아요."}</p><p class="sm">진료실의 물건은 계속 살펴볼 수 있어요 🔎</p></div>`;return;}
   let cand=left.filter(i=>i!==encLast[id]);if(!cand.length)cand=left;
   const ci=pick(cand);encLast[id]=ci;const c=L[ci],nm=pick(PNAME),big=!!(c.mom||c.ad||c.gray);
   enc={id:id,ci:ci,c:c,step:0,p:{n:nm[0],g:c.mom?"f":nm[1],age:pick(PAGE),shirt:pick(SHIRT),mom:!!c.mom&&(!c.who||c.who==="아기 엄마"),gray:c.gray,big:big},cc:pick(c.cc),asks:shuffle(c.ask.map((a,i)=>i)),asked:[],used:[],chart:[],w:0,key:0,good:0,say:null,note:null,dxo:shuffle(c.dx.map((x,i)=>i)),txo:shuffle(c.tx.map((x,i)=>i)),lock:0};
@@ -301,7 +301,7 @@ function encExam(k){
 function encDone(e){e.step=6;e.say='"고맙습니다, 선생님!"';
   const tx0=e.c.tx[0]||"";if(/입원|수술/.test(tx0)&&!/전화/.test(tx0)){const nm=e.c.who||e.p.n,L=(st.adm||[]).filter(x=>x.d===dnum()&&x.n!==nm);
     L.push({n:nm,g:e.p.g,gray:!!e.p.gray,why:String(e.c.dx[0]).split("(")[0]+" 때문에 입원했어요",d:dnum()});st.adm=L.slice(-2);e.adm=1;}
-  st.en=(st.en||0)+1;(st.ec=st.ec||{})[e.id]=(st.ec[e.id]||0)+1;(st.ev=st.ev||{})[e.id]=dnum()*1024+(evGet(e.id)|1<<e.ci);edMark(e.id,e.ci);schBump("enc");save();refresh();try{window.DEX&&DEX.add(String(e.c.dx[0]).split("(")[0].trim(),DM[e.id]?DM[e.id].e+" "+DM[e.id].name:"🏥 병원",e.c.why);}catch(_){}
+  st.en=(st.en||0)+1;(st.ec=st.ec||{})[e.id]=(st.ec[e.id]||0)+1;(st.ev=st.ev||{})[e.id]=dnum()*1048576+(evGet(e.id)|1<<e.ci);edMark(e.id,e.ci);schBump("enc");save();refresh();try{window.DEX&&DEX.add(String(e.c.dx[0]).split("(")[0].trim(),DM[e.id]?DM[e.id].e+" "+DM[e.id].name:"🏥 병원",e.c.why);}catch(_){}
   $("scn").querySelector("#spt").innerHTML=patG((EPOS[e.id]||[186,142])[0],(EPOS[e.id]||[186,142])[1],e.p,true);
   sceneMarks(e.id);encDraw();}
 function encAct(b){
@@ -327,7 +327,7 @@ function encAct(b){
     if(b.classList.contains("wrong")||b.classList.contains("right"))return;
     if(b.dataset.k==="0"){b.classList.add("right");e.lock=1;
       setTimeout(()=>{if(enc!==e)return;e.lock=0;e.step=6;e.say='"고맙습니다, 선생님!"';
-        st.en=(st.en||0)+1;(st.ec=st.ec||{})[e.id]=(st.ec[e.id]||0)+1;(st.ev=st.ev||{})[e.id]=dnum()*1024+(evGet(e.id)|1<<e.ci);edMark(e.id,e.ci);schBump("enc");save();refresh();try{window.DEX&&DEX.add(String(e.c.dx[0]).split("(")[0].trim(),DM[e.id]?DM[e.id].e+" "+DM[e.id].name:"🏥 병원",e.c.why);}catch(_){}
+        st.en=(st.en||0)+1;(st.ec=st.ec||{})[e.id]=(st.ec[e.id]||0)+1;(st.ev=st.ev||{})[e.id]=dnum()*1048576+(evGet(e.id)|1<<e.ci);edMark(e.id,e.ci);schBump("enc");save();refresh();try{window.DEX&&DEX.add(String(e.c.dx[0]).split("(")[0].trim(),DM[e.id]?DM[e.id].e+" "+DM[e.id].name:"🏥 병원",e.c.why);}catch(_){}
         $("scn").querySelector("#spt").innerHTML=patG((EPOS[e.id]||[186,142])[0],(EPOS[e.id]||[186,142])[1],e.p,true);
         sceneMarks(e.id);encDraw();},700);
     }else{e.w++;b.classList.add("wrong");$("emsg").textContent="천천히 다시 생각해 볼까? 💭";}

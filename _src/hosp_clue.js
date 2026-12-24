@@ -23,10 +23,50 @@ const CC={
  loose:{s:"흔들리는 이",v:["이가 흔들려요.","앞니가 흔들흔들해요.","이가 이상해요."]},
  shake:{s:"몸 떨림",v:["아이가 갑자기 몸을 떨었어요.","아이가 갑자기 눈이 돌아가고 떨었어요.","갑자기 정신을 잃고 떨었어요."]},
  dizzy:{s:"어지러움",v:["어지러워요.","머리가 핑 돌아요.","힘이 없고 어지러워요."]},
+ lump:{s:"볼록 튀어나옴",v:["몸에 뭔가 볼록 났어요.","만지면 볼록한 것이 있어요.","못 보던 것이 볼록 튀어나왔어요."]},
+ foot:{s:"발 불편함",v:["걸을 때 발이 불편해요.","발이 이상하대요.","신발을 신으면 발이 싫대요."]},
+ mouth:{s:"입안 아픔",v:["입안이 아파요.","밥 먹을 때 입안이 따가워요.","입이 아파서 밥을 안 먹어요."]},
  breath:{s:"숨참",v:["숨쉬기가 힘들어요.","숨이 차요.","숨을 쉴 때 쌕쌕거려요."]}
 };
 /* 단서: t=진단 회의실 검사, x=진료실 도구(앞에 있는 것부터), g=물어보기 종류, q=물어볼 말, p=있을 때, n=없을 때, s=짧은 이름 */
 const F={
+ /* 2026-12-24 도감 늘리기: 새 병의 단서 */
+ wartDot:{t:"skin",x:["lens","bed"],p:["까끌까끌하고 딱딱한 작은 혹에 까만 점이 콕콕 보여요."],n:"까만 점이 있는 딱딱한 혹은 없어요.",s:"까만 점이 있는 딱딱한 혹"},
+ navel:{t:"skin",x:["lens","bed"],p:["살색의 동그란 알갱이 가운데가 배꼽처럼 쏙 들어가 있어요."],n:"가운데가 쏙 들어간 알갱이는 없어요.",s:"배꼽처럼 들어간 알갱이"},
+ pusLump:{t:"skin",x:["lens","bed"],p:["빨갛고 뜨끈한 혹 가운데에 노란 고름이 보여요. 누르면 아파요."],n:"고름이 든 혹은 없어요.",s:"노란 고름이 든 뜨끈한 혹"},
+ groin:{t:"skin",x:["bed"],p:["사타구니가 힘줄 때 볼록 나왔다가 누우면 쏙 들어가요."],n:"사타구니는 볼록하지 않아요.",s:"누우면 들어가는 사타구니 혹"},
+ cry:{t:"ask",g:"mod",q:"언제 더 볼록해져요?",p:["울거나 기침할 때 더 볼록해져요."],n:"언제나 크기가 똑같아요.",s:"울 때 더 볼록해짐"},
+ cheek:{t:"skin",x:["bed","lens"],p:["귀 밑 볼이 양쪽 다 퉁퉁 부었어요. 씹을 때 아파해요."],n:"볼은 붓지 않았어요.",s:"귀 밑이 퉁퉁 부은 볼"},
+ toePeel:{t:"skin",x:["lens","bed"],p:["발가락 사이가 하얗게 벗겨지고 가려워해요."],n:"발가락 사이는 깨끗해요.",s:"하얗게 벗겨진 발가락 사이"},
+ wetSock:{t:"ask",g:"hab",q:"양말과 신발은 어떻게 신어요?",p:["땀에 젖은 양말을 하루 종일 신고 있었어요."],n:"보송보송한 양말로 자주 갈아 신어요.",s:"젖은 양말을 오래 신음"},
+ nailIn:{t:"skin",x:["lens","bed"],p:["엄지발톱 모서리가 살을 파고들어 빨갛게 부었어요."],n:"발톱은 살을 파고들지 않았어요.",s:"살을 파고든 발톱"},
+ roundCut:{t:"ask",g:"hab",q:"발톱은 어떻게 깎아요?",p:["모서리까지 둥글고 아주 짧게 깎았어요."],n:"발톱은 일자로 알맞게 깎아요.",s:"너무 짧게 깎은 발톱"},
+ corn:{t:"skin",x:["lens","bed"],p:["발가락 위에 굳은살이 있고 가운데에 단단한 심이 보여요."],n:"단단한 굳은살은 없어요.",s:"심이 있는 굳은살"},
+ tightShoe:{t:"ask",g:"hab",q:"어떤 신발을 신어요?",p:["작아진 신발을 꽉 끼게 신고 다녔어요."],n:"발에 잘 맞는 신발을 신어요.",s:"꽉 끼는 신발"},
+ splinter:{t:"skin",x:["lens","bed"],p:["발바닥에 작은 나무 가시가 콕 박혀 있어요."],n:"박힌 가시는 없어요.",s:"발바닥에 박힌 가시"},
+ bareFoot:{t:"ask",g:"inj",q:"어떻게 하다가 그랬어요?",p:["맨발로 나무 마루를 뛰어다녔어요."],n:"맨발로 다닌 적은 없어요.",s:"맨발로 뛰어다님"},
+ nits:{t:"skin",x:["lens","bed"],p:["머리카락에 하얀 알이 딱 붙어서 안 떨어져요."],n:"머리카락에 붙은 하얀 알은 없어요.",s:"머리카락에 붙은 하얀 알"},
+ nightButt:{t:"ask",g:"loc",q:"어디가, 언제 제일 가려워요?",p:["밤에 자려고 누우면 엉덩이가 가려워요."],n:"엉덩이는 가렵지 않아요.",s:"밤에 가려운 엉덩이"},
+ tapeEgg:{t:"skin",x:["lens","bed"],p:["엉덩이에 붙였다 뗀 테이프에서 아주 작은 벌레 알이 보여요."],n:"테이프 검사에서 벌레 알은 없어요.",s:"테이프에 붙은 벌레 알"},
+ nightLeg:{t:"ask",g:"mod",q:"언제 더 아파요?",p:["밤에만 두 다리가 다 아프고, 아침이면 멀쩡하게 뛰어놀아요."],n:"밤낮없이 늘 아파해요.",s:"밤에만 아프고 아침엔 멀쩡함"},
+ legOk:{t:"skin",x:["bed"],p:["다리가 붓거나 빨갛지 않고, 눌러도 아파하지 않아요."],n:"눌러 보면 아파하는 데가 있어요.",s:"겉으로는 멀쩡한 다리"},
+ doorPinch:{t:"ask",g:"inj",q:"어떻게 다쳤어요?",p:["방문을 닫다가 문틈에 손가락이 끼었어요."],n:"문틈에 낀 적은 없어요.",s:"문틈에 낀 손가락"},
+ blackNail:{t:"skin",x:["bed","lens"],p:["손톱 밑이 까맣게 멍들었어요. 손가락은 잘 움직여요."],n:"손톱 밑에 멍은 없어요.",s:"손톱 밑의 까만 멍"},
+ beanNose:{t:"look",x:["light","oto"],p:["한쪽 콧속에 동그란 콩이 끼어 있어요."],n:"콧속에 낀 것은 없어요.",s:"콧속에 낀 콩"},
+ oneNose:{t:"ask",g:"loc",q:"콧물은 어느 쪽에서 나와요?",p:["한쪽 코에서만 냄새 나는 콧물이 나요."],n:"양쪽 코에서 똑같이 나와요.",s:"한쪽에서만 나는 콧물"},
+ fishBone:{t:"look",x:["light","tongue"],p:["편도 옆에 가느다란 생선 가시가 박혀 있어요."],n:"목 안에 박힌 가시는 없어요.",s:"목에 박힌 가시"},
+ ateFish:{t:"ask",g:"eat",q:"아프기 전에 무엇을 먹었어요?",p:["저녁에 생선구이를 먹다가 갑자기 그랬어요."],n:"부드러운 죽만 먹었어요.",s:"생선을 먹은 뒤"},
+ oneSore:{t:"look",x:["mirror","light","tongue"],p:["입술 안쪽에 하얗고 동그란 상처가 하나 있어요."],n:"입술 안쪽에 동그란 상처는 없어요.",s:"입술 안쪽의 하얀 상처 하나"},
+ tired:{t:"ask",g:"hab",q:"요즘 푹 쉬었어요?",p:["잠을 잘 못 자서 많이 피곤했어요."],n:"잠은 푹 잘 잤어요.",s:"잠이 모자라 피곤함"},
+ sunSkin:{t:"skin",x:["lens","bed"],p:["옷으로 안 가린 어깨와 콧등만 빨갛고 따끔거려요."],n:"햇볕을 받은 곳만 빨갛지는 않아요.",s:"햇볕 받은 곳만 빨간 피부"},
+ beach:{t:"ask",g:"hab",q:"요즘 무엇을 하며 놀았어요?",p:["선크림을 안 바르고 바닷가에서 하루 종일 놀았어요."],n:"햇볕을 오래 쬔 적은 없어요.",s:"햇볕을 오래 쬠"},
+ longCar:{t:"ask",g:"on",q:"아프기 전에 무엇을 했어요?",p:["구불구불한 산길로 차를 오래 탔어요."],n:"차를 탄 적은 없어요.",s:"차를 오래 탐"},
+ restOk:{t:"ask",g:"mod",q:"쉬면 어때요?",p:["차에서 내려 바람을 쐬니 금방 괜찮아졌어요."],n:"쉬어도 똑같이 아파요.",s:"내리면 금방 나음"},
+ pale:{t:"skin",x:["bed","lens"],p:["얼굴이 하얗고 눈꺼풀 안쪽도 하얘요."],n:"얼굴빛은 발그레해요.",s:"하얀 얼굴과 눈꺼풀"},
+ noMeat:{t:"ask",g:"eat",q:"평소에 무엇을 잘 먹어요?",p:["고기와 채소는 안 먹고 우유만 많이 마셔요."],n:"고기와 채소를 골고루 먹어요.",s:"고기와 채소를 안 먹음"},
+ redLow:{t:"blood",x:["tubes"],p:["피검사에서 산소를 나르는 빨간 피 세포가 모자라요."],n:"피검사에서 빨간 피 세포는 넉넉해요.",s:"모자란 빨간 피 세포"},
+ drift:{t:"look",x:["light"],p:["한쪽 눈동자가 바깥으로 몰려 있어요."],n:"두 눈동자가 나란히 앞을 봐요.",s:"한쪽으로 몰린 눈동자"},
+ tilt:{t:"ask",g:"hab",q:"볼 때 어떻게 해요?",p:["한쪽 눈을 감거나 고개를 갸우뚱하고 봐요."],n:"고개를 똑바로 하고 봐요.",s:"고개를 갸우뚱하고 봄"},
  mouthsore:{t:"look",x:["tongue","light","mirror"],p:["입안과 혀에 작은 헌 곳이 여러 개 있어요.","입천장에 하얗게 헌 곳이 몇 개 보여요."],n:"입안은 깨끗해요.",s:"입안의 헌 곳"},
  palm:{t:"skin",x:["lens","bed"],p:["손바닥과 발바닥에 작은 물집이 있어요.","손바닥, 발바닥, 엉덩이에 작은 물집이 콕콕 있어요."],n:"손바닥과 발바닥은 깨끗해요.",s:"손바닥·발바닥 물집"},
  trunk:{t:"skin",x:["lens","bed"],p:["배와 등, 머리카락 속까지 물집이 퍼져 있어요.","가슴과 등에 물집이 가장 많아요."],n:"배와 등에는 물집이 없어요.",s:"배와 등의 물집"},
@@ -117,7 +157,27 @@ const F={
 };
 /* 병: n 이름, ds 진료과, cc 주호소, f 단서, tx 치료, why 설명, baby 아기 환자 */
 const DZ=[
- {n:"수족구병",ds:["ped","derm"],cc:["blister","rash","fever"],f:["mouthsore","palm","mildfev","friends"],tx:"물을 자주 마시며 쉬어요",why:"손·발·입에 함께 물집이 생기면 수족구병이에요. 물을 자주 마시며 쉬면 일주일쯤 뒤 나아요."},
+ {n:"사마귀",ds:["derm"],cc:["lump","foot"],f:["wartDot"],tx:"차갑게 얼려서 떼어 내요",why:"까만 점이 콕콕 보이는 딱딱한 혹은 바이러스가 만든 사마귀예요. 뜯으면 옆으로 옮아요."},
+ {n:"물사마귀",ds:["derm","ped"],cc:["lump","itch"],f:["navel","friends"],tx:"뜯지 않고 병원에서 없애요",why:"가운데가 배꼽처럼 쏙 들어간 알갱이는 물사마귀예요. 긁으면 번지니 뜯지 않아요."},
+ {n:"종기",ds:["derm","gs"],cc:["lump"],f:["pusLump"],tx:"고름을 빼고 깨끗이 소독해요",why:"균이 털구멍으로 들어가 고름 주머니가 생긴 것이 종기예요. 손으로 짜지 않아요."},
+ {n:"탈장",ds:["gs"],cc:["lump"],f:["groin","cry"],tx:"수술로 벌어진 틈을 막아요",why:"배 벽의 틈으로 창자가 볼록 나왔다 들어가는 것이 탈장이에요. 수술로 틈을 막아요."},
+ {n:"볼거리",ds:["ped","ent"],cc:["lump","fever","ear"],f:["cheek","mildfev","friends"],tx:"부드러운 음식을 먹고 쉬어요",why:"침을 만드는 침샘이 바이러스 때문에 부으면 볼이 볼록해져요. 예방주사로 막을 수 있어요."},
+ {n:"무좀",ds:["derm"],cc:["foot","itch"],f:["toePeel","wetSock"],tx:"곰팡이 잡는 연고를 발라요",why:"축축한 발가락 사이에 곰팡이가 살면 무좀이에요. 발을 씻고 잘 말려요."},
+ {n:"파고든 발톱",ds:["derm","gs"],cc:["foot"],f:["nailIn","roundCut"],tx:"발톱 모서리를 살에서 빼 줘요",why:"발톱을 너무 짧고 둥글게 깎으면 살을 파고들어요. 발톱은 일자로 깎아요."},
+ {n:"티눈",ds:["derm"],cc:["foot"],f:["corn","tightShoe"],tx:"편한 신발로 바꾸고 심을 빼요",why:"꽉 끼는 신발에 자꾸 눌리면 단단한 심이 생겨요. 발에 맞는 신발을 신어요."},
+ {n:"가시 박힘",ds:["er","derm"],cc:["foot"],f:["splinter","bareFoot"],tx:"소독한 핀셋으로 가시를 빼요",why:"맨발로 뛰다 가시가 박혔어요. 깨끗한 핀셋으로 박힌 방향 그대로 빼요."},
+ {n:"머릿니",ds:["derm","ped"],cc:["itch"],f:["nits","friends"],tx:"참빗으로 빗고 약 샴푸를 써요",why:"머리카락에 딱 붙은 하얀 알은 머릿니 알이에요. 더러워서가 아니라 옮아서 생겨요."},
+ {n:"요충",ds:["ped"],cc:["itch"],f:["nightButt","tapeEgg","friends"],tx:"온 가족이 구충제를 먹어요",why:"요충은 밤에 나와 알을 낳는 작은 벌레예요. 손을 잘 씻고 가족이 함께 약을 먹어요."},
+ {n:"성장통",ds:["os","ped"],cc:["limb"],f:["nightLeg","legOk"],tx:"다리를 살살 주물러 줘요",why:"밤에만 두 다리가 아프고 아침이면 멀쩡한 것이 성장통이에요. 크면서 저절로 사라져요."},
+ {n:"손톱 밑 멍",ds:["os","er"],cc:["limb"],f:["doorPinch","blackNail"],tx:"차갑게 하고 손을 높이 들어요",why:"문틈에 끼면 손톱 밑 핏줄이 터져 까맣게 멍들어요. 새 손톱이 자라며 밀려 나가요."},
+ {n:"콧속에 낀 콩",ds:["ent","er"],cc:["nose"],f:["beanNose","oneNose"],tx:"기구로 콩을 꺼내요",why:"한쪽 코에서만 냄새 나는 콧물이 나면 무언가 끼었을 수 있어요. 손가락으로 파지 않아요."},
+ {n:"목에 걸린 가시",ds:["ent","er"],cc:["throat"],f:["fishBone","ateFish"],tx:"긴 핀셋으로 가시를 꺼내요",why:"생선 가시가 걸리면 밥을 꿀꺽 삼키지 말고 병원에서 빼요. 더 깊이 박힐 수 있어요."},
+ {n:"입병",ds:["dent","ent","ped"],cc:["mouth"],f:["oneSore","tired"],tx:"입병 연고를 바르고 푹 자요",why:"피곤할 때 입안에 하얗고 동그란 상처가 생기는 것이 입병이에요. 푹 쉬면 나아요."},
+ {n:"햇볕 화상",ds:["derm","er"],cc:["rash"],f:["sunSkin","beach"],tx:"시원한 물수건을 대 줘요",why:"햇볕을 오래 쬐면 피부도 데어요. 모자와 선크림이 피부를 지켜 줘요."},
+ {n:"차멀미",ds:["ped","er"],cc:["vomit","dizzy"],f:["longCar","restOk"],tx:"먼 곳을 보며 바람을 쐬어요",why:"눈과 귀가 느끼는 흔들림이 서로 달라서 어지러운 것이 멀미예요. 먼 곳을 보면 나아요."},
+ {n:"빈혈",ds:["ped"],cc:["dizzy"],f:["pale","noMeat","redLow"],tx:"철이 든 약과 고기를 먹어요",why:"산소를 나르는 빨간 피 세포가 모자라면 얼굴이 하얘지고 어지러워요. 철이 필요해요."},
+ {n:"사시",ds:["eye"],cc:["blur"],f:["drift","tilt"],tx:"안대로 약한 눈을 훈련해요",why:"두 눈이 서로 다른 곳을 보는 것이 사시예요. 일찍 찾으면 눈을 튼튼하게 키울 수 있어요."},
+ {n:"수족구병",ds:["ped","derm"],cc:["blister","rash","fever","mouth"],f:["mouthsore","palm","mildfev","friends"],tx:"물을 자주 마시며 쉬어요",why:"손·발·입에 함께 물집이 생기면 수족구병이에요. 물을 자주 마시며 쉬면 일주일쯤 뒤 나아요."},
  {n:"수두",ds:["ped","derm"],cc:["blister","itch","rash"],f:["trunk","crust","mildfev","friends"],tx:"긁지 않게 손톱을 깎고 쉬어요",why:"새 물집과 딱지가 섞여 배와 등에 퍼지면 수두예요. 긁지 않게 해요."},
  {n:"두드러기",ds:["alg","derm","er"],cc:["itch","rash"],f:["wheal","shrimp"],tx:"알레르기 약을 먹어요",why:"특별한 음식을 먹은 뒤 볼록한 덩어리가 생겼다 사라지면 두드러기예요."},
  {n:"아토피 피부염",ds:["derm","alg","ped"],cc:["itch","rash"],f:["dryfold","chronic"],tx:"보습제를 하루 여러 번 발라요",why:"접히는 곳 살갗이 거칠고 오래 되풀이되면 아토피 피부염이에요. 촉촉하게 지켜 줘요."},
@@ -126,7 +186,7 @@ const DZ=[
  {n:"땀띠",ds:["derm","ped"],cc:["itch","rash"],f:["sweat","tinyDots"],tx:"시원하게 하고 땀을 닦아 줘요",why:"땀이 빠져나가지 못하면 땀 차는 곳에 좁쌀 같은 점이 생겨요. 시원하게 해 주면 나아요."},
  {n:"중이염",ds:["ent","ped"],cc:["ear","fever"],f:["drumRed","afterCold","mildfev"],tx:"먹는 항생제를 먹어요",why:"감기 뒤에 고막이 빨갛게 부으면 중이염이에요. 코와 귀는 관으로 이어져 있어요."},
  {n:"외이도염",ds:["ent"],cc:["ear"],f:["pullEar","swim"],tx:"귀에 넣는 약을 써요",why:"물놀이 뒤 귓구멍이 붓고 귓바퀴를 당기면 아프면 외이도염이에요. 귀를 말려 줘요."},
- {n:"귀지 막힘",ds:["ent"],cc:["ear"],f:["earwax","hearLess"],tx:"귀지를 부드럽게 해서 빼내요",why:"귀지가 귓구멍을 막으면 소리가 먹먹해요. 면봉으로 깊이 후비지 말고 병원에서 빼요."},
+ {n:"귀지 막힘",ds:["ent"],cc:["ear"],f:["earwax","hearLess"],tx:"부드럽게 해서 빼내요",why:"귀지가 귓구멍을 막으면 소리가 먹먹해요. 면봉으로 깊이 후비지 말고 병원에서 빼요."},
  {n:"편도염",ds:["ent","ped"],cc:["throat","fever"],f:["tonsil","highfev"],tx:"목에 맞는 항생제를 먹어요",why:"편도가 붓고 하얀 점이 붙고 열이 높으면 편도염이에요."},
  {n:"감기",ds:["ped","ent"],cc:["nose","cough","throat","fever"],f:["clearNose","mildfev","friends"],tx:"물을 마시고 푹 쉬어요",why:"맑은 콧물, 조금 나는 열은 감기의 모습이에요. 푹 쉬면 스스로 나아요."},
  {n:"독감",ds:["ped","pul"],cc:["fever","cough"],f:["highfev","bodyAche","fluSwab"],tx:"독감 바이러스 약을 먹어요",why:"갑자기 높은 열과 온몸이 쑤시면 독감을 생각해요. 코 면봉 검사로 확인해요."},
@@ -134,7 +194,7 @@ const DZ=[
  {n:"천식",ds:["pul","alg","er"],cc:["cough","breath"],f:["wheeze","nightDust","chronic"],tx:"흡입기로 숨길을 넓혀요",why:"밤이나 운동 뒤 쌕쌕 소리가 되풀이되면 숨길이 좁아지는 천식이에요."},
  {n:"크룹",ds:["pul","ped","er"],cc:["cough","breath"],f:["bark","mildfev"],tx:"촉촉한 공기를 쐬어 줘요",why:"목소리가 쉬고 컹컹 기침을 하면 목 아래가 부은 크룹이에요."},
  {n:"부비동염(축농증)",ds:["ent"],cc:["nose","head"],f:["yellowNose","sinusImg"],tx:"코를 씻고 약을 먹어요",why:"누런 콧물이 열흘 넘게 나오고 코 옆 빈 곳이 뿌옇게 차면 부비동염이에요."},
- {n:"알레르기 비염",ds:["alg","ent"],cc:["nose"],f:["clearNose","sneezeMorning","chronic"],tx:"코에 뿌리는 알레르기 약을 써요",why:"열 없이 맑은 콧물과 재채기가 아침·먼지에 되풀이되면 알레르기 비염이에요."},
+ {n:"알레르기 비염",ds:["alg","ent"],cc:["nose"],f:["clearNose","sneezeMorning","chronic"],tx:"코에 뿌리는 약을 써요",why:"열 없이 맑은 콧물과 재채기가 아침·먼지에 되풀이되면 알레르기 비염이에요."},
  {n:"충수염",ds:["gs","rad","er"],cc:["belly","vomit"],f:["rlq","appUsg","bent","mildfev"],tx:"수술로 부은 충수를 떼어 내요",why:"아픔이 오른쪽 아래 배로 옮겨 가고 충수가 부어 있으면 충수염이에요."},
  {n:"장염",ds:["ped","er"],cc:["belly","vomit","fever"],f:["watery","friends","mildfev"],tx:"물을 조금씩 자주 마셔요",why:"물 같은 설사와 토하기는 장에 바이러스가 들어간 장염이에요. 물을 채워 줘요."},
  {n:"식중독",ds:["er","ped"],cc:["vomit","belly"],f:["family","watery"],tx:"물을 마시며 장을 쉬게 해요",why:"같은 음식을 먹은 사람이 함께 아프면 상한 음식 때문인 식중독이에요."},
@@ -153,13 +213,13 @@ const DZ=[
  {n:"눈 피로",ds:["eye"],cc:["blur","redeye"],f:["screen","dryEye"],tx:"화면을 끄고 눈을 쉬게 해요",why:"화면을 오래 보면 눈을 덜 깜빡여 뻑뻑하고 흐려져요. 20분마다 먼 곳을 보며 쉬어요."},
  {n:"눈 이물",ds:["eye","er"],cc:["redeye"],f:["sand","grain"],tx:"깨끗한 물로 씻어 내요",why:"눈에 들어간 모래는 비비지 말고 깨끗한 물로 씻어 내요."},
  {n:"충치",ds:["dent","rad"],cc:["tooth"],f:["hole","sweet","noBrush","toothImg"],tx:"썩은 곳을 긁어 내고 메워요",why:"까만 구멍과 단것에 찌릿한 아픔은 충치예요. 자기 전 양치가 제일 중요해요."},
- {n:"잇몸염",ds:["dent"],cc:["tooth"],f:["gum","noBrush"],tx:"칫솔질과 치실을 꼼꼼히 해요",why:"잇몸이 붓고 피가 나면 잇몸염이에요. 꼼꼼한 칫솔질로 나아요."},
+ {n:"잇몸염",ds:["dent"],cc:["tooth","mouth"],f:["gum","noBrush"],tx:"칫솔질과 치실을 꼼꼼히 해요",why:"잇몸이 붓고 피가 나면 잇몸염이에요. 꼼꼼한 칫솔질로 나아요."},
  {n:"이 깨짐",ds:["dent","er"],cc:["tooth","loose"],f:["hitTooth","chip"],tx:"이 색깔 재료로 깨진 곳을 붙여요",why:"부딪쳐서 깨진 이는 이 색깔 재료로 메워 줄 수 있어요."},
  {n:"앞니 흔들림(다침)",ds:["dent","er"],cc:["loose","tooth"],f:["hitTooth","wobble"],tx:"옆 이에 묶어 단단히 고정해요",why:"부딪쳐 흔들리는 이는 옆 이에 묶어 두면 다시 단단해져요."},
  {n:"젖니 갈이",ds:["dent"],cc:["loose"],f:["seven","newTooth"],tx:"저절로 빠질 때까지 기다려요",why:"아래에서 새 이가 올라오면 젖니가 자연스럽게 흔들려요. 병이 아니에요!"},
  {n:"열성 경련",ds:["neu","ped","er"],cc:["shake","fever"],f:["feverShake","highfev"],tx:"열을 내리고 곁에서 지켜봐요",why:"열이 오를 때 짧게 떨고 금방 괜찮아지면 열성 경련이에요. 커 가며 사라져요.",baby:1},
  {n:"뇌전증",ds:["neu"],cc:["shake"],f:["repeatShake","eegSpike"],tx:"뇌전증 약을 꾸준히 먹어요",why:"열 없이 떨림이 되풀이되고 뇌파에 뾰족한 파도가 보이면 뇌전증이에요. 약으로 막을 수 있어요."},
- {n:"편두통",ds:["neu"],cc:["head","vomit"],f:["oneSide","lightHate","famMig"],tx:"어두운 곳에서 쉬고 약을 먹어요",why:"한쪽 머리가 쿵쿵 아프고 빛과 소리가 싫으면 편두통이에요. 가족에게서 닮기도 해요."},
+ {n:"편두통",ds:["neu"],cc:["head","vomit"],f:["oneSide","lightHate","famMig"],tx:"어두운 곳에서 쉬어요",why:"한쪽 머리가 쿵쿵 아프고 빛과 소리가 싫으면 편두통이에요. 가족에게서 닮기도 해요."},
  {n:"아나필락시스",ds:["er","alg"],cc:["breath","rash","itch"],f:["shrimp","lips","wheeze","lowBp"],tx:"에피네프린 주사를 바로 맞아요",why:"음식을 먹고 입술이 붓고 숨이 차고 혈압이 떨어지면 아주 위험한 알레르기예요. 바로 주사를 맞아요."},
  {n:"열탈진",ds:["er","ped"],cc:["dizzy","vomit"],f:["hotPlay","sweatySkin","noWater"],tx:"그늘에 눕히고 물을 줘요",why:"더운 곳에서 오래 뛰고 물을 못 마시면 열탈진이 와요. 시원한 곳에서 물을 채워요."},
  {n:"저혈당",ds:["er","ped"],cc:["dizzy","shake"],f:["skipMeal","sugarLow"],tx:"달콤한 주스를 바로 마셔요",why:"밥을 거르면 피 속 설탕이 모자라 힘이 빠지고 떨려요. 단것을 먹으면 금방 나아요."}
@@ -180,16 +240,19 @@ function rivals(T,cc,n){
   L.forEach(d=>{if(out.length<n&&!out.some(o=>o.tx===d.tx||o.n===d.n))out.push(d);});return out;}
 /* 비슷한 병이 2개 이상 있는 주호소를 골라요 */
 const bestCC=T=>{const L=sh(T.cc);return L.find(c=>rivals(T,c,3).length>=2)||L[0];};
-const exCands=(T,D)=>{const G=T.f.map(grp);return D.f.filter(k=>!has(T,k)&&F[k].n&&!G.includes(grp(k)));};
+const exCands=(T,D)=>{const G=T.f.map(grp);const L=D.f.filter(k=>!has(T,k)&&F[k].n&&!G.includes(grp(k)));return L.length?L:exSame(T,D);};
+/* 같은 질문·체온에 다른 답: 이 환자의 대답이 곧 가려낼 단서예요 */
+const exSame=(T,D)=>{const G=T.f.map(grp);return D.f.filter(k=>!has(T,k)&&G.includes(grp(k))&&!grp(k).startsWith("k:"));};
 /* 비슷한 병마다 가려낼 단서를 한 번만 정해요 (같은 칸끼리 부딪치지 않게) */
 let EX=new Map();
 function pickEx(T,Ds){EX=new Map();const used=[];Ds.forEach(D=>{const c=exCands(T,D);
+  const free=c.filter(k=>T.f.some(t=>grp(t)===grp(k)));if(free.length){EX.set(D,free[0]);return;}
   const k=c.find(k=>used.includes(k))||sh(c).find(k=>!used.some(u=>grp(u)===grp(k)))||c[0];EX.set(D,k);used.push(k);});}
 const exc=(T,D)=>EX.get(D)||null;
 /* 이 환자의 단서 모음: [단서, 있음/없음] */
 /* 같은 칸(체온, 시력, 같은 질문)에 들어가는 단서는 하나만 — 서로 어긋나는 말이 나오지 않게 */
 const grp=k=>{const f=F[k];return f.t==="temp"||f.t==="eye"?f.t:(f.t==="ask"?"q:"+f.q:"k:"+k);};
-function clues(T,Ds){pickEx(T,Ds);const L=T.f.map(k=>[k,1]);Ds.forEach(D=>{const k=exc(T,D);if(k&&!L.some(x=>x[0]===k))L.push([k,0]);});return L;}
+function clues(T,Ds){pickEx(T,Ds);const L=T.f.map(k=>[k,1]);Ds.forEach(D=>{const k=exc(T,D);if(k&&!L.some(x=>x[0]===k)&&!T.f.some(t=>grp(t)===grp(k)))L.push([k,0]);});return L;}
 const TQ={temp:"열은 재 봤어요?",look:"눈·코·입 안은 어땠어요?",skin:"몸과 피부는 어땠어요?",img:"찍어 둔 사진은 어때요?",steth:"숨소리는 어땠어요?",eye:"시력 검사는 어땠어요?",eeg:"뇌파 검사는 어땠어요?",swab:"면봉 검사는 어땠어요?",blood:"피검사는 어땠어요?",bp:"혈압은 어땠어요?"};
 const ctext=(k,on)=>on?pk(F[k].p):F[k].n;
 /* 왜 그 병이 아닐까: 맞는 까닭 1개 + 단서와 어긋나는 까닭 2개(같은 틀이라 글 길이로 알 수 없어요) */
@@ -199,6 +262,8 @@ function whyNot(T,D,cc){
   return [`${jo(D.n,"이라면","라면")} '${jo(F[ek].s,"'이","'가")} 있어야 하는데, 이 환자에게는 없어요`,
           shared?`${jo(D.n,"이라면","라면")} '${jo(shared,"'이","'가")} 없어야 하는데, 이 환자에게는 있어요`:`${jo(D.n,"이라면","라면")} '${jo(F[ek].s,"'이","'가")} 없어야 하는데, 이 환자에게는 있어요`,
           `${jo(D.n,"이라면","라면")} '${jo(own,"'이","'가")} 있어야 하는데, 이 환자에게는 없어요`];}
+/* 치료 보기: 정답만 길어 보이지 않게, 긴 보기를 하나 꼭 넣어요 */
+const txOpt=(T,Ds)=>{const a=sh(Ds),l=x=>x.tx.replace(/\s/g,"").length,m=a.slice().sort((x,y)=>l(y)-l(x))[0];return sh([m].concat(a.filter(x=>x!==m).slice(0,1))).map(x=>x.tx);};
 const diffLine=(T,D)=>{const ek=exc(T,D);return ek?`${jo(D.n,"이라면","라면")} '${jo(F[ek].s,"'이","'가")} 있어야 해요. 단서를 다시 봐요 🔎`:"단서를 다시 차근차근 읽어 봐요 🔎";};
 
 /* ---------- 진단 회의실 사례 ---------- */
@@ -213,7 +278,7 @@ function dxCase(recent){
   if(!r.ask)r.ask=pk(["어제부터 그랬어요.","오늘 아침부터 그랬어요.","이틀 전부터 그랬어요."]);
   const wi=1+Math.floor(R()*Ds.length),W=whyNot(T,Ds[wi-1],cc);
   const d=T.ds.find(x=>DKEEP.includes(x))||"ped";
-  return {gen:1,s:pk(CC[cc].v),c:[T.n].concat(Ds.map(x=>x.n)),d:d,r:r,ex:T.why,tx:[T.tx].concat(sh(Ds).slice(0,2).map(x=>x.tx)),w:[wi].concat(W),mx:4,
+  return {gen:1,s:pk(CC[cc].v),c:[T.n].concat(Ds.map(x=>x.n)),d:d,r:r,ex:T.why,tx:[T.tx].concat(txOpt(T,Ds)),w:[wi].concat(W),mx:4,
     dxw:Ds.map(D=>diffLine(T,D))};
 }
 /* ---------- 진료실 환자(하루 단위로 정해져요) ---------- */
@@ -233,7 +298,7 @@ function encCases(dept,room,day,n){
       else if(!on||!X(k))addQ("as",TQ[f.t]||"다른 검사 결과는 어때요?",ctext(k,on),"먼저 해 둔 검사 결과도 중요한 단서예요.");});
     [["alg","약 알레르기가 있어요?","없어요.",0,"약을 쓰기 전에 꼭 확인해요."],["med","먹는 약이 있어요?","없어요.",0,"먹는 약이 겹치지 않게 확인해요."]].forEach(x=>{if(ask.length<3)ask.push(x);});
     const two=sh(CC[cc].v).slice(0,2),k=pk(KIDS);
-    const dxo=[T.n].concat(Ds.map(x=>x.n)),txo=[T.tx].concat(sh(Ds).slice(0,2).map(x=>x.tx));
+    const dxo=[T.n].concat(Ds.map(x=>x.n)),txo=[T.tx].concat(txOpt(T,Ds));
     const c={id:"g"+day+"-"+dept+"-"+i,gen:1,ea:Math.min(4,Math.max(2,ask.filter(x=>x[3]).length)),cc:two,ask:ask,ex:ex,dx:dxo,tx:txo,why:T.why,dxw:{},txw:{}};
     Ds.forEach((D,j)=>{c.dxw[j+1]=diffLine(T,D);});txo.forEach((t,j)=>{if(j){const D=DZ.find(d=>d.tx===t);c.txw[j]=`그건 ${D?jo(D.n,"을","를"):"다른 병을"} 치료하는 방법이에요. 이 환자의 병을 다시 생각해 봐요 💭`;}});
     if(T.baby){c.who="아기 엄마";c.mom=1;}
@@ -248,4 +313,9 @@ setTimeout(function(){try{
   ["er","rad","ped","ent","eye","dent","derm","alg","gs","os","neu","pul"].forEach(id=>{if(!SCN[id]||!ECASE[id])return;
     const L=CLUE.encCases(id,SCN[id].obs.map(o=>o.k),day,6);if(L.length>=3)ECASE[id]=L;});
   try{refresh();}catch(e){}
+  /* 도감이 쓰는 목록: 만날 수 있는 병 전부, 진료실 도구 전부 */
+  window.HOSPDEX={dz:CLUE.DZ.map(d=>{const id=d.ds.find(x=>DM[x])||"ped";return {n:d.n.split("(")[0].trim(),k:DM[id].e+" "+DM[id].name,f:DM[id].f,w:d.why};}),
+    baby:["birth","nb"].flatMap(id=>(ECASE[id]||[]).map(c=>({n:String(c.dx[0]).split("(")[0].trim(),k:DM[id].e+" "+DM[id].name,f:DM[id].f,w:c.why}))),
+    tools:()=>{const out=[],S={};D.forEach(d=>{((SCN[d.id]||{}).obs||[]).forEach(o=>{const key=(o.lib?"":d.id+":")+o.k;if(S[key])return;S[key]=1;
+      out.push({k:key,e:o.e,n:o.name,w:o.look,at:d.e+" "+d.name,got:ocur(d.id,o.k)>=o.q.length&&o.q.length>0,img:o.lib&&typeof H3D!=="undefined"&&H3D[o.k]?"hosp3d/"+o.k+".webp":""});});});return out;}};
 }catch(e){console.warn("clue",e);}},0);

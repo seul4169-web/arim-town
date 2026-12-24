@@ -294,3 +294,13 @@
 
 .vopt{display:flex;flex-direction:column;align-items:center;line-height:1.1}.vopt b{font-size:34px}.vopt small{font-size:15px;font-family:Jua,sans-serif;color:#7a6f66}
 .wopt{display:flex;align-items:center;justify-content:center;gap:8px}.wopt i{font-style:normal;font-size:28px}
+
+/* 2026-12-24 도감 세 권 */
+.dextabs{display:flex;gap:6px;margin:4px 0 10px}.dextabs button{flex:1;border:0;border-radius:16px;padding:9px 4px 7px;background:#f1eef8;font-family:Jua,sans-serif;font-size:18px;color:#7a6f8f;cursor:pointer}.dextabs button.on{background:#7c6ee6;color:#fff;box-shadow:0 4px 0 #5b4fc0}.dextabs small{display:block;font-size:13px;opacity:.9}
+.dextip{font-size:14px;color:#8d85a3;margin:4px 0}.dexk small{color:#a79fc0;font-size:14px}
+.dexmed{flex-wrap:wrap}
+.dexc img{width:46px;height:46px;object-fit:contain}
+.dexc.no{background:#f1eff5;box-shadow:0 4px 0 #dcd8e6}.dexc.no b{color:#b9b2c9}.dexc .q,.dce.q{color:#c3bcd6;font-size:38px}
+.dexpop{position:fixed;inset:0;background:#1d2a3c88;display:none;align-items:center;justify-content:center;z-index:9100;padding:20px}.dexpop.on{display:flex}
+.dexpop .dexcard{width:min(380px,92vw);margin:0}.dexcard .dce img{width:120px;height:120px;object-fit:contain}.dexcard .dce.q{font-size:64px}.dexcard.lock{background:#f6f4fb;border-color:#cfc7e6}.dexcard p{font-size:18px}.dcx{display:inline-block;margin-top:12px;background:#fff;border-radius:99px;padding:6px 20px;color:#7a6f8f;font-size:16px}
+.dexbox .sil{filter:brightness(0);opacity:.2}

@@ -29,6 +29,10 @@
     /* 오늘의 책은 날짜(btd)와 책(bti)을 한 짝으로: 더 최근 날짜 쪽 것을 써요 */
     const a=l["arim-meta"],b=r["arim-meta"],m=o["arim-meta"];
     if(a&&b&&m&&(a.btd||0)!==(b.btd||0))m.bti=(a.btd||0)>(b.btd||0)?a.bti:b.bti;
+    const h=o["arim-hospital1"];
+    if(h){const td=Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/86400000);
+      if(h.ed2)Object.keys(h.ed2).forEach(k=>{const x=/^j:g(\d+)-/.exec(k);if(x&&Number(x[1])<td)delete h.ed2[k];});
+      if(h.dxs)Object.keys(h.dxs).forEach(k=>{if(/^g\d*$/.test(k))delete h.dxs[k];});}
     return o;};
   const url=()=>"https://firestore.googleapis.com/v1/projects/"+cfg.projectId+"/databases/(default)/documents/families/"+code()+"/town/state?key="+encodeURIComponent(cfg.apiKey);
   async function pull(){
