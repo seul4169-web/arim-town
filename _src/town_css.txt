@@ -318,3 +318,11 @@
 .dhug{position:relative;border:0;background:#fff3f7;border-radius:50%;width:220px;height:220px;cursor:pointer}.dhug .dsick{left:60%;top:28px}.dhearts{font-size:30px;margin-top:10px}.dhearts span{opacity:.2;filter:grayscale(1)}.dhearts span.on{opacity:1;filter:none}
 .dclue{font-size:18px;text-align:left;background:#fff;border-radius:12px;padding:8px 10px;margin-top:8px}.dcards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.dcards .ambwait{grid-column:1/-1}.dexc.wrong{opacity:.4}.dexc.right{outline:4px solid #3fb58f}
 .dbig{position:relative;display:inline-block}.dcrown{position:absolute;right:-8px;top:-14px;font-style:normal;font-size:48px}
+
+/* 2026-12-25 1학년 덧셈 · 글이 많은 책 */
+.adtag{display:inline-block;background:#e8f3fd;color:#3d86c6;border-radius:99px;padding:4px 14px;font-family:Jua,sans-serif;font-size:15px;margin-bottom:6px}
+.adtag{display:table;margin:0 auto 6px}.tenf{display:block;margin:6px auto;max-width:100%}.blks{display:flex;align-items:flex-end;justify-content:center;gap:12px;margin:8px 0;flex-wrap:wrap}.blks b{font-size:30px;align-self:center;color:#8a7f75}.blks svg{max-width:44%}
+.mog{font-family:Jua,sans-serif;margin:8px auto;width:200px;text-align:center}.mog>b{display:inline-block;width:70px;height:70px;line-height:70px;border-radius:50%;background:#ffe1ea;font-size:40px;font-weight:normal}.mog>div{display:flex;justify-content:space-between;margin-top:14px;position:relative}.mog>div::before{content:"╱ ╲";position:absolute;left:0;right:0;top:-20px;color:#c9b9a8;font-size:22px;letter-spacing:12px}.mog span{width:70px;height:70px;line-height:70px;border-radius:50%;background:#e3f1fd;font-size:36px}
+.cola{display:table;margin:6px auto;font-family:Jua,sans-serif;font-size:42px;line-height:1.25;color:#33302e}.cola>div{display:flex;justify-content:flex-end;position:relative}.cola span,.cola i{width:52px;text-align:center}.cola i{font-style:normal;font-size:16px;color:#a39a90}.cola .pl{padding-left:46px}.cola em{position:absolute;left:0;font-style:normal;color:#8a7f75}.cola .ln{border-top:4px solid #33302e;color:#c9b9a8}
+.bkpage.lg{gap:8px;min-height:340px;justify-content:flex-start}.bkpage.lg .bkpic{font-size:58px}.bkpage.lg .bktx{font-size:25px;line-height:1.8;text-align:left}
+.adlv{background:#fff4cf;border-radius:14px;padding:8px 12px;color:#9a6b00}

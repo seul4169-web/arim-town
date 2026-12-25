@@ -175,7 +175,78 @@
     pat:()=>{const d=pick([2,3,5,10,-2,-3,-5]),s=d>0?rnd(1,9):rnd(30,50),a=[0,1,2,3].map(i=>s+d*i),r=s+d*4;return mkQ(`<div class="skbig sm">${a.join(", ")}, □</div><div class="skq">□에 들어갈 수는?</div>`,String(r),five(r,[r+1,r-1,r+d,r-d,r+2,r-2]).filter(v=>v!==r).map(String),`${Math.abs(d)}씩 ${d>0?"커져요":"작아져요"} → <b>${r}</b>`);},
     big:()=>{const big=Math.random()<.5;let a=[];while(a.length<NO){const v=rnd(12,98);if(!a.includes(v))a.push(v);}const r=big?Math.max(...a):Math.min(...a),o=a.map(String);return {h:`<div class="skq big">가장 ${big?"큰":"작은"} 수는?</div>`,o:o,a:o.indexOf(String(r)),why:`십의 자리부터 비교해요 → <b>${r}</b>`};}
   };
-  const mGen=i=>MG[[pick(["add","sub"]),pick(["two","tens"]),"clock",pick(["box","three","story","trap"]),pick(["pat","big"])][i%5]]();
+  /* ===== 2026-12-25 덧셈: 2022 개정 교육과정 1학년 순서 =====
+     1-1 모으기·가르기 → 합이 9까지 → 1-2 세 수 → 10이 되는 더하기 → 10을 만들어 더하기 → 받아올림이 있는 (몇)+(몇) → 받아올림이 없는 두 자리 수.
+     받아올림이 있는 두 자리 수(27+5 등)는 2학년 내용이라 안 나와요. 단계는 M.ad = 단계*100+한 번에 맞힌 수 (기기 합치기에 안전하게 커지기만 해요) */
+  const AST=[["1학년 1학기","모으기와 가르기"],["1학년 1학기","합이 9까지인 덧셈"],["1학년 2학기","세 수의 덧셈"],["1학년 2학기","10이 되는 더하기"],["1학년 2학기","10을 만들어 더하기"],["1학년 2학기","10이 넘는 (몇)+(몇)"],["1학년 2학기","(몇십몇)+(몇)"],["1학년 2학기","(몇십몇)+(몇십몇)"],["1학년","덧셈 모두 섞기"]],ANEED=8;
+  const adS=()=>Math.min(AST.length-1,Math.floor((M.ad||200)/100)),adN=()=>(M.ad||200)%100;
+  function adUp(s){if(s!==adS())return "";let n=adN()+1;if(n>=ANEED&&s<AST.length-1){M.ad=(s+1)*100;save();return AST[s+1][1];}M.ad=s*100+Math.min(99,n);save();}
+  /* 십틀: 칸 10개. a는 분홍, b는 하늘 */
+  const tenF=(a,b)=>{const n=Math.max(1,Math.ceil((a+b)/10));let s="";for(let f=0;f<n;f++)for(let i=0;i<10;i++){const k=f*10+i,x=8+(i%5)*26+f*146,y=8+Math.floor(i/5)*26,c=k<a?"#f77fa6":k<a+b?"#5fb0ef":"";s+=`<rect x="${x-3}" y="${y-3}" width="26" height="26" fill="#fff" stroke="#c9b9a8" stroke-width="1.6"/>`+(c?`<circle cx="${x+10}" cy="${y+10}" r="9" fill="${c}"/>`:"");}return `<svg class="tenf" viewBox="0 0 ${n*146} 64" style="width:${n>1?330:190}px">${s}</svg>`;};
+  /* 수 모형: 십 모형과 일 모형 */
+  const blk=(n,c)=>{const t=Math.floor(n/10),o=n%10;let s="",x=2;for(let i=0;i<t;i++){for(let j=0;j<10;j++)s+=`<rect x="${x}" y="${2+j*7}" width="8" height="7" fill="${c}" stroke="#fff" stroke-width=".8"/>`;x+=12;}if(o)x+=3;for(let i=0;i<o;i++)s+=`<rect x="${x+Math.floor(i/5)*11}" y="${65-(i%5)*11}" width="9" height="9" rx="1.5" fill="${c}" stroke="#fff" stroke-width=".8"/>`;if(o)x+=Math.ceil(o/5)*11;return `<svg viewBox="0 0 ${x+2} 78" style="height:78px">${s}</svg>`;};
+  const colA=(a,b)=>`<div class="cola"><div><i>십</i><i>일</i></div><div><span>${Math.floor(a/10)||""}</span><span>${a%10}</span></div><div class="pl"><em>+</em><span>${Math.floor(b/10)||""}</span><span>${b%10}</span></div><div class="ln"><span>□</span><span>□</span></div></div>`;
+  const nJ=(n,a,b)=>n+("013678".includes(String(n).slice(-1))?a:b);
+  const aQ=(h,ans,why)=>mkQ(h,String(ans),five(ans,[ans+1,ans-1,ans+2,ans-2,ans+3]).filter(v=>v!==ans&&v>=0).map(String),why,{num:String(ans)});
+  const aS=[["🩹","반창고","받았어요"],["🍓","딸기","땄어요"],["⭐","별 스티커","모았어요"],["🧸","인형","데려왔어요"],["🐚","조개껍데기","주웠어요"],["🎈","풍선","불었어요"]];
+  const big=(t,c)=>`<div class="skbig${c?" "+c:""}">${t}</div>`,ask=t=>`<div class="skq">${t}</div>`,say2=t=>`<div class="skq big">${t}</div>`;
+  /* 합이 주어진 수가 되는 덧셈식 고르기 */
+  const pickEx=(sum,L,bad,q,why)=>{const a=pick(L),f=x=>`${x[0]} + ${x[1]}`,s={};s[f(a)]=1;const ws=[];shuffle(bad).forEach(x=>{if(ws.length<4&&x[0]+x[1]!==sum&&!s[f(x)]){s[f(x)]=1;ws.push(f(x));}});return mkQ(big(sum)+ask(q),f(a),ws,why(a));};
+  const pairs=(lo,hi,t)=>{const r=[];for(let a=lo;a<=hi;a++)for(let b=lo;b<=hi;b++)if(!t||t(a,b))r.push([a,b]);return r;};
+  const AG=[
+    /* 0 모으기와 가르기 */
+    ()=>{const n=rnd(5,9),a=rnd(1,n-1),b=n-a;
+      if(Math.random()<.4)return aQ(tenF(a,b)+say2(`${nJ(a,"과","와")} ${nJ(b,"을","를")} 모으면?`),n,`${nJ(a,"과","와")} ${nJ(b,"을","를")} 모으면 <b>${n}</b>`);
+      return aQ(`<div class="mog"><b>${n}</b><div><span>${a}</span><span>?</span></div></div>`+ask(`${nJ(n,"을","를")} 둘로 갈라요. 빈 곳의 수는?`),b,`${nJ(n,"은","는")} ${nJ(a,"과","와")} <b>${b}</b>${nJ(b,"으로","로").slice(1).replace("으로",b===1||b===8||b===7?"로":"으로")} 가를 수 있어요.`);},
+    /* 1 합이 9까지 */
+    ()=>{const n=rnd(5,9),a=rnd(0,n),b=n-a,k=rnd(0,2);
+      if(k===0){const x=pick(aS),p=Math.max(1,Math.min(n-1,a)),q=n-p;return aQ(`<div class="skem">${x[0]}</div>`+say2(`${jo(x[1],"이","가")} ${p}개 있었어요.<br>${q}개를 더 ${x[2]}. 모두 몇 개?`),n,`${p} + ${q} = <b>${n}</b>`);}
+      if(k===1)return pickEx(n,pairs(1,8,(x,y)=>x+y===n),pairs(1,8,(x,y)=>x+y<=9&&x+y!==n),`합이 ${n}인 덧셈식은?`,x=>`${x[0]} + ${x[1]} = <b>${n}</b>`);
+      return aQ(big(`${a} + ${b} = ?`),n,`${a} + ${b} = <b>${n}</b>${a===0||b===0?"<br>0을 더하면 그대로예요.":`<br>${b} + ${a} = ${n}, 순서를 바꿔도 같아요.`}`);},
+    /* 2 세 수의 덧셈 (합 9까지) */
+    ()=>{const n=rnd(6,9),a=rnd(1,n-3),b=rnd(1,n-a-1),c=n-a-b;
+      if(Math.random()<.45){const x=pick(aS);return aQ(`<div class="skem">${x[0]}</div>`+say2(`${jo(x[1],"을","를")} 아침에 ${a}개, 점심에 ${b}개,<br>저녁에 ${c}개 ${x[2]}. 모두 몇 개?`),n,`${a} + ${b} = ${a+b}<br>${a+b} + ${c} = <b>${n}</b>`);}
+      return aQ(big(`${a} + ${b} + ${c} = ?`),n,`앞에서부터 차례로 더해요.<br>${a} + ${b} = ${a+b}<br>${a+b} + ${c} = <b>${n}</b>`);},
+    /* 3 10이 되는 더하기 */
+    ()=>{const a=rnd(1,9),b=10-a,k=rnd(0,3);
+      if(k===0)return aQ(tenF(a,0)+ask(`분홍 구슬이 ${a}개예요. 몇 개를 더 넣으면 10이 될까요?`),b,`${a} + <b>${b}</b> = 10`);
+      if(k===1)return pickEx(10,pairs(1,9,(x,y)=>x+y===10),pairs(2,8,(x,y)=>Math.abs(x+y-10)===1||Math.abs(x+y-10)===2),"더해서 10이 되는 식은?",x=>`${x[0]} + ${x[1]} = <b>10</b>`);
+      return Math.random()<.5?aQ(big(`${a} + □ = 10`),b,tenF(a,b)+`${a} + <b>${b}</b> = 10`):aQ(big(`□ + ${b} = 10`),a,tenF(a,b)+`<b>${a}</b> + ${b} = 10`);},
+    /* 4 10을 만들어 세 수 더하기 */
+    ()=>{const a=rnd(1,9),b=10-a,c=rnd(1,9),f=Math.random()<.5,n=10+c;
+      if(Math.random()<.3&&c!==a&&c!==b&&a!==b){const o=f?[a,b,c]:[c,a,b],w=`${a} + ${b}`;
+        return mkQ(big(o.join(" + "),"sm")+ask("먼저 더하면 10이 되는 두 수는?"),w,f?[`${b} + ${c}`,`${a} + ${c}`,`${c} + ${b}`,`${c} + ${a}`]:[`${c} + ${a}`,`${c} + ${b}`,`${b} + ${c}`,`${a} + ${c}`],`${w} = 10을 먼저 해요.<br>10 + ${c} = <b>${n}</b>`);}
+      return aQ(big(f?`<u>${a} + ${b}</u> + ${c} = ?`:`${c} + <u>${a} + ${b}</u> = ?`,"sm"),n,`밑줄 친 두 수가 10!<br>10 + ${c} = <b>${n}</b>`);},
+    /* 5 받아올림이 있는 (몇)+(몇) */
+    ()=>{const a=rnd(3,9),b=rnd(Math.max(2,11-a),9),n=a+b,t=10-a,k=rnd(0,4);
+      if(k===0&&a!==b)return aQ(tenF(a,0)+big(`${a} + ${b}`,"sm")+ask(`${b}에서 몇을 가져오면 ${nJ(a,"이","가")} 10이 될까요?`),t,`${a} + <b>${t}</b> = 10<br>남은 ${nJ(b-t,"을","를")} 더하면 ${n}`);
+      if(k===1){const x=pick(aS);return aQ(`<div class="skem">${x[0]}</div>`+say2(`${jo(x[1],"을","를")} 나는 ${a}개, 동생은 ${b}개 ${x[2]}.<br>모두 몇 개?`),n,tenF(a,b)+`${a} + ${t} = 10<br>10 + ${b-t} = <b>${n}</b>`);}
+      if(k===2)return pickEx(n,pairs(2,9,(x,y)=>x+y===n),pairs(3,9,(x,y)=>x+y>10&&Math.abs(x+y-n)<=2&&x+y!==n).concat(pairs(3,9,(x,y)=>x+y!==n&&x+y>9)),`합이 ${n}인 덧셈식은?`,x=>`${x[0]} + ${x[1]} = <b>${n}</b>`);
+      return aQ(big(`${a} + ${b} = ?`),n,tenF(a,b)+`${a} + ${t} = 10<br>10 + ${b-t} = <b>${n}</b>`);},
+    /* 6 받아올림이 없는 (몇십몇)+(몇) */
+    ()=>{const T=rnd(1,9)*10,o=rnd(0,7),b=rnd(1,9-o),a=T+o,n=a+b,k=rnd(0,3);
+      if(k===0)return aQ(`<div class="blks">${blk(a,"#f77fa6")}<b>+</b>${blk(b,"#5fb0ef")}</div>`+big(`${a} + ${b} = ?`,"sm"),n,`일 모형끼리 더하면 ${o} + ${b} = ${o+b}<br>→ <b>${n}</b>`);
+      if(k===1){const x=pick(aS);return aQ(`<div class="skem">${x[0]}</div>`+say2(`${jo(x[1],"이","가")} ${a}개 있었어요.<br>${b}개를 더 ${x[2]}. 모두 몇 개?`),n,`${a} + ${b} = <b>${n}</b>`);}
+      return aQ(k===2?colA(a,b)+ask(`${a} + ${b} = ?`):big(Math.random()<.3?`${b} + ${a} = ?`:`${a} + ${b} = ?`),n,`낱개끼리 더해요: ${o} + ${b} = ${o+b}<br>10개씩 묶음은 그대로 → <b>${n}</b>`);},
+    /* 7 받아올림이 없는 (몇십몇)+(몇십몇) */
+    ()=>{const t1=rnd(1,7),t2=rnd(1,9-t1),z=Math.random()<.3,o1=z?0:rnd(1,8),o2=z?0:rnd(1,9-o1),a=t1*10+o1,b=t2*10+o2,n=a+b,k=rnd(0,3);
+      if(k===0)return aQ(`<div class="blks">${blk(a,"#f77fa6")}<b>+</b>${blk(b,"#5fb0ef")}</div>`+big(`${a} + ${b} = ?`,"sm"),n,`십 모형 ${t1+t2}개, 일 모형 ${o1+o2}개 → <b>${n}</b>`);
+      if(k===1){const x=pick(aS);return aQ(`<div class="skem">${x[0]}</div>`+say2(`${jo(x[1],"을","를")} 1반은 ${a}개, 2반은 ${b}개 ${x[2]}.<br>모두 몇 개?`),n,`${a} + ${b} = <b>${n}</b>`);}
+      return aQ(k===2?colA(a,b)+ask(`${a} + ${b} = ?`):big(`${a} + ${b} = ?`),n,`낱개끼리 ${o1} + ${o2} = ${o1+o2}<br>10개씩 묶음끼리 ${t1} + ${t2} = ${t1+t2} → <b>${n}</b>`);},
+    ()=>AG[rnd(2,7)]()
+  ];
+  const adQ=s=>{const q=AG[s]();q.ad=s;q.h=`<div class="adtag">${AST[s][0]} · ${AST[s][1]}</div>`+q.h;return q;};
+  /* 뺄셈도 1학년 범위로: 10에서 빼기, 세 수의 뺄셈, (십몇)-(몇), 받아내림이 없는 두 자리 수 */
+  const SG=[()=>{const a=rnd(1,9);return eqQ(`10 − ${a} = ?`,10-a,`${a} + ${10-a} = 10 → 10 − ${a} = <b>${10-a}</b>`);},
+    ()=>{const a=rnd(6,9),b=rnd(1,a-3),c=rnd(1,a-b-1);return eqQ(`${a} − ${b} − ${c} = ?`,a-b-c,`${a} − ${b} = ${a-b}<br>${a-b} − ${c} = <b>${a-b-c}</b>`);},
+    ()=>MG.sub(),
+    ()=>{const t=rnd(2,9),o=rnd(1,9),b=rnd(1,o),r=t*10+o-b;return eqQ(`${t*10+o} − ${b} = ?`,r,`낱개끼리 빼요: ${o} − ${b} = ${o-b} → <b>${r}</b>`);},
+    ()=>{const t=rnd(3,9),u=rnd(1,t-1),o=rnd(0,9),b=rnd(0,o),r=(t-u)*10+o-b;return eqQ(`${t*10+o} − ${u*10+b} = ?`,r,`낱개끼리 ${o} − ${b}, 10개씩 묶음끼리 ${t} − ${u} → <b>${r}</b>`);}];
+  const mGen=i=>{const s=adS(),k=i%5;
+    if(k===0||k===2)return adQ(s);
+    if(k===1)return SG[rnd(0,s<5?1:s<6?2:4)]();
+    if(k===3)return adQ(s<=2?rnd(0,1):rnd(Math.max(1,s-3),s-1));
+    return MG[pick(["clock","trap","pat","big"])]();};
 
   /* --- 영어: 파닉스 --- */
   /* 2026-12: 영어 목소리를 직접 골라요(아이패드에서 한국어 목소리로 영어를 읽던 문제). 보통은 천천히, 🐢는 더 천천히 두 번 */
@@ -417,10 +488,10 @@
       setTimeout(()=>{el.querySelector(".skcard").classList.remove("reread");unlock();},2600);};
     const tooFast=()=>openAt&&Date.now()-openAt<900;
     const right=()=>{SK.done=true;hpUp();
-      const first=SK.miss===0;let fin=false;
+      const first=SK.miss===0;const lv=q.ad!=null&&first&&!SK.free?adUp(q.ad):"";let fin=false;
       if(first&&!SK.free){const a=sdGet(),j=SKEY.indexOf(SK.s);a[j]=Math.min(SNS[SK.s],a[j]+1);sdSet(a);fin=a[j]>=SNS[SK.s];}
       SK.n++;SFX("ok");if(q.after)setTimeout(()=>say(q.after),500);
-      g("skAns").innerHTML=`<div class="skwhy ok"><b>${first?"⭕ 한 번에 맞았어요! 꼼꼼하게 읽었네요":"⭕ 찾았다! 끝까지 잘 생각했어요"}</b><p>${q.why}</p>${first||SK.free?"":`<small class="skmore">천천히 읽고 한 번에 맞히면 ● 하나가 채워져요</small>`}</div><button class="hbtn" id="skGo" style="background:${S[2]}">${fin?"다 했어요 ✅":"다음 ▶"}</button>`;
+      g("skAns").innerHTML=`<div class="skwhy ok"><b>${first?"⭕ 한 번에 맞았어요! 꼼꼼하게 읽었네요":"⭕ 찾았다! 끝까지 잘 생각했어요"}</b><p>${q.why}</p>${lv?`<p class="adlv">🎉 다음 단계가 열렸어요! <b>${lv}</b></p>`:""}${first||SK.free?"":`<small class="skmore">천천히 읽고 한 번에 맞히면 ● 하나가 채워져요</small>`}</div><button class="hbtn" id="skGo" style="background:${S[2]}">${fin?"다 했어요 ✅":"다음 ▶"}</button>`;
       g("skGo").onclick=()=>{if(fin||(SK.free&&SK.n>=SNS[SK.s])){skFinish();}else skNext();};
       g("skGo").scrollIntoView({block:"nearest",behavior:"smooth"});};
     const wrong=()=>{SK.miss++;SFX("no");
@@ -546,8 +617,8 @@
     const bar=`<div class="skbar"><button class="chipb" id="skBack">← 공부방</button><span style="color:${S[2]}">${S[0]} ${S[1]}</span>${SK.free?`<small>다시 읽기</small>`:dots(sdGet()[3],S[2],SNS.b)}</div>`;
     let body;
     if(pg===0)body=`<div class="bkcover"><div class="bkce">${bk.e}</div><div class="bkt">${bk.t}</div><div class="skq">오늘의 책이에요. 천천히 소리 내어 읽어 봐요.</div></div>`;
-    else{const x=bk.p[pg-1],ss=(x[1].match(/[^.!?。]+[.!?。\"”']*\s*/g)||[x[1]]);if(SK.sn===undefined||SK.spg!==pg){SK.spg=pg;SK.sn=SK.ret||pg<(SK.maxpg||0)?ss.length:1;}
-      SK.sall=SK.sn>=ss.length;if(SK.sall)SK.maxpg=Math.max(SK.maxpg||0,pg);body=`<div class="bkpage"><div class="bkpic">${x[0]}</div><div class="bktx">${ss.map((t,i)=>`<span class="bks${i<SK.sn?" on":""}${i===SK.sn-1&&!SK.ret?" now":""}">${t}</span>`).join("")}</div>${SK.sall?"":`<button class="bkbtn more" id="bkMore">👆 다 읽었으면 다음 문장</button>`}<div class="bkno">${pg} / ${P}쪽</div></div>`;}
+    else{const x=bk.p[pg-1],s0=(x[1].match(/[^.!?。]+[.!?。\"”']*\s*/g)||[x[1]]),/* 글이 긴 책은 두 문장씩 열어요 */ss=s0.length>3?s0.reduce((a,t,i)=>{if(i%2&&!(i===1&&0))a[a.length-1]+=t;else a.push(t);return a;},[]):s0,lg=x[1].length>70;if(SK.sn===undefined||SK.spg!==pg){SK.spg=pg;SK.sn=SK.ret||pg<(SK.maxpg||0)?ss.length:1;}
+      SK.sall=SK.sn>=ss.length;if(SK.sall)SK.maxpg=Math.max(SK.maxpg||0,pg);body=`<div class="bkpage${lg?" lg":""}"><div class="bkpic">${x[0]}</div><div class="bktx">${ss.map((t,i)=>`<span class="bks${i<SK.sn?" on":""}${i===SK.sn-1&&!SK.ret?" now":""}">${t}</span>`).join("")}</div>${SK.sall?"":`<button class="bkbtn more" id="bkMore">👆 다 읽었으면 이어서 읽기</button>`}<div class="bkno">${pg} / ${P}쪽</div></div>`;}
     const last=pg>=P,ret=SK.ret;
     const nav=`<div class="bknav"><button class="bkbtn" id="bkPrev"${pg===0?" disabled":""}>◀ 앞으로</button>${ret?`<button class="bkbtn go" id="bkRet">✏️ 문제로 돌아가기</button>`:last?`<button class="bkbtn go" id="bkQ">다 읽었어요! 문제 풀기 ▶</button>`:`<button class="bkbtn" id="bkNext">${pg===0?"읽기 시작 ▶":"다음 쪽 ▶"}</button>`}${ret&&!last?`<button class="bkbtn" id="bkNext">다음 쪽 ▶</button>`:""}</div>`;
     el.innerHTML=bar+`<div class="skcard bk">${body}${nav}</div>`;
