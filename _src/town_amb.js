@@ -53,6 +53,7 @@
     H.dz.forEach(x=>put(x.n,x.k,"",x.w,`${x.k}에서 만날 수 있어요. 진단 회의실에도 와요.`));
     H.baby.forEach(x=>put(x.n,x.k,"👶",x.w,`${x.k}에서 만날 수 있어요.`));
     AC.forEach(x=>put(x.dz,"🚑 구급 출동",x.e,x.end,"🚑 119 구급차로 출동하면 만날 수 있어요."));
+    if(window.OPS)OPS.dex().forEach(x=>put(x.n,x.k,x.e,x.w,x.k.includes("수술")?"🏥 대학병원 3층 수술실에서 만날 수 있어요.":"🏥 대학병원 2층 어린이 치과에서 만날 수 있어요."));
     Object.keys(DX.c).forEach(n=>put(n,"✨ 특별 카드",DX.c[n].e,DX.c[n].w,""));return U;}
   function bodyAll(){let br={};try{br=(JSON.parse(localStorage.getItem("arim-meta")||"{}")||{}).br||{};}catch(e){}
     return BODY.map(b=>{const got=b[3].some(n=>DX.c[n])||b[4].some(i=>br[i]);return {n:b[1],k:"🫀 우리 몸",e:b[0],w:b[2],c:got?{n:0}:null,h:b[3].length?`'${b[1]}'에 생긴 병을 고쳐 주거나, ${b[1]} 이야기책을 끝까지 읽으면 열려요.`:`${b[1]} 이야기책을 끝까지 읽으면 열려요.`};});}
@@ -336,7 +337,7 @@
       <div class="ambbtns">${today()<DAYMAX?`<button class="hbtn" id="ambAg">🚨 또 출동!</button>`:""}<button class="hbtn gray" data-x>마칠래요</button></div></div>`;
     o.querySelector("[data-x]").onclick=close;const ag=g("ambAg");if(ag)ag.onclick=start;
   }
-  window.ARIM_OV={hold:hold};
+  window.ARIM_OV={hold:hold,ov:ov};
   window.AMB={start:start,left:()=>DAYMAX-today()};
   /* 119 건물에 출동 버튼 */
   function hook(){const pe=g("pe");if(!pe||g("ambGo"))return;const m=pe.querySelector("main");if(!m)return;
