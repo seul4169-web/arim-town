@@ -21,11 +21,14 @@
   const setPts=()=>{window.PTS.dex=cnt();};setPts();
   function toast(h){let t=g("dexToast");if(!t){t=document.createElement("div");t.id="dexToast";document.body.appendChild(t);}
     t.innerHTML=h;t.classList.remove("on");void t.offsetWidth;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),3600);}
-  function add(name,cat,why,emo){name=String(name||"").replace(/\s+/g," ").trim();if(!name)return false;
+  /* 다른 기기와 합친 기록이 저장돼 있을 수 있어서, 바꾸기 전에 늘 다시 읽어요 */
+  const rl=()=>{const d=ld("arim-b2-dex");if(d.c)DX=d;};
+  function add(name,cat,why,emo){name=String(name||"").replace(/\s+/g," ").trim();if(!name)return false;rl();
     const was=!!DX.c[name],before=medal();let gb0=0;try{gb0=gLeft();}catch(e){}
     const c=DX.c[name]||{k:cat||"🏥 병원",w:why||"",e:emo||emoOf(name),t:day(),n:0};c.n=(c.n||0)+1;if(!c.w&&why)c.w=why;DX.c[name]=c;sv("arim-b2-dex",DX);setPts();
     if(!was){const m=medal();snd("stamp");let gb=0;try{gb=gLeft()>gb0?1:0;}catch(e){}
       toast(`<div class="dt1">📖 새 도감 카드!</div><div class="dt2"><span>${c.e}</span>${name}</div>`+(m&&m!==before?`<div class="dt3">${m[1]} ${m[2]} 메달을 받았어요!</div>`:"")+(gb?`<div class="dt3">🎁 선물 상자가 생겼어요! 도감에서 열어요</div>`:""));}
+    else{snd("ok");toast(`<div class="dt1">📖 이미 모은 카드예요</div><div class="dt2"><span>${c.e}</span>${name} ×${c.n}</div><div class="dt3">${c.n===3?"🌟 세 번이나 고쳤어요! 박사님!":"한 번 더 고쳐 줬어요. 새 병을 만나면 새 카드가 나와요"}</div>`);}
     return !was;}
   /* 우리 몸 카드: 그 몸을 고쳐 주거나, 그 몸이 나오는 책을 끝까지 읽으면 열려요. [그림, 이름, 이야기, 병 이름들, 책 id들] */
   const BODY=[["🧠","뇌","온몸에 명령을 보내는 대장이에요. 잠자는 동안에도 낮에 배운 것을 정리해요.",["뇌진탕","편두통","뇌전증","열성 경련","머리 혹"],["sleep-brain"]],
@@ -85,17 +88,18 @@
   function gLeft(){if(!window.HOSPDEX)return 0;const t=total();if(DX.base==null){DX.base=Math.max(0,Math.floor(t/GEV)-5)*GEV;sv("arim-b2-dex",DX);}
     return Math.max(0,Math.min(GIFT.length-gGot(),Math.floor((t-DX.base)/GEV)-gGot()));}
   const gNext=()=>gGot()>=GIFT.length?0:GEV-((total()-(DX.base||0))%GEV);
-  function gift(){
-    if(gLeft()<1)return;const o=ov();o.classList.add("on");
-    o.innerHTML=`<div class="ambbox"><button class="dexx" data-x>✕</button><h2 style="color:#7c6ee6">선물 상자가 왔어요!</h2><button class="gbox" id="gBox">🎁</button><p class="ambsmall">상자를 톡톡톡 세 번 두드려요</p></div>`;
-    o.querySelector("[data-x]").onclick=()=>o.classList.remove("on");let n=0;
-    g("gBox").onclick=()=>{n++;snd("pop");const b=g("gBox");b.classList.remove("jig");void b.offsetWidth;b.classList.add("jig");if(n>=3)pickGift();};}
+  const back=()=>{const o=g("ambOv");if(o)o.classList.remove("on");const d=g("dexOv");if(d&&d.classList.contains("on"))open();};
+  function gift(){rl();
+    if(gLeft()<1)return;const o=ov(),lf=gLeft();o.classList.add("on");
+    o.innerHTML=`<div class="ambbox"><button class="dexx" data-x>✕</button><h2 style="color:#7c6ee6">선물 상자를 열어요!</h2><button class="gbox" id="gBox">🎁</button><p class="ambsmall">상자를 톡톡톡 세 번 두드려요<br>남은 상자 <b>${lf}</b>개</p></div>`;hold(400);
+    o.querySelector("[data-x]").onclick=back;let n=0;
+    g("gBox").onclick=()=>{n++;snd("pop");const b=g("gBox");b.classList.remove("jig");void b.offsetWidth;b.classList.add("jig");if(n===3){g("gBox").onclick=null;setTimeout(pickGift,450);}};}
   function pickGift(){
     const o=ov(),L=shuf(GIFT.filter(x=>!(DX.gift||{})[x[0]+x[1]])).slice(0,3),nm=x=>AVA.AV[x[0]][x[1]];snd("fanfare");
-    o.innerHTML=`<div class="ambbox"><h2 style="color:#7c6ee6">마음에 드는 것 하나를 골라요!</h2><div class="gpick">${L.map((x,i)=>`<button data-g="${i}"><svg viewBox="-2 -8 62 94">${AVA.draw({[x[0]]:x[1]},x[0]==="sp"&&x[1]===6?2.6:undefined)}</svg><b>${nm(x)}</b></button>`).join("")}</div><p class="ambsmall">안 고른 것은 다음 상자에서 또 나올 수 있어요</p></div>`;
-    o.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const x=L[+b.dataset.g];(DX.gift=DX.gift||{})[x[0]+x[1]]=day();sv("arim-b2-dex",DX);snd("fanfare");
-      o.innerHTML=`<div class="ambbox"><h2 style="color:#7c6ee6">${nm(x)}<br>아림이 것이 됐어요!</h2><svg viewBox="-2 -8 62 94" style="width:210px">${AVA.draw({[x[0]]:x[1]})}</svg><div class="ambbtns"><button class="hbtn" id="gWear">👗 바로 입을래요</button><button class="hbtn gray" id="gKeep">옷장에 둘래요</button></div></div>`;
-      const end=()=>{o.classList.remove("on");if(gLeft()>0)gift();else if(g("dexOv")&&g("dexOv").classList.contains("on"))open();};
+    o.innerHTML=`<div class="ambbox"><h2 style="color:#7c6ee6">마음에 드는 것 하나를 골라요!</h2><div class="gpick">${L.map((x,i)=>`<button data-g="${i}"><svg viewBox="-2 -8 62 94">${AVA.draw({[x[0]]:x[1]},x[0]==="sp"&&x[1]===6?2.6:undefined)}</svg><b>${nm(x)}</b></button>`).join("")}</div><p class="ambsmall">안 고른 것은 다음 상자에서 또 나올 수 있어요</p></div>`;hold(1300);
+    o.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const x=L[+b.dataset.g];rl();(DX.gift=DX.gift||{})[x[0]+x[1]]=day();sv("arim-b2-dex",DX);snd("fanfare");{const d=g("dexOv");if(d&&d.classList.contains("on"))open();}
+      o.innerHTML=`<div class="ambbox"><h2 style="color:#7c6ee6">${nm(x)}<br>아림이 것이 됐어요!</h2><svg viewBox="-2 -8 62 94" style="width:210px">${AVA.draw({[x[0]]:x[1]})}</svg><div class="ambbtns"><button class="hbtn" id="gWear">👗 바로 입을래요</button><button class="hbtn gray" id="gKeep">옷장에 둘래요</button></div><p class="ambsmall">🎁 남은 상자 <b>${gLeft()}</b>개</p></div>`;hold(900);
+      const end=back;
       g("gWear").onclick=()=>{AVA.wear(x[0],x[1]);snd("ok");end();};g("gKeep").onclick=()=>{snd("pop");end();};});}
 
   /* ---------- 🧸 인형 병원: 내가 모은 카드의 병으로 인형 환자가 와요 ---------- */
@@ -137,13 +141,13 @@
       if(n)g("dHug").classList.add("jig");g("dHug").onclick=()=>{n++;snd("pop");if(n>=N){dr();g("dHug").onclick=null;setTimeout(()=>dc&&(dc.nw?dollName():dollEnd(dc.nm)),500);}else dr();};};dr();}
   function dollName(){
     const o=ov(),F=DX.doll||{},us=Object.values(F).map(x=>x.n),L=shuf(DNM.filter(x=>!us.includes(x))).slice(0,3);
-    o.innerHTML=`<div class="ambbox">${face(dc.i,"big")}<div class="ambq">${DKIND[dc.i]} 인형이 친구가 되고 싶대요!<br>이름을 골라 줄까요?</div><div class="ambopts">${L.map(x=>`<button class="opt" data-n="${x}">${x}</button>`).join("")}</div></div>`;snd("fanfare");
+    o.innerHTML=`<div class="ambbox">${face(dc.i,"big")}<div class="ambq">${DKIND[dc.i]} 인형이 친구가 되고 싶대요!<br>이름을 골라 줄까요?</div><div class="ambopts">${L.map(x=>`<button class="opt" data-n="${x}">${x}</button>`).join("")}</div></div>`;hold(1300);snd("fanfare");
     o.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>dollEnd(b.dataset.n));}
   function dollEnd(nm){
-    const o=ov(),q=dc.q,F=DX.doll=DX.doll||{},x=F[dc.i]=F[dc.i]||{n:nm,h:0,z:""},b0=deco(x.h);x.h++;x.z=q.n;(DX.du=DX.du||{})[q.n]=(DX.du[q.n]||0)+1;DX.dd=day()*100+dollN()+1;DX.dt=(DX.dt||0)+1;sv("arim-b2-dex",DX);setDP();snd("fanfare");
+    rl();const o=ov(),q=dc.q,F=DX.doll=DX.doll||{},x=F[dc.i]=F[dc.i]||{n:nm,h:0,z:""},b0=deco(x.h);x.h++;x.z=q.n;(DX.du=DX.du||{})[q.n]=(DX.du[q.n]||0)+1;DX.dd=day()*100+dollN()+1;DX.dt=(DX.dt||0)+1;sv("arim-b2-dex",DX);setDP();snd("fanfare");
     const d1=deco(x.h);
     o.innerHTML=`<div class="ambbox"><div class="dbig">${face(dc.i,"big")}<i class="dcrown">${d1}</i></div><h2 style="color:#d9577f">${x.n}: "다 나았어요!"</h2><p class="ambend">${q.why}</p><div class="ambrew"><span>⭐ +1</span>${dc.nw?`<span>🧸 새 친구 ${x.n}</span>`:""}${d1!==b0?`<span>${d1} 선물을 달았어요!</span>`:""}</div>
-      <div class="ambbtns">${dollN()<DMAX?`<button class="hbtn" id="dAg" style="background:#ef7fa6">🔔 다음 환자</button>`:""}<button class="hbtn gray" id="dBk">인형 친구들 보기</button></div></div>`;
+      <div class="ambbtns">${dollN()<DMAX?`<button class="hbtn" id="dAg" style="background:#ef7fa6">🔔 다음 환자</button>`:""}<button class="hbtn gray" id="dBk">인형 친구들 보기</button></div></div>`;hold(900);
     dc=null;const a=g("dAg");if(a)a.onclick=dollNext2;g("dBk").onclick=dollOpen;}
   const dollNext2=()=>{dollOpen();const b=g("dGo");if(b)b.click();};
   window.DOLL={open:dollOpen};
@@ -266,7 +270,10 @@
   let cur=null;
   const kidHair=["#2b2220","#5a3a22","#8a5a33"],kidTop=["#8ec5ff","#ffcf6b","#b79cf0","#7fd1b9","#ff9ec0"];
   const NAMES=["서아","도윤","하린","지호","유나","시우","다인","준우","소율","건우"];
-  function ov(){let o=g("ambOv");if(!o){o=document.createElement("div");o.id="ambOv";o.className="ambov";document.body.appendChild(o);}return o;}
+  /* 화면이 바뀐 바로 뒤의 손가락 두드림은 무시해요(아이가 톡톡톡 이어 누르면 다음 화면이 그냥 지나가던 문제) */
+  let holdT=0;const hold=ms=>{holdT=Date.now()+(ms||900);const o=g("ambOv");if(o){o.classList.add("hold");setTimeout(()=>{if(Date.now()>=holdT-20)o.classList.remove("hold");},ms||900);}};
+  function ov(){let o=g("ambOv");if(!o){o=document.createElement("div");o.id="ambOv";o.className="ambov";document.body.appendChild(o);
+    o.addEventListener("click",e=>{if(Date.now()<holdT){e.stopPropagation();e.preventDefault();}},true);}return o;}
   function close(){const o=g("ambOv");if(o)o.classList.remove("on");cur=null;if(window.AMB_onClose)AMB_onClose();}
   function pickCase(){/* 가장 적게 본 상황부터 (기기 합치기에 안전하게 횟수로 세요) */const m=Math.min(...AC.map(c=>A.seen[c.id]||0));const pool=AC.filter(c=>(A.seen[c.id]||0)===m);return pool[Math.floor(Math.random()*pool.length)];}
   function start(){
@@ -329,6 +336,7 @@
       <div class="ambbtns">${today()<DAYMAX?`<button class="hbtn" id="ambAg">🚨 또 출동!</button>`:""}<button class="hbtn gray" data-x>마칠래요</button></div></div>`;
     o.querySelector("[data-x]").onclick=close;const ag=g("ambAg");if(ag)ag.onclick=start;
   }
+  window.ARIM_OV={hold:hold};
   window.AMB={start:start,left:()=>DAYMAX-today()};
   /* 119 건물에 출동 버튼 */
   function hook(){const pe=g("pe");if(!pe||g("ambGo"))return;const m=pe.querySelector("main");if(!m)return;

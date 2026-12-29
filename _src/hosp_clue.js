@@ -231,6 +231,9 @@ let R=Math.random;
 const pk=a=>a[Math.floor(R()*a.length)];
 const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const has=(d,k)=>d.f.includes(k);
+/* 도감에 아직 없는 병인지 */
+let GOT={};try{GOT=(JSON.parse(localStorage.getItem("arim-b2-dex")||"null")||{}).c||{};}catch(e){}
+const isNew=d=>!GOT[d.n.split("(")[0].trim()];
 /* 비슷한 병 고르기: 주호소가 같고, 이 환자에게 없는 단서(가려낼 단서)가 하나 이상 있는 병 */
 function rivals(T,cc,n){
   /* 상관없는 병은 보기로 안 내요: 같은 주호소이거나, 비슷한 주호소에 같은 단서가 있는 병만 */
@@ -271,6 +274,8 @@ const DKEEP=["er","rad","ped","ent","eye","dent","derm","alg","gs","os","neu","p
 function dxCase(recent){
   R=Math.random;recent=recent||[];
   let pool=DZ.filter(d=>!recent.includes(d.n));if(pool.length<5)pool=DZ;
+  /* 도감에 없는 병을 더 자주(열에 일곱 번) */
+  {const nw=pool.filter(isNew);if(nw.length&&R()<.7)pool=nw;}
   pool=pool.filter(d=>d.cc.some(c=>rivals(d,c,3).length>=2));
   const T=pk(pool),cc=bestCC(T),Ds=rivals(T,cc,3);
   const L=clues(T,Ds),r={};
@@ -286,7 +291,7 @@ function encCases(dept,room,day,n){
   R=rng(day*977+dept.split("").reduce((a,c)=>a*31+c.charCodeAt(0),7));
   const X=k=>(F[k].x||[]).find(x=>room.includes(x));
   const el=DZ.filter(d=>d.ds.includes(dept)&&d.f.some(k=>X(k))&&d.cc.some(c=>rivals(d,c,3).length>=2));if(!el.length){R=Math.random;return [];}
-  let order=[];while(order.length<n)order=order.concat(sh(el));order=order.slice(0,n);
+  let order=[];while(order.length<n){const a=sh(el);order=order.concat(a.filter(isNew),a.filter(d=>!isNew(d)));}order=order.slice(0,n);
   const out=order.map((T,i)=>{
     const cc=bestCC(T),Ds=rivals(T,cc,3),L=sh(clues(T,Ds));
     const ex={};L.forEach(([k,on])=>{const x=X(k);if(x&&on&&!ex[x])ex[x]=ctext(k,1);});
