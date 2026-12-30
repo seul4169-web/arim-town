@@ -84,6 +84,7 @@ details.period{border-top:1px solid #e6d9ff;padding:8px 0}
     <input id="memo" placeholder="아림이가 한 말 (안 써도 돼요)">
     <button class="main" id="save">책장에 꽂기</button>
     <button id="keep">안 읽었어, 책만 등록하기</button>
+    <button id="unkeep" hidden>🗑 등록 지우기</button>
     <button id="cancel">취소</button>
   </div>
   <div class="card" id="setCard" hidden><h2>📚 우리 집 전집</h2><div id="sets"></div></div>
@@ -119,7 +120,7 @@ details.period{border-top:1px solid #e6d9ff;padding:8px 0}
   </details>
 </section>
 
-<dialog id="info"><h2 id="iTitle"></h2><p id="iSub"></p><button id="iClose">닫기</button></dialog>
+<dialog id="info"><h2 id="iTitle"></h2><p id="iSub"></p><button id="iDel">🗑 이 기록 지우기</button><button id="iClose">닫기</button></dialog>
 
 <nav><button data-tab="lib" class="on">🏛 도서관</button><button data-tab="stickers">⭐ 스티커판</button><button data-tab="log">📊 기록</button></nav>
 
@@ -236,6 +237,9 @@ function openForm(d){
   seriesOptions(draft.series);
   draft.cover=draft.cover||(draft.series||draft.title?coverOf(draft):'');showCover(draft.cover);$('results').replaceChildren();
   chips('cats',CATS,'cat');whoChips();chips('moods',MOODS,'mood');
+  const k=bookKey(draft),only=draft.title&&info[k]&&!books.some(y=>bookKey(y)===k);
+  $('unkeep').hidden=!only;
+  $('unkeep').onclick=()=>{if(confirm(`'${draft.title}' 등록을 지울까요?`)){delete info[k];if(store('arimInfo',info)){$('form').hidden=true;say('지웠어요');render()}}};
   $('form').hidden=false;$('form').scrollIntoView({behavior:'smooth'});
 }
 async function found(isbn){
@@ -324,7 +328,17 @@ const useReward=r=>{if(r&&r.given&&r.gift&&typeof r.given.self==='number')reward
 useReward(load('arimReward2'));
 const whoOf=b=>b.who==='mom'?'mom':'self';
 const COLORS=['#ffc2d4','#bfe9d6','#c5dcff','#e0ccff','#ffe2a8','#d4efb5'];
-function showBook(b){$('iTitle').textContent=b.title;$('iSub').textContent=`${b.date} · ${WHO[whoOf(b)]} · ${b.cat} ${b.mood||''} ${b.memo||''}`;$('info').showModal()}
+// 잘못 넣은 기록 지우기: 그 책의 기록이 더 없으면 전집 표지·제목도 함께 지워요
+function removeRecord(b){
+  if(!confirm(`'${b.title}' ${b.date} 기록을 지울까요?`))return false;
+  const rest=books.filter(y=>y.id!==b.id);
+  if(!store('arimBooks',rest))return false;
+  books=rest;
+  const k=bookKey(b);
+  if(!books.some(y=>bookKey(y)===k)){delete info[k];store('arimInfo',info)}
+  $('form').hidden=true;render();return true;
+}
+function showBook(b){$('iTitle').textContent=b.title;$('iSub').textContent=`${b.date} · ${WHO[whoOf(b)]} · ${b.cat} ${b.mood||''} ${b.memo||''}`;$('iDel').onclick=()=>{if(removeRecord(b))$('info').close()};$('info').showModal()}
 function renderReward(dates){
   const now=new Date(),mon=new Date(now);mon.setDate(now.getDate()-(now.getDay()+6)%7);
   $('today').textContent=dates.has(day(now))?'오늘도 책을 읽었구나! 참 잘했어':`오늘 책을 읽으면 ${sticker(now)} 발자국이 생겨!`;
@@ -377,7 +391,7 @@ function render(){
   $('list').replaceChildren(...(books.length?books.map(b=>{const row=el('div');row.className='book';
     if(coverOf(b)){const im=el('img');im.src=coverOf(b);im.alt='';row.append(im)}
     const t=el('div');t.append(el('strong',`${b.mood||''} ${b.title}`),el('br'),el('small',`${b.date} · ${WHO[whoOf(b)]} · ${b.cat}${b.memo?' · '+b.memo:''}`));
-    const x=el('button','삭제');x.onclick=()=>{if(confirm('이 기록을 지울까요?')){books=books.filter(y=>y.id!==b.id);store('arimBooks',books);render()}};
+    const x=el('button','삭제');x.onclick=()=>removeRecord(b);
     row.append(t,x);return row}):[el('small','첫 책을 찍어 보자!')]));
 }
 $('saveNl').onclick=()=>{const v=$('nlKey').value.trim();if(store('nlKey',v)){$('nlKey').value='';alert(v?'인증키를 저장했어요':'인증키를 지웠어요')}};
