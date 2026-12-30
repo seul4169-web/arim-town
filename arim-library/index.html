@@ -48,6 +48,10 @@ nav{background:#fff;border-top:3px solid #e6d9ff}dialog{border-color:#e6d9ff;bac
 small{color:#8b7a9e}
 .vols{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.vols button{margin:0;padding:8px 0}.vols button.read{background:#bfe9d6;box-shadow:0 3px 0 #8fcfb4}
 details.period{border-top:1px solid #e6d9ff;padding:8px 0}
+.vols{grid-template-columns:repeat(4,1fr)}.vols button{height:96px;padding:2px;overflow:hidden;position:relative;font-size:15px}
+.vols img{width:100%;height:100%;object-fit:cover;border-radius:10px}.vols i{position:absolute;left:3px;top:3px;background:#fffd;border-radius:8px;padding:0 6px;font-style:normal;font-size:14px}
+.vols button.read{box-shadow:0 0 0 4px #5fc79c}
+#results{display:flex;gap:8px;overflow-x:auto}#results button{flex:0 0 92px;font-size:12px}#results img{width:100%}
 </style>
 </head>
 <body>
@@ -65,6 +69,8 @@ details.period{border-top:1px solid #e6d9ff;padding:8px 0}
   <div class="card" id="form" hidden>
     <h2>이 책 맞아?</h2>
     <img id="cover" width="90" alt="" hidden>
+    <div><button id="find">🔎 표지 찾기</button><label class="btn">📸 표지 찍기<input type="file" id="shot" accept="image/*" capture="environment" hidden></label></div>
+    <div id="results"></div>
     <input id="title" placeholder="책 제목">
     <input id="author" placeholder="지은이">
     <select id="series"></select>
@@ -74,6 +80,7 @@ details.period{border-top:1px solid #e6d9ff;padding:8px 0}
     <p>어땠어?</p><div id="moods"></div>
     <input id="memo" placeholder="아림이가 한 말 (안 써도 돼요)">
     <button class="main" id="save">책장에 꽂기</button>
+    <button id="keep">읽음 표시 없이 표지·제목만 저장</button>
     <button id="cancel">취소</button>
   </div>
   <div class="card"><h2>📚 우리 집 전집</h2>
@@ -134,15 +141,53 @@ function whoChips(){
   $('whos').replaceChildren(...Object.entries(WHO).map(([k,v])=>{const b=el('button',v);b.className=draft.who===k?'on':'';
     b.onclick=()=>{draft.who=k;whoChips()};return b}));
 }
-let sets=load('arimSeries',[]),openSet='',mode='day';
+let sets=load('arimSeries',[]),openSet='',mode='day',info=load('arimInfo',{});
+const coverOf=b=>info[bookKey(b)]?.cover||b.cover||'';
+function showCover(src){$('cover').hidden=!src;if(src)$('cover').src=src;else $('cover').removeAttribute('src')}
+function formBook(){const series=$('series').value;return{series,vol:series?Number($('vol').value)||'':'',title:$('title').value.trim(),author:$('author').value.trim(),isbn:draft.isbn}}
+function keepInfo(b){
+  const k=bookKey(b),before=info[k];
+  info[k]={title:b.title,author:b.author,cover:draft.cover||before?.cover||''};
+  if(store('arimInfo',info))return true;
+  if(before)info[k]=before;else delete info[k];return false;
+}
+$('find').onclick=async()=>{
+  const key=load('kakaoKey',''),q=$('title').value.trim();
+  if(!key){alert('어른 설정에 카카오 키를 먼저 넣어 주세요');return}
+  if(!q){alert('책 제목을 써 주세요');return}
+  $('results').textContent='찾는 중…';
+  try{
+    const r=await fetch('https://dapi.kakao.com/v3/search/book?size=20&query='+encodeURIComponent(q),{headers:{Authorization:'KakaoAK '+key}});
+    if(!r.ok)throw 0;
+    const list=(await r.json()).documents.filter(d=>d.thumbnail);
+    if(!list.length){$('results').textContent='표지를 못 찾았어요. 표지를 찍어 주세요.';return}
+    $('results').replaceChildren(...list.map(d=>{const b=el('button'),im=el('img');im.src=d.thumbnail;im.alt='';b.append(im,el('div',d.title));
+      b.onclick=()=>{draft.cover=d.thumbnail;draft.isbn=draft.isbn||d.isbn.split(' ').pop();$('title').value=d.title;$('author').value=d.authors.join(', ');showCover(d.thumbnail);$('results').replaceChildren()};return b}));
+  }catch{$('results').textContent='검색이 안 돼요. 키와 인터넷을 확인해 주세요.'}
+};
+$('shot').onchange=e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const url=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{const c=el('canvas');c.width=180;c.height=Math.round(180*im.height/im.width);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
+    draft.cover=c.toDataURL('image/jpeg',.7);showCover(draft.cover)};
+  im.onerror=()=>{URL.revokeObjectURL(url);alert('사진을 열 수 없어요')};
+  im.src=url;
+};
+$('keep').onclick=()=>{
+  const b=formBook();
+  if(!b.title||(b.series&&!b.vol)){alert('제목과 권 번호를 확인해 주세요');return}
+  if(keepInfo(b)){$('form').hidden=true;say('표지와 제목을 저장했어요');render()}
+};
 const bookKey=b=>b.series?b.series+'|'+(b.vol||b.title):(b.isbn||b.title);
 function renderSets(){
   $('sets').replaceChildren(...(sets.length?sets.map(x=>{const b=el('button',x.name);b.className=openSet===x.name?'on':'';
     b.onclick=()=>{openSet=openSet===x.name?'':x.name;renderSets()};return b}):[el('small','전집을 추가하면 번호만 눌러서 기록할 수 있어요.')]));
   const set=sets.find(x=>x.name===openSet);
-  $('vols').replaceChildren(...(set?Array.from({length:set.total},(_,i)=>{const no=i+1,old=books.find(b=>b.series===set.name&&b.vol===no),b=el('button',no);
+  $('vols').replaceChildren(...(set?Array.from({length:set.total},(_,i)=>{const no=i+1,old=books.find(b=>b.series===set.name&&b.vol===no),known=info[set.name+'|'+no],cover=known?.cover||old?.cover,b=el('button',cover?null:no);
+    if(cover){const im=el('img');im.src=cover;im.alt=no+'권';b.append(im,el('i',no))}
     if(old)b.className='read';
-    b.onclick=()=>openForm({series:set.name,vol:no,title:old?old.title:`${set.name} ${no}권`,author:old?.author,cover:old?.cover,isbn:old?.isbn,cat:old?.cat||books.find(y=>y.series===set.name)?.cat||''});
+    b.onclick=()=>openForm({series:set.name,vol:no,title:known?.title||old?.title||`${set.name} ${no}권`,author:known?.author||old?.author,cover,isbn:old?.isbn,cat:old?.cat||books.find(y=>y.series===set.name)?.cat||''});
     return b}):[]));
 }
 $('addSet').onclick=()=>{const name=$('setName').value.trim(),total=Number($('setTotal').value);
@@ -174,7 +219,7 @@ function openForm(d){
   draft={isbn:'',title:'',author:'',cover:'',cat:'',mood:'',...d,who:''};
   $('title').value=draft.title||'';$('author').value=draft.author||'';$('memo').value='';
   $('series').replaceChildren(new Option('전집 아님',''),...sets.map(x=>new Option(x.name,x.name)));$('series').value=draft.series||'';$('vol').value=draft.vol||'';
-  $('cover').hidden=!draft.cover;if(draft.cover)$('cover').src=draft.cover;
+  draft.cover=draft.cover||(draft.series||draft.title?coverOf(draft):'');showCover(draft.cover);$('results').replaceChildren();
   chips('cats',CATS,'cat');whoChips();chips('moods',MOODS,'mood');
   $('form').hidden=false;$('form').scrollIntoView({behavior:'smooth'});
 }
@@ -221,8 +266,9 @@ $('save').onclick=()=>{
   if(!title){say('책 제목을 써 주세요.');return}
   if(!draft.who){alert('누구랑 읽었는지 골라 주세요.');return}
   if(!draft.cat){say('어떤 책인지 골라 주세요.');alert('어떤 책인지 골라 주세요.');return}
-  books.unshift({...draft,series:$('series').value,vol:$('series').value?Number($('vol').value)||'':'',title,author:$('author').value.trim(),memo:$('memo').value.trim(),date:day(),id:Date.now()});
+  books.unshift({...draft,series:$('series').value,vol:$('series').value?Number($('vol').value)||'':'',title,author:$('author').value.trim(),cover:draft.cover.startsWith('data:')?'':draft.cover,memo:$('memo').value.trim(),date:day(),id:Date.now()});
   if(!store('arimBooks',books)){books.shift();return}
+  if(draft.cover)keepInfo(books[0]);
   $('form').hidden=true;say(draft.who==='self'?'🎉 스스로 읽었구나! 칭찬 스티커 하나!':'💛 엄마랑 한 권 더! 참 잘했어!');render();
 };
 const STICKERS=['🐼','🐰','🦊','🐯','🐨','🐸','🦄'];
@@ -244,8 +290,8 @@ function renderReward(dates){
     for(let r=0;r<n;r++){const row=el('div');row.className='shelf';
       for(let i=r*5;i<r*5+5;i++){const bk=mine[i];
         if(!bk){const s=el('div');s.className='slot';row.append(s);continue}
-        const e=el('button',bk.cover?null:bk.title);e.className='bk';e.style.background=COLORS[i%COLORS.length];e.setAttribute('aria-label',bk.title);
-        if(bk.cover){const im=el('img');im.src=bk.cover;im.alt='';e.style.padding=0;e.append(im)}
+        const e=el('button',coverOf(bk)?null:bk.title);e.className='bk';e.style.background=COLORS[i%COLORS.length];e.setAttribute('aria-label',bk.title);
+        if(coverOf(bk)){const im=el('img');im.src=coverOf(bk);im.alt='';e.style.padding=0;e.append(im)}
         e.onclick=()=>showBook(bk);row.append(e)}
       rows.push(row)}
     // first books fill the top shelf
@@ -283,18 +329,18 @@ function render(){
   const fav=Object.values(again).filter(x=>x.n>1).sort((a,b)=>b.n-a.n).slice(0,3);
   $('fav').replaceChildren(...(fav.length?fav.map(x=>el('p',`${x.t} · ${x.n}번`)):[el('small','아직 없어요')]));
   $('list').replaceChildren(...(books.length?books.map(b=>{const row=el('div');row.className='book';
-    if(b.cover){const im=el('img');im.src=b.cover;im.alt='';row.append(im)}
+    if(coverOf(b)){const im=el('img');im.src=coverOf(b);im.alt='';row.append(im)}
     const t=el('div');t.append(el('strong',`${b.mood||''} ${b.title}`),el('br'),el('small',`${b.date} · ${WHO[whoOf(b)]} · ${b.cat}${b.memo?' · '+b.memo:''}`));
     const x=el('button','삭제');x.onclick=()=>{if(confirm('이 기록을 지울까요?')){books=books.filter(y=>y.id!==b.id);store('arimBooks',books);render()}};
     row.append(t,x);return row}):[el('small','첫 책을 찍어 보자!')]));
 }
 $('saveKey').onclick=()=>{const k=$('key').value.trim();if(store('kakaoKey',k)){$('key').value='';alert(k?'저장했어요':'키를 지웠어요')}};
-$('backup').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({books,reward,sets})],{type:'application/json'}));a.download=`arim-books-${day()}.json`;a.click()};
+$('backup').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({books,reward,sets,info})],{type:'application/json'}));a.download=`arim-books-${day()}.json`;a.click()};
 $('restore').onchange=async e=>{
   try{const f=JSON.parse(await e.target.files[0].text()),d=Array.isArray(f)?f:f.books;
     if(!Array.isArray(d)||!d.every(b=>b&&b.title&&typeof b.date==='string'&&b.id))throw 0;
     const ids=new Set(books.map(b=>b.id));books=[...books,...d.filter(b=>!ids.has(b.id))].sort((a,b)=>b.id-a.id);
-    store('arimBooks',books);useReward(f.reward);saveReward();if(Array.isArray(f.sets)){sets=[...sets,...f.sets.filter(x=>x&&x.name&&!sets.some(y=>y.name===x.name))];store('arimSeries',sets)}render();alert('불러왔어요')}
+    store('arimBooks',books);useReward(f.reward);saveReward();if(f.info){info={...f.info,...info};store('arimInfo',info)}if(Array.isArray(f.sets)){sets=[...sets,...f.sets.filter(x=>x&&x.name&&!sets.some(y=>y.name===x.name))];store('arimSeries',sets)}render();alert('불러왔어요')}
   catch{alert('백업 파일이 아니에요')}
   e.target.value='';
 };
