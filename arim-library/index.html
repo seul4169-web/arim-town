@@ -120,7 +120,7 @@ details.period{border-top:1px solid #e6d9ff;padding:8px 0}
 
 <nav><button data-tab="lib" class="on">🏛 도서관</button><button data-tab="stickers">⭐ 스티커판</button><button data-tab="log">📊 기록</button></nav>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@undecaf/zbar-wasm@0.11.0/dist/inlined/index.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const CATS=['📖 동화','🦕 동물·공룡','🫀 우리 몸','🔬 자연·과학','🤝 생활·마음','🌏 그 밖'];
@@ -128,7 +128,7 @@ const WHO={self:'🧒 스스로',mom:'👩‍👧 엄마랑'},GOAL={self:30,mom:
 const MOODS=['😍','🙂','😐','😢','😮'];
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{say('이 브라우저에는 저장할 수 없어요.');return false}};
-let books=load('arimBooks',[]),draft={},scanner=null;
+let books=load('arimBooks',[]),draft={};
 const day=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const say=t=>$('msg').textContent=t;
 const el=(tag,text)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;return e};
@@ -253,25 +253,44 @@ async function found(isbn){
     say('찾았어요!');openForm({isbn,title:b.title,author:b.authors.join(', '),cover:b.thumbnail});
   }catch{say('책 정보를 못 불러왔어요. 키와 인터넷을 확인해 주세요.');openForm({isbn})}
 }
-async function stopScan(){
-  if(scanner){const s=scanner;scanner=null;try{await s.stop();s.clear()}catch{}}
-  $('stop').hidden=true;
+let stream=null,scanRun=0;
+function stopScan(){
+  scanRun++;stream?.getTracks().forEach(t=>t.stop());stream=null;
+  $('reader').replaceChildren();$('stop').hidden=true;
 }
-const newScanner=()=>new Html5Qrcode('reader',{formatsToSupport:[Html5QrcodeSupportedFormats.EAN_13],verbose:false});
+// 원본 화질 그대로 읽어야 작은 바코드가 인식돼요
+async function readCode(src,x,y,w,h){
+  const k=Math.min(1,2000/Math.max(w,h)),c=el('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+  const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(src,x,y,w,h,0,0,c.width,c.height);
+  const found=await zbarWasm.scanImageData(g.getImageData(0,0,c.width,c.height));
+  return found.map(r=>r.decode().replace(/\D/g,'')).find(t=>/^97[89]\d{10}$/.test(t))||'';
+}
 $('scan').onclick=async()=>{
-  if(!window.Html5Qrcode){say('스캔 도구를 못 불러왔어요. 인터넷을 확인해 주세요.');return}
-  await stopScan();scanner=newScanner();$('stop').hidden=false;
-  try{await scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:260,height:140}},
-    async code=>{if(!scanner)return;await stopScan();found(code)})}
-  catch{scanner=null;$('stop').hidden=true;say('카메라를 열 수 없어요. 권한을 허용하거나 사진으로 찍어 주세요.')}
+  if(!window.zbarWasm){say('스캔 도구를 못 불러왔어요. 인터넷을 확인해 주세요.');return}
+  stopScan();const run=scanRun;$('stop').hidden=false;
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}});
+    if(run!==scanRun){s.getTracks().forEach(t=>t.stop());return}
+    stream=s;const v=el('video');v.muted=true;v.playsInline=true;v.srcObject=s;v.style.cssText='width:100%;border-radius:16px';
+    $('reader').replaceChildren(v);await v.play();say('바코드를 한 뼘쯤 떨어뜨려 화면 가운데에 맞춰 주세요.');
+    while(run===scanRun){
+      if(v.videoWidth){const code=await readCode(v,0,0,v.videoWidth,v.videoHeight);
+        if(code&&run===scanRun){stopScan();found(code);return}}
+      await new Promise(r=>setTimeout(r,150));
+    }
+  }catch{if(run===scanRun){stopScan();say('카메라를 열 수 없어요. 권한을 허용하거나 사진으로 찍어 주세요.')}}
 };
 $('stop').onclick=stopScan;
 $('photo').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
-  if(!window.Html5Qrcode){say('스캔 도구를 못 불러왔어요.');return}
-  await stopScan();
-  try{const s=newScanner();const code=await s.scanFile(f,false);s.clear();found(code)}
-  catch{say('바코드를 못 읽었어요. 가까이서 밝게 다시 찍어 주세요.')}
+  if(!window.zbarWasm){say('스캔 도구를 못 불러왔어요.');return}
+  stopScan();say('바코드를 읽는 중…');
+  const url=URL.createObjectURL(f),im=new Image();
+  try{im.src=url;await im.decode();
+    const code=await readCode(im,0,0,im.naturalWidth,im.naturalHeight);
+    if(!code)throw 0;found(code);
+  }catch{say('바코드를 못 읽었어요. 반사되지 않게 밝은 곳에서 다시 찍어 주세요.')}
+  finally{URL.revokeObjectURL(url)}
 };
 $('manual').onclick=()=>{stopScan();say('');openForm({})};
 $('cancel').onclick=()=>$('form').hidden=true;
