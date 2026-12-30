@@ -85,7 +85,7 @@ details.period{border-top:1px solid #e6d9ff;padding:8px 0}
   </div>
   <div class="card"><h2>📚 우리 집 전집</h2>
     <div id="sets"></div><div id="vols" class="vols"></div>
-    <details><summary>＋ 전집 추가</summary><input id="setName" placeholder="전집 이름"><input id="setTotal" type="number" min="1" max="300" placeholder="모두 몇 권?"><button id="addSet">추가</button></details>
+    <details><summary>＋ 전집 추가 · 권수 고치기</summary><input id="setName" placeholder="전집 이름"><input id="setTotal" type="number" min="1" max="300" placeholder="모두 몇 권?"><button id="addSet">추가</button></details>
   </div>
   <div class="card"><h2>🌟 이번 주 발자국</h2><div id="week"></div></div>
   <div class="case"><h2>🧒 스스로 읽은 책</h2><div id="shelf-self"></div></div>
@@ -142,6 +142,9 @@ function whoChips(){
     b.onclick=()=>{draft.who=k;whoChips()};return b}));
 }
 let sets=load('arimSeries',[]),openSet='',mode='day',info=load('arimInfo',{});
+const TITLES={'이야기꽃할망':'멸치의 꿈|팥 할아범과 토끼 가족|박박 바가지|자린고비와 달랑꼽재기|방귀쟁이 며느리|날마다 서 푼|호랑이와 곶감|머리헌뎅이 코훌쩍이 눈첩첩이|방귀 시합|호랑이 배 속 구경|선녀와 나무꾼|은혜 갚은 두꺼비|노루가 된 동생|우렁 각시|견우와 직녀|백두산 장생초|말하는 꾀꼬리와 춤추는 소나무|의좋은 형제|효녀 심청|토끼와 자라|무서운 엽전|활 잘 쏘는 총각|떡 먹기 내기|훈장님의 꿀단지|토끼의 재판|팥죽 할머니와 호랑이|망주석 재판|며느릿감 고르기|호랑이 잡은 토끼|구렁덩덩 신선비|쇠를 먹는 불가사리|설문대 할망|불씨 꺼뜨린 며느리|임금님 귀는 당나귀 귀|여우 누이|해와 달이 된 오누이|신기한 그림|손톱 먹은 쥐|젊어지는 샘물|저승에 있는 곳간|도깨비 감투|개와 고양이와 구슬|삼년고개|소가 된 게으름뱅이|소금 나오는 맷돌|호랑이 형님|사윗감을 찾아 나선 두더지|요술 항아리|반쪽이|좁쌀 한 톨로 장가들기|재주 많은 다섯 친구|두고도거지|세 가지 유산|보리밥 장군|땅속 나라 도둑 괴물|왕굴장굴대|복 타러 간 총각|홍길동|콩쥐 팥쥐|도깨비와 개암|빨간 부채 파란 부채|흥부와 놀부|단 방귀 장수|도깨비와 거지 형제|금도끼 은도끼|혹부리 영감|장화 홍련|교과서 속 옛이야기|우리 신화 이야기|우리 소설 이야기|유래에 얽힌 이야기|이야기 속 속담 풀이'.split('|')};
+for(const [name,total] of [['이야기꽃할망',72],['이야기마법사',53],['꼬마 사회뒤집기',40],['꼬마 생각뒤집기',40],['꼬마 과학뒤집기',59],['아람 그리스로마신화',32],['그림책이 참 좋아',130]])
+  if(!sets.some(x=>x.name===name))sets.push({name,total});
 const coverOf=b=>info[bookKey(b)]?.cover||b.cover||'';
 function showCover(src){$('cover').hidden=!src;if(src)$('cover').src=src;else $('cover').removeAttribute('src')}
 function formBook(){const series=$('series').value;return{series,vol:series?Number($('vol').value)||'':'',title:$('title').value.trim(),author:$('author').value.trim(),isbn:draft.isbn}}
@@ -187,13 +190,14 @@ function renderSets(){
   $('vols').replaceChildren(...(set?Array.from({length:set.total},(_,i)=>{const no=i+1,old=books.find(b=>b.series===set.name&&b.vol===no),known=info[set.name+'|'+no],cover=known?.cover||old?.cover,b=el('button',cover?null:no);
     if(cover){const im=el('img');im.src=cover;im.alt=no+'권';b.append(im,el('i',no))}
     if(old)b.className='read';
-    b.onclick=()=>openForm({series:set.name,vol:no,title:known?.title||old?.title||`${set.name} ${no}권`,author:known?.author||old?.author,cover,isbn:old?.isbn,cat:old?.cat||books.find(y=>y.series===set.name)?.cat||''});
+    b.onclick=()=>openForm({series:set.name,vol:no,title:known?.title||(old&&old.title!==`${set.name} ${no}권`?old.title:'')||TITLES[set.name]?.[i]||`${set.name} ${no}권`,author:known?.author||old?.author,cover,isbn:old?.isbn,cat:old?.cat||books.find(y=>y.series===set.name)?.cat||''});
     return b}):[]));
 }
 $('addSet').onclick=()=>{const name=$('setName').value.trim(),total=Number($('setTotal').value);
   if(!name||!Number.isInteger(total)||total<1||total>300){alert('전집 이름과 권수(1~300)를 써 주세요');return}
-  if(sets.some(x=>x.name===name)){alert('이미 있는 전집이에요');return}
-  sets.push({name,total});if(!store('arimSeries',sets)){sets.pop();return}
+  const had=sets.find(x=>x.name===name);
+  if(had){had.total=total;if(!store('arimSeries',sets))return}
+  else{sets.push({name,total});if(!store('arimSeries',sets)){sets.pop();return}}
   openSet=name;$('setName').value=$('setTotal').value='';renderSets();
 };
 function periodKey(date){
