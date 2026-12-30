@@ -126,7 +126,7 @@ details.period{border-top:1px solid #e6d9ff;padding:8px 0}
 <script src="https://cdn.jsdelivr.net/npm/@undecaf/zbar-wasm@0.11.0/dist/inlined/index.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const CATS=['📖 동화','🦕 동물·공룡','🫀 우리 몸','🔬 자연·과학','🤝 생활·마음','🌏 그 밖'];
+const CATS=['✨ 창작','🐯 전래','👑 명작','💛 인성','🏘️ 사회','🔬 과학','🌿 자연관찰','🔢 수학','🏛️ 신화·역사'];
 const WHO={self:'🧒 스스로',mom:'👩‍👧 엄마랑'},GOAL={self:30,mom:100};
 const MOODS=['😍','🙂','😐','😢','😮'];
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
@@ -231,7 +231,7 @@ function renderStats(){
   $('setStats').replaceChildren(...(rows.length?rows:[el('small','아직 없어요')]));
 }
 function openForm(d){
-  draft={isbn:'',title:'',author:'',cover:'',cat:'',mood:'',...d,who:''};
+  draft={isbn:'',title:'',author:'',cover:'',mood:'',...d,cat:CATS.includes(d.cat)?d.cat:'',who:''};
   $('title').value=draft.title||'';$('author').value=draft.author||'';$('memo').value='';
   seriesOptions(draft.series);
   draft.cover=draft.cover||(draft.series||draft.title?coverOf(draft):'');showCover(draft.cover);$('results').replaceChildren();
@@ -367,7 +367,7 @@ function render(){
   while(dates.has(day(d))){n++;d.setDate(d.getDate()-1)}
   $('sStreak').textContent=n;
   renderReward(dates);renderSets();renderStats();
-  const counts=CATS.map(c=>[c,books.filter(b=>b.cat===c).length]).sort((a,b)=>b[1]-a[1]);
+  const counts=[...new Set([...CATS,...books.map(b=>b.cat).filter(Boolean)])].map(c=>[c,books.filter(b=>b.cat===c).length]).sort((a,b)=>b[1]-a[1]);
   const max=Math.max(1,counts[0][1]);
   $('chart').replaceChildren(...counts.map(([c,v])=>{const row=el('div');row.className='bar';
     const i=el('i');i.style.width=(v/max*55)+'%';row.append(el('span',c),i,el('span',v+'번'));return row}));
