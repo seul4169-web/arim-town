@@ -78,19 +78,15 @@ details.period{border-top:1px solid #e6d9ff;padding:8px 0}
     <input id="title" placeholder="책 제목">
     <input id="author" placeholder="지은이">
     <select id="series"></select>
-    <input id="vol" type="number" min="1" placeholder="전집 몇 권? (전집일 때만)">
     <p>누구랑 읽었어?</p><div id="whos"></div>
     <p>어떤 책이야?</p><div id="cats"></div>
     <p>어땠어?</p><div id="moods"></div>
     <input id="memo" placeholder="아림이가 한 말 (안 써도 돼요)">
     <button class="main" id="save">책장에 꽂기</button>
-    <button id="keep">읽음 표시 없이 표지·제목만 저장</button>
+    <button id="keep">안 읽었어, 책만 등록하기</button>
     <button id="cancel">취소</button>
   </div>
-  <div class="card"><h2>📚 우리 집 전집</h2>
-    <div id="sets"></div><div id="vols" class="vols"></div>
-    <details><summary>＋ 전집 추가 · 권수 고치기</summary><input id="setName" placeholder="전집 이름"><input id="setTotal" type="number" min="1" max="300" placeholder="모두 몇 권?"><button id="addSet">추가</button></details>
-  </div>
+  <div class="card" id="setCard" hidden><h2>📚 우리 집 전집</h2><div id="sets"></div></div>
   <div class="card"><h2>🌟 이번 주 발자국</h2><div id="week"></div></div>
   <div class="case"><h2>🧒 스스로 읽은 책</h2><div id="shelf-self"></div></div>
   <div class="case"><h2>👩‍👧 엄마랑 읽은 책</h2><div id="shelf-mom"></div></div>
@@ -146,15 +142,14 @@ function whoChips(){
     b.onclick=()=>{draft.who=k;whoChips()};return b}));
 }
 let sets=load('arimSeries',[]),openSet='',mode='day',info=load('arimInfo',{});
-const TITLES={'이야기꽃할망':'멸치의 꿈|팥 할아범과 토끼 가족|박박 바가지|자린고비와 달랑꼽재기|방귀쟁이 며느리|날마다 서 푼|호랑이와 곶감|머리헌뎅이 코훌쩍이 눈첩첩이|방귀 시합|호랑이 배 속 구경|선녀와 나무꾼|은혜 갚은 두꺼비|노루가 된 동생|우렁 각시|견우와 직녀|백두산 장생초|말하는 꾀꼬리와 춤추는 소나무|의좋은 형제|효녀 심청|토끼와 자라|무서운 엽전|활 잘 쏘는 총각|떡 먹기 내기|훈장님의 꿀단지|토끼의 재판|팥죽 할머니와 호랑이|망주석 재판|며느릿감 고르기|호랑이 잡은 토끼|구렁덩덩 신선비|쇠를 먹는 불가사리|설문대 할망|불씨 꺼뜨린 며느리|임금님 귀는 당나귀 귀|여우 누이|해와 달이 된 오누이|신기한 그림|손톱 먹은 쥐|젊어지는 샘물|저승에 있는 곳간|도깨비 감투|개와 고양이와 구슬|삼년고개|소가 된 게으름뱅이|소금 나오는 맷돌|호랑이 형님|사윗감을 찾아 나선 두더지|요술 항아리|반쪽이|좁쌀 한 톨로 장가들기|재주 많은 다섯 친구|두고도거지|세 가지 유산|보리밥 장군|땅속 나라 도둑 괴물|왕굴장굴대|복 타러 간 총각|홍길동|콩쥐 팥쥐|도깨비와 개암|빨간 부채 파란 부채|흥부와 놀부|단 방귀 장수|도깨비와 거지 형제|금도끼 은도끼|혹부리 영감|장화 홍련|교과서 속 옛이야기|우리 신화 이야기|우리 소설 이야기|유래에 얽힌 이야기|이야기 속 속담 풀이'.split('|')};
-for(const [name,total] of [['이야기꽃할망',72],['이야기마법사',53],['꼬마 사회뒤집기',40],['꼬마 생각뒤집기',40],['꼬마 과학뒤집기',59],['아람 그리스로마신화',32],['그림책이 참 좋아',130]])
-  if(!sets.some(x=>x.name===name))sets.push({name,total});
+for(const name of ['이야기꽃할망','이야기마법사','꼬마 사회뒤집기','꼬마 생각뒤집기','꼬마 과학뒤집기','아람 그리스로마신화','그림책이 참 좋아'])
+  if(!sets.some(x=>x.name===name))sets.push({name});
 const coverOf=b=>info[bookKey(b)]?.cover||b.cover||'';
 function showCover(src){$('cover').hidden=!src;if(src)$('cover').src=src;else $('cover').removeAttribute('src')}
-function formBook(){const series=$('series').value;return{series,vol:series?Number($('vol').value)||'':'',title:$('title').value.trim(),author:$('author').value.trim(),isbn:draft.isbn}}
+function formBook(){const series=$('series').value;return{series,vol:series&&series===draft.series?draft.vol||'':'',title:$('title').value.trim(),author:$('author').value.trim(),isbn:draft.isbn}}
 function keepInfo(b){
   const k=bookKey(b),before=info[k];
-  info[k]={title:b.title,author:b.author,cover:draft.cover||before?.cover||''};
+  info[k]={title:b.title,author:b.author,cover:draft.cover||before?.cover||'',isbn:b.isbn||before?.isbn||'',series:b.series,vol:b.vol};
   if(store('arimInfo',info))return true;
   if(before)info[k]=before;else delete info[k];return false;
 }
@@ -183,26 +178,35 @@ $('shot').onchange=e=>{
 };
 $('keep').onclick=()=>{
   const b=formBook();
-  if(!b.title||(b.series&&!b.vol)){alert('제목과 권 번호를 확인해 주세요');return}
-  if(keepInfo(b)){$('form').hidden=true;say('표지와 제목을 저장했어요');render()}
+  if(!b.title){alert('책 제목을 써 주세요');return}
+  if(keepInfo(b)){$('form').hidden=true;say(b.series?`📚 ${b.series}에 등록했어요`:'책을 등록했어요. 전집이면 전집 이름을 골라 주세요');render()}
 };
 const bookKey=b=>b.series?b.series+'|'+(b.vol||b.title):(b.isbn||b.title);
 function renderSets(){
-  $('sets').replaceChildren(...(sets.length?sets.map(x=>{const b=el('button',x.name);b.className=openSet===x.name?'on':'';
-    b.onclick=()=>{openSet=openSet===x.name?'':x.name;renderSets()};return b}):[el('small','전집을 추가하면 번호만 눌러서 기록할 수 있어요.')]));
-  const set=sets.find(x=>x.name===openSet);
-  $('vols').replaceChildren(...(set?Array.from({length:set.total},(_,i)=>{const no=i+1,old=books.find(b=>b.series===set.name&&b.vol===no),known=info[set.name+'|'+no],cover=known?.cover||old?.cover,b=el('button',cover?null:no);
-    if(cover){const im=el('img');im.src=cover;im.alt=no+'권';b.append(im,el('i',no))}
-    if(old)b.className='read';
-    b.onclick=()=>openForm({series:set.name,vol:no,title:known?.title||(old&&old.title!==`${set.name} ${no}권`?old.title:'')||TITLES[set.name]?.[i]||`${set.name} ${no}권`,author:known?.author||old?.author,cover,isbn:old?.isbn,cat:old?.cat||books.find(y=>y.series===set.name)?.cat||''});
-    return b}):[]));
+  const all=new Map();
+  for(const b of books)if(b.series&&!all.has(bookKey(b)))all.set(bookKey(b),{...b,read:true});
+  for(const [k,v] of Object.entries(info))if(v.series&&!all.has(k))all.set(k,v);
+  const groups={};for(const b of all.values())(groups[b.series]??=[]).push(b);
+  $('setCard').hidden=!all.size;
+  $('sets').replaceChildren(...Object.entries(groups).map(([name,list])=>{
+    const d=el('details'),row=el('div');d.className='period';d.open=openSet===name;d.ontoggle=()=>{if(d.open)openSet=name;else if(openSet===name)openSet=''};
+    row.className='vols';
+    row.append(...list.map(x=>{const cover=coverOf(x),b=el('button',cover?null:x.title);
+      if(cover){const im=el('img');im.src=cover;im.alt=x.title;b.append(im)}
+      if(x.read||books.some(y=>bookKey(y)===bookKey(x)))b.className='read';
+      b.onclick=()=>openForm({series:x.series,vol:x.vol,title:x.title,author:x.author,cover,isbn:x.isbn,cat:x.cat||books.find(y=>y.series===name)?.cat||''});return b}));
+    d.append(el('summary',`${name} · ${list.length}권`),row);return d}));
 }
-$('addSet').onclick=()=>{const name=$('setName').value.trim(),total=Number($('setTotal').value);
-  if(!name||!Number.isInteger(total)||total<1||total>300){alert('전집 이름과 권수(1~300)를 써 주세요');return}
-  const had=sets.find(x=>x.name===name);
-  if(had){had.total=total;if(!store('arimSeries',sets))return}
-  else{sets.push({name,total});if(!store('arimSeries',sets)){sets.pop();return}}
-  openSet=name;$('setName').value=$('setTotal').value='';renderSets();
+function seriesOptions(value){
+  const names=[...new Set([...sets.map(x=>x.name),value].filter(Boolean))];
+  $('series').replaceChildren(new Option('전집 아님',''),...names.map(n=>new Option(n,n)),new Option('＋ 새 전집 이름 쓰기','+'));
+  $('series').value=value||'';
+}
+$('series').onchange=()=>{
+  if($('series').value!=='+')return;
+  const name=(prompt('전집 이름')||'').trim();
+  if(name&&name!=='+'&&!sets.some(x=>x.name===name)){sets.push({name});store('arimSeries',sets)}
+  seriesOptions(name==='+'?'':name);
 };
 function periodKey(date){
   if(mode==='day')return date;
@@ -216,9 +220,9 @@ function renderStats(){
   $('periods').replaceChildren(...Object.keys(groups).sort().reverse().map(k=>{const g=groups[k],d=el('details');d.className='period';
     const self=g.filter(b=>whoOf(b)==='self').length;
     d.append(el('summary',`${k} · ${g.length}권 (스스로 ${self}, 엄마랑 ${g.length-self})`),...g.map(b=>el('div',`• ${b.title}`)));return d}));
-  const names=[...new Set([...sets.map(x=>x.name),...books.map(b=>b.series).filter(Boolean)])];
-  const rows=names.map(n=>{const g=books.filter(b=>b.series===n),vols=new Set(g.map(b=>b.vol).filter(Boolean)),total=sets.find(x=>x.name===n)?.total;
-    return el('p',`${n}: ${g.length}번 읽음 · ${vols.size}${total?'/'+total:''}권 만남`)});
+  const names=[...new Set(books.map(b=>b.series).filter(Boolean))];
+  const rows=names.map(n=>{const g=books.filter(b=>b.series===n);
+    return el('p',`${n}: ${g.length}번 읽음 · ${new Set(g.map(bookKey)).size}권 만남`)});
   const alone=books.filter(b=>!b.series).length;
   if(alone)rows.push(el('p',`전집 아닌 책: ${alone}번`));
   $('setStats').replaceChildren(...(rows.length?rows:[el('small','아직 없어요')]));
@@ -226,7 +230,7 @@ function renderStats(){
 function openForm(d){
   draft={isbn:'',title:'',author:'',cover:'',cat:'',mood:'',...d,who:''};
   $('title').value=draft.title||'';$('author').value=draft.author||'';$('memo').value='';
-  $('series').replaceChildren(new Option('전집 아님',''),...sets.map(x=>new Option(x.name,x.name)));$('series').value=draft.series||'';$('vol').value=draft.vol||'';
+  seriesOptions(draft.series);
   draft.cover=draft.cover||(draft.series||draft.title?coverOf(draft):'');showCover(draft.cover);$('results').replaceChildren();
   chips('cats',CATS,'cat');whoChips();chips('moods',MOODS,'mood');
   $('form').hidden=false;$('form').scrollIntoView({behavior:'smooth'});
@@ -236,6 +240,8 @@ async function found(isbn){
   const old=books.find(b=>b.isbn===isbn);
   if(old){say('전에 읽은 책이네!');const many=new Set(books.filter(b=>b.isbn===isbn).map(bookKey)).size>1;
     openForm({isbn,title:many?'':old.title,author:old.author,cover:old.cover,cat:old.cat,series:old.series,vol:many?'':old.vol});return}
+  const kept=Object.values(info).find(v=>v.isbn===isbn);
+  if(kept){say('등록해 둔 책이네!');openForm({...kept});return}
   const key=load('kakaoKey','');
   if(!key){say('카카오 키가 없어서 제목은 직접 써 주세요.');openForm({isbn});return}
   say('책을 찾는 중…');
@@ -274,9 +280,9 @@ $('save').onclick=()=>{
   if(!title){say('책 제목을 써 주세요.');return}
   if(!draft.who){alert('누구랑 읽었는지 골라 주세요.');return}
   if(!draft.cat){say('어떤 책인지 골라 주세요.');alert('어떤 책인지 골라 주세요.');return}
-  books.unshift({...draft,series:$('series').value,vol:$('series').value?Number($('vol').value)||'':'',title,author:$('author').value.trim(),cover:draft.cover.startsWith('data:')?'':draft.cover,memo:$('memo').value.trim(),date:day(),id:Date.now()});
+  books.unshift({...draft,series:$('series').value,vol:formBook().vol,title,author:$('author').value.trim(),cover:draft.cover.startsWith('data:')?'':draft.cover,memo:$('memo').value.trim(),date:day(),id:Date.now()});
   if(!store('arimBooks',books)){books.shift();return}
-  if(draft.cover)keepInfo(books[0]);
+  if(draft.cover||books[0].series)keepInfo(books[0]);
   $('form').hidden=true;say(draft.who==='self'?'🎉 스스로 읽었구나! 칭찬 스티커 하나!':'💛 엄마랑 한 권 더! 참 잘했어!');render();
 };
 const STICKERS=['🐼','🐰','🦊','🐯','🐨','🐸','🦄'];
