@@ -111,6 +111,9 @@ details.period{border-top:1px solid #e6d9ff;padding:8px 0}
     <p><small>카카오 REST API 키를 넣으면 책 정보가 자동으로 채워져요. 키는 이 기기에만 저장돼요.</small></p>
     <input id="key" type="password" placeholder="카카오 REST API 키">
     <button id="saveKey">키 저장</button>
+    <p><small>국립중앙도서관 인증키를 넣으면 카카오에 없는 책도 찾아봐요.</small></p>
+    <input id="nlKey" type="password" placeholder="국립중앙도서관 인증키">
+    <button id="saveNl">인증키 저장</button>
     <button id="backup">기록 백업</button>
     <label class="btn">백업 불러오기<input type="file" id="restore" accept=".json" hidden></label>
   </details>
@@ -242,16 +245,26 @@ async function found(isbn){
     openForm({isbn,title:many?'':old.title,author:old.author,cover:old.cover,cat:old.cat,series:old.series,vol:many?'':old.vol});return}
   const kept=Object.values(info).find(v=>v.isbn===isbn);
   if(kept){say('등록해 둔 책이네!');openForm({...kept});return}
-  const key=load('kakaoKey','');
-  if(!key){say('카카오 키가 없어서 제목은 직접 써 주세요.');openForm({isbn});return}
+  const key=load('kakaoKey',''),nlKey=load('nlKey','');
+  if(!key&&!nlKey){say('검색 키가 없어서 제목은 직접 써 주세요.');openForm({isbn});return}
   say('책을 찾는 중…');
-  try{
+  let why='검색되지 않는 책이에요. 직접 써 주세요.';
+  if(key)try{
     const r=await fetch('https://dapi.kakao.com/v3/search/book?target=isbn&query='+isbn,{headers:{Authorization:'KakaoAK '+key}});
     if(!r.ok)throw 0;
     const b=(await r.json()).documents[0];
-    if(!b){say('검색되지 않는 책이에요. 직접 써 주세요.');openForm({isbn});return}
-    say('찾았어요!');openForm({isbn,title:b.title,author:b.authors.join(', '),cover:b.thumbnail});
-  }catch{say('책 정보를 못 불러왔어요. 키와 인터넷을 확인해 주세요.');openForm({isbn})}
+    if(b){say('찾았어요!');openForm({isbn,title:b.title,author:b.authors.join(', '),cover:b.thumbnail});return}
+  }catch{why='카카오에서 못 불러왔어요. 키와 인터넷을 확인해 주세요.'}
+  // 카카오에 없는 전집 낱권은 국립중앙도서관에서 한 번 더 찾아요
+  if(nlKey)try{
+    const r=await fetch('https://www.nl.go.kr/seoji/SearchApi.do?'+new URLSearchParams({cert_key:nlKey,result_style:'json',page_no:1,page_size:10,isbn}));
+    const data=await r.json();
+    if(!Array.isArray(data.docs))why='국립도서관 인증키를 확인해 주세요.';
+    else if(data.docs[0]?.TITLE){const b=data.docs[0];say('국립도서관에서 찾았어요!');
+      openForm({isbn,title:b.TITLE,author:b.AUTHOR||'',cover:(b.TITLE_URL||'').replace(/^http:/,'https:')});return}
+    else why='국립도서관에도 없는 책이에요. 직접 써 주세요.';
+  }catch{why='국립도서관에 연결하지 못했어요. 제목은 직접 써 주세요.'}
+  say(why);openForm({isbn});
 }
 let stream=null,scanRun=0;
 function stopScan(){
@@ -367,6 +380,7 @@ function render(){
     const x=el('button','삭제');x.onclick=()=>{if(confirm('이 기록을 지울까요?')){books=books.filter(y=>y.id!==b.id);store('arimBooks',books);render()}};
     row.append(t,x);return row}):[el('small','첫 책을 찍어 보자!')]));
 }
+$('saveNl').onclick=()=>{const v=$('nlKey').value.trim();if(store('nlKey',v)){$('nlKey').value='';alert(v?'인증키를 저장했어요':'인증키를 지웠어요')}};
 $('saveKey').onclick=()=>{const k=$('key').value.trim();if(store('kakaoKey',k)){$('key').value='';alert(k?'저장했어요':'키를 지웠어요')}};
 $('backup').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({books,reward,sets,info})],{type:'application/json'}));a.download=`arim-books-${day()}.json`;a.click()};
 $('restore').onchange=async e=>{
