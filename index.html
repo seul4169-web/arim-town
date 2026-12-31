@@ -759,6 +759,7 @@
 .opsdots{display:flex;gap:5px;justify-content:center;margin:6px 0 8px}
 .opsdots i{width:18px;height:8px;border-radius:9px;background:#e6e2ee}.opsdots i.dn{background:#8fd9b6}.opsdots i.on{background:var(--oc)}
 .opsv{border-radius:22px;overflow:hidden;background:#dff3f1;line-height:0}
+.opsbox{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.opsv image{pointer-events:none}
 .opsv svg{width:100%;height:auto;max-height:56vh;touch-action:none;user-select:none;-webkit-user-select:none;display:block}
 .opssay{font-size:20px;line-height:1.45;margin:10px 0 8px;min-height:58px;color:#33302e;word-break:keep-all}
 .opssay small{color:#8a7fa8;font-size:16px}.opswhy{font-size:17px;color:#6b625b}
@@ -6723,6 +6724,8 @@ CFG.forEach(c=>{
     ACT[s.a](s,fin);}
   function ptr(h,tool){
     const S=g("opsS"),C=g("opsC");let dn=false;
+    /* 아이패드·갤럭시에서 꾹 누를 때 확대경·메뉴가 떠서 손을 뗀 것으로 끊기지 않게 */
+    ["touchstart","touchmove"].forEach(n=>S.addEventListener(n,e=>{if(e.cancelable)e.preventDefault();},{passive:false}));S.addEventListener("contextmenu",e=>e.preventDefault());
     const P=e=>{const m=S.getScreenCTM().inverse(),p=S.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(m);return {x:q.x,y:q.y};};
     const cu=p=>{if(tool)C.innerHTML=`<g transform="translate(${p.x-12} ${p.y-88})" filter="url(#oSh)">${TOOL[tool][2]}</g>`;};
     S.addEventListener("pointerdown",e=>{if(!G||G.pause)return;e.preventDefault();dn=true;try{S.setPointerCapture(e.pointerId);}catch(_){}const p=P(e);cu(p);h.down&&h.down(p);});

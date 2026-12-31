@@ -336,6 +336,7 @@
 .opsdots{display:flex;gap:5px;justify-content:center;margin:6px 0 8px}
 .opsdots i{width:18px;height:8px;border-radius:9px;background:#e6e2ee}.opsdots i.dn{background:#8fd9b6}.opsdots i.on{background:var(--oc)}
 .opsv{border-radius:22px;overflow:hidden;background:#dff3f1;line-height:0}
+.opsbox{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.opsv image{pointer-events:none}
 .opsv svg{width:100%;height:auto;max-height:56vh;touch-action:none;user-select:none;-webkit-user-select:none;display:block}
 .opssay{font-size:20px;line-height:1.45;margin:10px 0 8px;min-height:58px;color:#33302e;word-break:keep-all}
 .opssay small{color:#8a7fa8;font-size:16px}.opswhy{font-size:17px;color:#6b625b}

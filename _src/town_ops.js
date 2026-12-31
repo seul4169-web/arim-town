@@ -136,6 +136,8 @@
     ACT[s.a](s,fin);}
   function ptr(h,tool){
     const S=g("opsS"),C=g("opsC");let dn=false;
+    /* 아이패드·갤럭시에서 꾹 누를 때 확대경·메뉴가 떠서 손을 뗀 것으로 끊기지 않게 */
+    ["touchstart","touchmove"].forEach(n=>S.addEventListener(n,e=>{if(e.cancelable)e.preventDefault();},{passive:false}));S.addEventListener("contextmenu",e=>e.preventDefault());
     const P=e=>{const m=S.getScreenCTM().inverse(),p=S.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(m);return {x:q.x,y:q.y};};
     const cu=p=>{if(tool)C.innerHTML=`<g transform="translate(${p.x-12} ${p.y-88})" filter="url(#oSh)">${TOOL[tool][2]}</g>`;};
     S.addEventListener("pointerdown",e=>{if(!G||G.pause)return;e.preventDefault();dn=true;try{S.setPointerCapture(e.pointerId);}catch(_){}const p=P(e);cu(p);h.down&&h.down(p);});
