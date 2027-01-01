@@ -65,7 +65,7 @@ details.period{border-top:1px solid #e6d9ff;padding:8px 0}
   <div class="card">
     <button class="main" id="scan">📷 책 바코드 비추기</button>
     <label class="btn">🖼 바코드 사진으로<input type="file" id="photo" accept="image/*" capture="environment" hidden></label>
-    <button id="manual">✏️ 직접 쓰기</button>
+    <button id="manual">🔎 책 이름으로</button>
     <div id="reader"></div>
     <button id="stop" hidden>그만 찍기</button>
     <p id="msg"></p>
@@ -73,7 +73,7 @@ details.period{border-top:1px solid #e6d9ff;padding:8px 0}
   <div class="card" id="form" hidden>
     <h2>이 책 맞아?</h2>
     <img id="cover" width="90" alt="" hidden>
-    <div><button id="find">🔎 표지 찾기</button><label class="btn">📸 표지 찍기<input type="file" id="shot" accept="image/*" capture="environment" hidden></label></div>
+    <div><button id="find">🔎 이 이름으로 찾기</button><label class="btn">📸 표지 찍기<input type="file" id="shot" accept="image/*" capture="environment" hidden></label></div>
     <div id="results"></div>
     <input id="title" placeholder="책 제목">
     <input id="author" placeholder="지은이">
@@ -165,12 +165,13 @@ $('find').onclick=async()=>{
   try{
     const r=await fetch('https://dapi.kakao.com/v3/search/book?size=20&query='+encodeURIComponent(q),{headers:{Authorization:'KakaoAK '+key}});
     if(!r.ok)throw 0;
-    const list=(await r.json()).documents.filter(d=>d.thumbnail);
-    if(!list.length){$('results').textContent='표지를 못 찾았어요. 표지를 찍어 주세요.';return}
-    $('results').replaceChildren(...list.map(d=>{const b=el('button'),im=el('img');im.src=d.thumbnail;im.alt='';b.append(im,el('div',d.title));
+    const list=(await r.json()).documents;
+    if(!list.length){$('results').textContent='검색되는 책이 없어요. 제목을 확인하거나 표지를 찍어 직접 등록해 주세요.';return}
+    $('results').replaceChildren(...list.map(d=>{const b=el('button');if(d.thumbnail){const im=el('img');im.src=d.thumbnail;im.alt='';b.append(im)}b.append(el('div',d.title));
       b.onclick=()=>{draft.cover=d.thumbnail;draft.isbn=draft.isbn||d.isbn.split(' ').pop();$('title').value=d.title;$('author').value=d.authors.join(', ');showCover(d.thumbnail);$('results').replaceChildren()};return b}));
   }catch{$('results').textContent='검색이 안 돼요. 키와 인터넷을 확인해 주세요.'}
 };
+$('title').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();$('find').click()}};
 $('shot').onchange=e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   const url=URL.createObjectURL(f),im=new Image();
