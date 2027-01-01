@@ -51,7 +51,7 @@ const OEN={steth:"stethoscope",bp:"cuff",eyechart:"eye chart",viewer:"x-ray",mon
 const eothers=(w,n,f)=>shuffle(EWORD.filter(x=>x[0]!==w[0]&&(!f||f(x)))).slice(0,n);
 let egLast="";
 function engTask(kind){
-  kind=kind||pick(["w2p","w2p","p2w","first","rhyme","sen"]);
+  kind=kind||pick(["w2p","w2p","p2w","first","rhyme"]);
   if(kind==="sen"){let s;do{s=pick(ESEN);}while(s[0]===egLast);egLast=s[0];const ot=shuffle(ESEN.filter(x=>x!==s)).slice(0,2);
     return {kind:kind,say:s[0],head:"🌍 외국인 환자가 왔어요",big:s[0],q:"무슨 말일까? 듣고 골라 봐요.",o:shuffle([{h:s[2]+" "+s[1],ok:1}].concat(ot.map(x=>({h:x[2]+" "+x[1]})))),ex:`"${s[0]}" 는 "${s[1]}" 라는 뜻이에요.`};}
   if(kind==="rhyme"){const fam=pick(ERHY),a=fam[0],b=pick(fam.slice(1)),ot=eothers(EW[a],2,x=>!fam.includes(x[0])&&x[0].slice(-2)!==a.slice(-2));
