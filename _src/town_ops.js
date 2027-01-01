@@ -170,7 +170,7 @@
       A.innerHTML=(s.under?s.under():"")+L.map(q=>q.ghost===0?"":`<g transform="translate(${q.tx} ${q.ty})" opacity=".45">${q.gs||`<circle r="34" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="10 9"/>`}</g>`).join("")+L.map((q,i)=>`<g data-m="${i}" transform="${at(q)}" class="opsmv">${q.svg}</g>`).join("")+`<g id="opG" pointer-events="none"></g>`;
       const E=i=>A.querySelector(`[data-m="${i}"]`),put=i=>{const e=E(i);if(e)e.setAttribute("transform",at(L[i]));};
       /* 아직 옮길 것이 남아 있으면 잡을 곳을 동그라미로 알려 줘요 */
-      const hint=()=>{const e=g("opG");if(e)e.innerHTML=c>=0?"":L.filter(q=>!q.ok&&!q.fly).map(q=>ring(q.x,q.y,L.length>1?24:30)).join("");};hint();
+      const hint=()=>{const e=g("opG");if(e)e.innerHTML=c>=0||L.some(q=>q.bad)?"":L.filter(q=>!q.ok&&!q.fly).map(q=>ring(q.x,q.y,L.length>1?24:30)).join("");};hint();
       const set=i=>{const q=L[i];q.ok=1;q.x=q.tx;q.y=q.ty;put(i);E(i).classList.remove("gb");snd("tick");c=-1;hint();if(L.every(z=>z.ok||z.bad)){g("opG").innerHTML="";fin();}};
       /* 놓치면 처음 자리로 스르르 돌아와요 */
       const home=i=>{const q=L[i],x=q.x,y=q.y,k={};q.fly=k;let t0=0;const go=t=>{if(G!==me||q.fly!==k||!E(i))return;t0=t0||t;const f=Math.min(1,(t-t0)/320),e=1-(1-f)*(1-f);q.x=x+(q.hx-x)*e;q.y=y+(q.hy-y)*e;put(i);if(f<1)requestAnimationFrame(go);else{q.fly=0;hint();}};requestAnimationFrame(go);};

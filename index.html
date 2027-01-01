@@ -781,7 +781,7 @@
 .opslist{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px}
 .opslist span{background:#f4f8ff;border-radius:16px;padding:8px 4px;font-size:15px;word-break:keep-all}.opslist i{display:block;font-style:normal;font-size:32px}.opslist small{color:#8a7fa8;margin-left:3px}
 .opslist .no{color:#b5b0c0;background:#f3f1f6}.opslist .no i{filter:grayscale(1) opacity(.35)}
-.opsv{position:relative}.opsre{position:absolute;left:10px;bottom:10px;border:none;border-radius:999px;background:#ffffffe6;color:#5b46b3;font-family:Jua,sans-serif;font-size:16px;line-height:1.3;padding:8px 14px;box-shadow:0 3px 8px #0003}
+.opsv{position:relative}.opsre{position:absolute;left:10px;top:10px;border:none;border-radius:999px;background:#ffffffe6;color:#5b46b3;font-family:Jua,sans-serif;font-size:16px;line-height:1.3;padding:8px 14px;box-shadow:0 3px 8px #0003}
 
   body.bg-j{background:linear-gradient(#ffe3ec 0,#fff3ea 420px,#fff9f1 421px)}
   body.bg-home{background:linear-gradient(#bfe4ff 0,#e6f5ff 55%,#d9f0cf 55.1%,#e9f7e2 100%)}
@@ -6759,7 +6759,7 @@ CFG.forEach(c=>{
       A.innerHTML=(s.under?s.under():"")+L.map(q=>q.ghost===0?"":`<g transform="translate(${q.tx} ${q.ty})" opacity=".45">${q.gs||`<circle r="34" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="10 9"/>`}</g>`).join("")+L.map((q,i)=>`<g data-m="${i}" transform="${at(q)}" class="opsmv">${q.svg}</g>`).join("")+`<g id="opG" pointer-events="none"></g>`;
       const E=i=>A.querySelector(`[data-m="${i}"]`),put=i=>{const e=E(i);if(e)e.setAttribute("transform",at(L[i]));};
       /* 아직 옮길 것이 남아 있으면 잡을 곳을 동그라미로 알려 줘요 */
-      const hint=()=>{const e=g("opG");if(e)e.innerHTML=c>=0?"":L.filter(q=>!q.ok&&!q.fly).map(q=>ring(q.x,q.y,L.length>1?24:30)).join("");};hint();
+      const hint=()=>{const e=g("opG");if(e)e.innerHTML=c>=0||L.some(q=>q.bad)?"":L.filter(q=>!q.ok&&!q.fly).map(q=>ring(q.x,q.y,L.length>1?24:30)).join("");};hint();
       const set=i=>{const q=L[i];q.ok=1;q.x=q.tx;q.y=q.ty;put(i);E(i).classList.remove("gb");snd("tick");c=-1;hint();if(L.every(z=>z.ok||z.bad)){g("opG").innerHTML="";fin();}};
       /* 놓치면 처음 자리로 스르르 돌아와요 */
       const home=i=>{const q=L[i],x=q.x,y=q.y,k={};q.fly=k;let t0=0;const go=t=>{if(G!==me||q.fly!==k||!E(i))return;t0=t0||t;const f=Math.min(1,(t-t0)/320),e=1-(1-f)*(1-f);q.x=x+(q.hx-x)*e;q.y=y+(q.hy-y)*e;put(i);if(f<1)requestAnimationFrame(go);else{q.fly=0;hint();}};requestAnimationFrame(go);};
