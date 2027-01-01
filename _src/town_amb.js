@@ -15,7 +15,7 @@
   /* 병마다 그림을 하나씩 정해 둬요 */
   const DE={"수족구병":"✋","수두":"🔴","두드러기":"🍤","아토피 피부염":"🧴","농가진":"🍯","벌레 물림":"🦟","땀띠":"💦","중이염":"👂","외이도염":"🐳","귀지 막힘":"👂","편도염":"👅","감기":"🤧","독감":"🤒","폐렴":"🫁","천식":"🌬️","크룹":"🐶","부비동염":"👃","알레르기 비염":"🌼","충수염":"🤢","장염":"🚽","식중독":"🍱","변비":"💩","장중첩증":"👶","뼈 골절":"🦴","발목 염좌":"🦶","팔꿈치 빠짐":"💪","뇌진탕":"🧠","머리 혹":"🤕","유행성 결막염":"👁️","다래끼":"👀","알레르기 결막염":"🌸","근시":"👓","원시":"🔍","눈 피로":"📱","눈 이물":"⏳","충치":"🦷","잇몸염":"🪥","이 깨짐":"💥","앞니 흔들림":"🦷","젖니 갈이":"🌱","열성 경련":"🌡️","뇌전증":"⚡","편두통":"💫","아나필락시스":"🥜","열탈진":"🥵","저혈당":"🍭","사마귀":"🐸","물사마귀":"🫧","종기":"🌋","탈장":"🎈","볼거리":"🐹","무좀":"🍄","파고든 발톱":"🦶","티눈":"👞","가시 박힘":"🌵","머릿니":"🐜","요충":"🐛","성장통":"📏","손톱 밑 멍":"🚪","콧속에 낀 콩":"🫘","목에 걸린 가시":"🐟","입병":"👄","햇볕 화상":"🌞","차멀미":"🚗","빈혈":"🩸","사시":"👀"};
   const emoOf=n=>{if(DE[n])return DE[n];for(const [k,e] of EMOK)if(n.includes(k))return e;return "🩺";};
-  const cnt=()=>Object.keys(DX.c).length;
+  const cnt=()=>Object.values(DX.c).filter(c=>c.q!==0).length;
   const medal=()=>{let m=null;MEDAL.forEach(x=>{if(cnt()>=x[0])m=x;});return m;};
   const nextM=()=>MEDAL.find(x=>cnt()<x[0]);
   const setPts=()=>{window.PTS.dex=cnt();};setPts();
@@ -25,7 +25,9 @@
   const rl=()=>{const d=ld("arim-b2-dex");if(d.c)DX=d;};
   function add(name,cat,why,emo){name=String(name||"").replace(/\s+/g," ").trim();if(!name)return false;rl();
     const was=!!DX.c[name],before=medal();let gb0=0;try{gb0=gLeft();}catch(e){}
-    const c=DX.c[name]||{k:cat||"🏥 병원",w:why||"",e:emo||emoOf(name),t:day(),n:0};c.n=(c.n||0)+1;if(!c.w&&why)c.w=why;DX.c[name]=c;sv("arim-b2-dex",DX);setPts();
+    const nc=!was&&window.READ&&READ.has(name)&&(why||"").length>8,c=DX.c[name]||{k:cat||"🏥 병원",w:why||"",e:emo||emoOf(name),t:day(),n:0};if(nc)c.q=0;c.n=(c.n||0)+1;if(!c.w&&why)c.w=why;DX.c[name]=c;sv("arim-b2-dex",DX);setPts();
+    /* 2027-01: 설명을 읽고 뜻을 맞혀야 카드가 들어와요 */
+    if(c.q===0){setTimeout(()=>readCard(name),1250);return !was;}
     if(!was){const m=medal();snd("stamp");let gb=0;try{gb=gLeft()>gb0?1:0;}catch(e){}
       toast(`<div class="dt1">📖 새 도감 카드!</div><div class="dt2"><span>${c.e}</span>${name}</div>`+(m&&m!==before?`<div class="dt3">${m[1]} ${m[2]} 메달을 받았어요!</div>`:"")+(gb?`<div class="dt3">🎁 선물 상자가 생겼어요! 도감에서 열어요</div>`:""));}
     else{snd("ok");toast(`<div class="dt1">📖 이미 모은 카드예요</div><div class="dt2"><span>${c.e}</span>${name} ×${c.n}</div><div class="dt3">${c.n===3?"🌟 세 번이나 고쳤어요! 박사님!":"한 번 더 고쳐 줬어요. 새 병을 만나면 새 카드가 나와요"}</div>`);}
@@ -47,45 +49,74 @@
    ["🦴","뼈","부러져도 스스로 다시 붙어요. 어린이 뼈는 어른보다 빨리 붙어요.",["뼈 골절","발목 염좌","팔꿈치 빠짐","성장통"],["bone","ankle-ice","elbow-pull"]],
    ["🖐️","피부","우리 몸에서 가장 넓은 옷이에요. 땀을 내서 몸을 식혀 줘요.",["아토피 피부염","두드러기","땀띠","농가진","벌레 물림","사마귀","물사마귀","종기","무좀","햇볕 화상"],["sweat-aircon","burn-cool-water","wart-pool"]],
    ["🛡️","백혈구","몸에 들어온 균과 싸우는 군대예요. 예방주사로 미리 연습해요.",["수두","수족구병","볼거리"],["wbc","vac"]]];
+  /* ---------- 📖 읽고 받기 · 🧠 기억 퀴즈 · 🔬 탐구 카드 (town_read.js) ---------- */
+  const QD=3,dayN=k=>{const v=DX[k]||0;return Math.floor(v/100)===day()?v%100:0;},bump=k=>{DX[k]=day()*100+Math.min(99,dayN(k)+1);};
+  const redo=()=>{const d=g("dexOv");if(d&&d.classList.contains("on"))open();};
+  const prize=(b0,m0)=>{const m=medal();let b1=0;try{b1=gLeft();}catch(e){}return [m&&m!==m0?`${m[1]} ${m[2]} 메달을 받았어요!`:"",b1>b0?"🎁 선물 상자가 생겼어요! 도감에서 열어요":""].filter(Boolean).join("<br>");};
+  const gl0=()=>{try{return gLeft();}catch(e){return 0;}};
+  const starT=["","⭐ 설명을 이해했어요!","⭐⭐ 아직도 기억하고 있어요!","🏆 금색 카드가 됐어요!"];
+  /* 처음 받는 카드, 아직 별이 없는 예전 카드 */
+  function readCard(name,rc){rl();const c=DX.c[name];if(!c)return;const nb=READ.base(name),old=c.q;
+    READ.gate({n:nb,e:DE[name]||c.e||emoOf(name),k:c.k||"🏥 병원",w:READ.def(nb)+" "+(c.w||""),ask:r=>READ.ask(nb,r),recall:rc&&c.q>=1,rev:c.q===2?1:0,
+      done:first=>{const b0=gl0(),m0=medal();rl();const x=DX.c[name];let q=x.q||0;if(!(q>=1))q=1;else if(first)q=Math.min(3,q+1);x.q=q;x.lq=day();if(rc)bump("rq");sv("arim-b2-dex",DX);setPts();
+        return {q:q,h:old===0?"📖 새 도감 카드를 받았어요!":first||old==null?starT[q]:"끝까지 찾아냈어요!",sub:prize(b0,m0)||(old>=1&&!first?"다음에 한 번에 맞히면 별이 늘어요":"내일부터 기억 퀴즈로 별을 모아요")};},
+      skip:redo,after:redo});}
+  const kGot=()=>Object.keys(DX.k||{}).length;
+  const kNew=()=>READ.KO.filter(i=>!(DX.k||{})[READ.KN[i][2]]);
+  function kCard(i,rc){const x=READ.KN[i],n=x[2],old=((DX.k||{})[n]||{}).q;
+    READ.gate({n:n,e:x[1],k:READ.KC[x[0]],w:x[3],ask:READ.kask(x),recall:rc,
+      done:first=>{const b0=gl0(),m0=medal();rl();const K=DX.k=DX.k||{},c=K[n]=K[n]||{t:day(),q:0};if(!c.q){c.q=1;bump("kd");}else{if(first)c.q=Math.min(3,c.q+1);bump("rq");}c.lq=day();sv("arim-b2-dex",DX);
+        return {q:c.q,h:old?(first?starT[c.q]:"끝까지 찾아냈어요!"):"🔬 새 탐구 카드를 받았어요!",sub:prize(b0,m0)};},skip:redo,after:redo});}
+  const kLeft=()=>Math.max(0,Math.min(QD-dayN("kd"),kNew().length));
+  /* 오늘 만난 카드는 내일부터 물어봐요. 별이 없는 카드 → 별이 적은 카드 → 오래된 카드 차례 */
+  const rcList=()=>{const T=day(),L=[];Object.keys(DX.c).forEach(n=>{const c=DX.c[n];if(c.q===0||c.q>=3||c.lq===T||c.t===T||!READ.has(n)||!(c.w||"").length)return;L.push([c.q||0,c.lq||c.t||0,()=>readCard(n,1)]);});
+    READ.KN.forEach((x,i)=>{const c=(DX.k||{})[x[2]];if(!c||c.q>=3||c.lq===T)return;L.push([c.q,c.lq||0,()=>kCard(i,1)]);});return shuf(L).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);};
+  const rcLeft=()=>Math.max(0,Math.min(QD-dayN("rq"),rcList().length));
+  const gold=()=>Object.values(DX.c).concat(Object.values(DX.k||{})).filter(c=>c.q>=3).length;
   const bk1=n=>String(n||"").split("(")[0].trim();
   function dexAll(){const H=window.HOSPDEX||{dz:[],baby:[]},U=[],S={};
-    const put=(n,k,e,w,h)=>{if(S[n])return;S[n]=1;const c=DX.c[n];U.push({n:n,k:k,e:DE[n]||(c&&c.e)||e||emoOf(n),w:(c&&c.w)||w,c:c||null,h:h});};
+    const put=(n,k,e,w,h)=>{if(S[n])return;S[n]=1;const c=DX.c[n];U.push({n:n,k:k,e:DE[n]||(c&&c.e)||e||emoOf(n),w:(c&&c.w)||w,c:c&&c.q!==0?c:null,pd:!!(c&&c.q===0),h:h});};
     H.dz.forEach(x=>put(x.n,x.k,"",x.w,`${x.k}에서 만날 수 있어요. 진단 회의실에도 와요.`));
     H.baby.forEach(x=>put(x.n,x.k,"👶",x.w,`${x.k}에서 만날 수 있어요.`));
     AC.forEach(x=>put(x.dz,"🚑 구급 출동",x.e,x.end,"🚑 119 구급차로 출동하면 만날 수 있어요."));
     if(window.OPS)OPS.dex().forEach(x=>put(x.n,x.k,x.e,x.w,x.k.includes("수술")?"🏥 대학병원 3층 수술실에서 만날 수 있어요.":"🏥 대학병원 2층 어린이 치과에서 만날 수 있어요."));
     Object.keys(DX.c).forEach(n=>put(n,"✨ 특별 카드",DX.c[n].e,DX.c[n].w,""));return U;}
   function bodyAll(){let br={};try{br=(JSON.parse(localStorage.getItem("arim-meta")||"{}")||{}).br||{};}catch(e){}
-    return BODY.map(b=>{const got=b[3].some(n=>DX.c[n])||b[4].some(i=>br[i]);return {n:b[1],k:"🫀 우리 몸",e:b[0],w:b[2],c:got?{n:0}:null,h:b[3].length?`'${b[1]}'에 생긴 병을 고쳐 주거나, ${b[1]} 이야기책을 끝까지 읽으면 열려요.`:`${b[1]} 이야기책을 끝까지 읽으면 열려요.`};});}
+    return BODY.map(b=>{const got=b[3].some(n=>DX.c[n]&&DX.c[n].q!==0)||b[4].some(i=>br[i]);return {n:b[1],k:"🫀 우리 몸",e:b[0],w:b[2],c:got?{n:0}:null,h:b[3].length?`'${b[1]}'에 생긴 병을 고쳐 주거나, ${b[1]} 이야기책을 끝까지 읽으면 열려요.`:`${b[1]} 이야기책을 끝까지 읽으면 열려요.`};});}
   function toolAll(){const H=window.HOSPDEX;return (H&&H.tools?H.tools():[]).map(x=>({n:x.n,k:"🧰 의사 도구",e:x.e,img:x.img,w:x.w,c:x.got?{n:0}:null,h:`${x.at} 진료실에서 이 도구를 누르고 문제를 맞히면 열려요.`}));}
+  function kAll(){const K=DX.k||{};return READ.KN.map((x,i)=>({n:x[2],k:READ.KC[x[0]],e:x[1],w:x[3].replace(/\|/g," "),c:K[x[2]]?Object.assign({n:0},K[x[2]]):null,h:"🔬 날마다 새 탐구 카드가 3장씩 와요. 읽고 뜻을 맞히면 열려요."}));}
   let dtab="d";
   function open(){
     let ov=g("dexOv");if(!ov){ov=document.createElement("div");ov.id="dexOv";ov.className="dexov";document.body.appendChild(ov);}
     DX=ld("arim-b2-dex");if(!DX.c)DX.c={};
-    const T={d:["🩺","병",dexAll()],t:["🧰","도구",toolAll()],b:["🫀","우리 몸",bodyAll()]},L=T[dtab][2],m=medal(),nx=nextM(),got=a=>a.filter(x=>x.c).length;
-    const gb=gLeft(),gnx=gNext(),grp={};L.forEach((x,i)=>{x.i=i;(grp[x.k]=grp[x.k]||[]).push(x);});
+    const T={d:["🩺","병",dexAll()],t:["🧰","도구",toolAll()],k:["🔬","탐구",kAll()],b:["🫀","우리 몸",bodyAll()]},L=T[dtab][2],m=medal(),nx=nextM(),got=a=>a.filter(x=>x.c).length;
+    const gb=gLeft(),gnx=gNext(),grp={},kl=kLeft(),rc=rcLeft();L.forEach((x,i)=>{x.i=i;(grp[x.k]=grp[x.k]||[]).push(x);});
     const pic=x=>x.img?`<img src="${x.img}" alt="">`:x.e;
     ov.innerHTML=`<div class="dexbox"><button class="dexx" id="dexX">✕</button><h2>📖 아림이의 도감</h2>
       <div class="dextabs">${Object.keys(T).map(k=>`<button class="${k===dtab?"on":""}" data-t="${k}">${T[k][0]} ${T[k][1]}<small>${got(T[k][2])} / ${T[k][2].length}</small></button>`).join("")}</div>
+      <div class="dexuse two"><button id="dxK" class="${kl?"on":""}">📬<b>${kl?`새 카드 ${kl}장`:"새 탐구 카드"}</b><small>${kl?"읽고 받아요!":kNew().length?"내일 또 와요":"다 모았어요!"}</small></button><button id="dxR" class="${rc?"on":""}">🧠<b>${rc?`기억 퀴즈 ${rc}개`:"기억 퀴즈"}</b><small>${rc?"별을 모아요!":"내일 또 해요"}</small></button></div>
       <div class="dexuse"><button id="dxGift" class="${gb?"on":""}">🎁<b>${gb?`선물 상자 ${gb}개`:"선물 상자"}</b><small>${gb?"눌러서 열어요!":gnx?`카드 ${gnx}장 더 모으면 열려요`:"다 모았어요!"}</small></button><button id="dxDoll">🧸<b>인형 병원</b><small>내 카드로 고쳐 줘요</small></button></div>
       ${dtab==="d"?`<div class="dexmed">${MEDAL.map(x=>`<span class="${cnt()>=x[0]?"got":""}" title="${x[2]}">${x[1]}<small>${x[0]}장</small></span>`).join("")}</div>
       <div class="dexsum">${m?`${m[1]} ${m[2]}`:"카드를 모아 메달을 받아요"}${nx?`<br><small>${nx[1]} 메달까지 ${nx[0]-cnt()}장 남았어요</small>`:"<br><small>모든 메달을 다 모았어요!</small>"}</div>`:""}
       <div class="dextip">❔ 카드를 누르면 어디에서 만날 수 있는지 알려 줘요</div>
-      ${Object.keys(grp).map(k=>{const a=grp[k],n=got(a);return `<div class="dexk">${k} <small>${n} / ${a.length}</small>${n===a.length?" 🏅 다 모았어요!":""}</div><div class="dexgrid">${a.map(x=>x.c?`<button class="dexc" data-i="${x.i}"><span>${pic(x)}</span><b>${x.n}</b>${x.c.n>1?`<i>×${x.c.n}</i>`:""}</button>`:`<button class="dexc no" data-i="${x.i}"><span class="sil">${pic(x)}</span><b>???</b></button>`).join("")}</div>`;}).join("")}
+      ${Object.keys(grp).map(k=>{const a=grp[k],n=got(a);return `<div class="dexk">${k} <small>${n} / ${a.length}</small>${n===a.length?" 🏅 다 모았어요!":""}</div><div class="dexgrid">${a.map(x=>x.pd?`<button class="dexc pd" data-i="${x.i}"><span>📖</span><b>${x.n}</b><em>읽고 받기</em></button>`:x.c?`<button class="dexc${x.c.q>=3?" gold":""}" data-i="${x.i}"><span>${pic(x)}</span><b>${x.n}</b>${x.c.n>1?`<i>×${x.c.n}</i>`:""}${x.c.q>=1?`<em>${"⭐".repeat(x.c.q)}</em>`:""}</button>`:`<button class="dexc no" data-i="${x.i}"><span class="sil">${pic(x)}</span><b>???</b></button>`).join("")}</div>`;}).join("")}
       <div class="dexpop" id="dexPop"></div></div>`;
     ov.classList.add("on");snd("pop");
     g("dexX").onclick=()=>ov.classList.remove("on");
+    g("dxK").onclick=()=>{const L=kNew().slice(0,kLeft());if(!L.length){snd("no");return;}L.forEach(i=>kCard(i));};
+    g("dxR").onclick=()=>{const L=rcList().slice(0,rcLeft());if(!L.length){snd("no");return;}L.forEach(x=>x[2]());};
     g("dxGift").onclick=()=>{if(gLeft()>0)gift();else snd("no");};g("dxDoll").onclick=()=>{ov.classList.remove("on");dollOpen();};
     ov.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{dtab=b.dataset.t;ov.scrollTop=0;open();});
     const P=g("dexPop");P.onclick=()=>P.classList.remove("on");
-    ov.querySelectorAll(".dexc").forEach(b=>b.onclick=()=>{const x=L[+b.dataset.i];snd("tick");
+    ov.querySelectorAll(".dexc").forEach(b=>b.onclick=()=>{const x=L[+b.dataset.i];snd("tick");if(x.pd){readCard(x.n);return;}
       P.innerHTML=x.c?`<div class="dexcard"><div class="dce">${pic(x)}</div><div class="dcn">${x.n}</div><div class="dck">${x.k}</div>${x.w?`<p>${x.w}</p>`:""}${x.c.n?`<small>${x.c.n}번 만났어요</small>`:""}<div class="dcx">닫기</div></div>`
         :`<div class="dexcard lock"><div class="dce sil">${pic(x)}</div><div class="dcn">아직 못 만난 카드</div><p>${x.h}</p><div class="dcx">닫기</div></div>`;P.classList.add("on");});
   }
   /* ---------- 🎁 선물 상자: 카드 4장마다 하나, 셋 중 하나를 골라요 ---------- */
   const GIFT=[];["of","hat","sp"].forEach(k=>{const n={of:[5,11],hat:[6,12],sp:[1,6]}[k];for(let i=n[0];i<=n[1];i++)GIFT.push([k,i]);});
   const GEV=4,gGot=()=>Object.keys(DX.gift||{}).length;
-  const total=()=>[dexAll(),toolAll(),bodyAll()].reduce((a,L)=>a+L.filter(x=>x.c).length,0);
+  /* 금색 카드는 한 장으로 더 쳐요 */
+  const total=()=>[dexAll(),toolAll(),bodyAll()].reduce((a,L)=>a+L.filter(x=>x.c).length,0)+kGot()+gold();
   function gLeft(){if(!window.HOSPDEX)return 0;const t=total();if(DX.base==null){DX.base=Math.max(0,Math.floor(t/GEV)-5)*GEV;sv("arim-b2-dex",DX);}
     return Math.max(0,Math.min(GIFT.length-gGot(),Math.floor((t-DX.base)/GEV)-gGot()));}
   const gNext=()=>gGot()>=GIFT.length?0:GEV-((total()-(DX.base||0))%GEV);
@@ -152,7 +183,7 @@
     dc=null;const a=g("dAg");if(a)a.onclick=dollNext2;g("dBk").onclick=dollOpen;}
   const dollNext2=()=>{dollOpen();const b=g("dGo");if(b)b.click();};
   window.DOLL={open:dollOpen};
-  window.DEX={add:add,open:open,count:cnt,has:k=>!!((DX.gift||{})[k]),boxes:gLeft};
+  window.DEX={add:add,open:open,todo:()=>{rl();return kLeft()+rcLeft()+Object.values(DX.c).filter(c=>c.q===0).length;},count:cnt,has:k=>!!((DX.gift||{})[k]),boxes:gLeft};
 
   /* ---------- 구급차 출동 ---------- */
   const PL={park:["🛝","놀이터",300,450],home:["🏠","우리 동네 집",990,660],school:["🏫","공부방 운동장",360,790],forest:["🌲","숲속 산책길",1590,560],sled:["🛷","눈썰매장",1180,110],mart:["🛒","마트",560,540],pool:["🏊","수영장",1330,780]};

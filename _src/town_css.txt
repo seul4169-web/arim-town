@@ -371,3 +371,18 @@
 .tkd{display:inline-flex;gap:4px}.tkd i{width:13px;height:8px;border-radius:8px;background:#e3dfee}.tkd i.on{background:#3fb58f}
 .tkopts .opt b{display:block;font-weight:normal;font-size:20px;color:#2d6aa8}.tkopts .opt small{font-size:15px;color:#7d8a96}.tkopts.wait{opacity:.5;pointer-events:none}
 .tkbtn{display:flex;gap:10px;flex-wrap:wrap}.tkbtn .btn{flex:1;min-width:150px}
+
+/* 📖 읽고 받는 카드 */
+.rdov{z-index:9300}.rdbox{text-align:left}
+.rdh{display:flex;align-items:center;gap:14px;padding-right:44px}.rdh>span{font-size:64px;line-height:1}.rdh small{display:block;color:#9b8fb8;font-size:16px}.rdh b{font-weight:normal;font-size:30px;color:#3a3150}
+.rdt{font-size:18px;color:#7c6ee6;margin:12px 2px 6px}
+.rdp{background:#fffdf5;border:3px solid #f2dda6;border-radius:22px;padding:14px 18px}.rdp p{font-family:'Gowun Dodum',sans-serif;font-size:24px;line-height:1.75;color:#a09888;margin:4px 0;word-break:keep-all}.rdp p.now{color:#33302e;background:linear-gradient(transparent 62%,#ffec9e 62%)}
+.rdbtn{display:flex;gap:10px;margin-top:14px}.rdbtn .hbtn{flex:1;margin:0}.rdbox .hbtn.wait{opacity:.4}
+.rdhide{background:#efeafe;border-radius:18px;text-align:center;padding:12px;font-size:20px;color:#6a55c8;margin-top:12px}
+.rdq{font-size:27px;text-align:center;color:#3a3150;margin:16px 0 10px;word-break:keep-all;line-height:1.45}.rdq small{display:block;font-size:18px;color:#8d85a3}
+.rdbox .ambopts.wait .opt{opacity:.5}.rdbox .opt{font-size:22px}
+.rdwin{text-align:center;font-size:27px;color:#d9577f;margin-top:16px}.rdstar{text-align:center;font-size:44px}.rdstar i{font-style:normal;filter:grayscale(1) opacity(.25)}.rdstar i.on{filter:none}.rdbox .ambsmall{text-align:center}
+.rdsay{background:#fff3f7;border:3px dashed #f5b3c9;border-radius:22px;padding:14px;text-align:center;font-size:21px;line-height:1.55;color:#5b3a4a;margin:8px 0 12px;word-break:keep-all}
+.dexuse.two #dxK.on,.dexuse.two #dxR.on{background:linear-gradient(135deg,#dff5ea,#bfead6);color:#1f6b50;box-shadow:0 4px 0 #93cdb4}.dexuse.two button{background:#f1eef8;color:#8d85a3;box-shadow:0 4px 0 #dcd8e6}
+.dexc em{font-style:normal;font-size:12px;color:#7c6ee6}.dexc.pd{background:linear-gradient(160deg,#fff,#ffe9b8);box-shadow:0 4px 0 #ecc876;animation:ambBeat 1.6s infinite}.dexc.gold{background:linear-gradient(160deg,#fffbe6,#ffd766);box-shadow:0 4px 0 #dba92f}
+.dexc em img{width:16px!important;height:16px!important;margin:0 1px}
